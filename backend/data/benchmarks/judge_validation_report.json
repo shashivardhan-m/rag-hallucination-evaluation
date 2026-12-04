@@ -1,8 +1,8 @@
 {
-  "benchmark_file": "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/judge_validation_100.json",
-  "sample_size": 100,
-  "true_faithful_count": 50,
-  "true_hallucinated_count": 50,
+  "benchmark_file": "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/ragtruth_judge_validation_real.json",
+  "sample_size": 50,
+  "true_faithful_count": 25,
+  "true_hallucinated_count": 25,
   "class_distribution": {
     "faithful_ratio": 0.5,
     "hallucinated_ratio": 0.5
@@ -39,61 +39,171 @@
     }
   },
   "decision_threshold": 0.7,
-  "calibration": null,
+  "calibration": {
+    "calibration_split": "validation_only",
+    "best_threshold": 0.5,
+    "best_metrics": {
+      "threshold": 0.5,
+      "kappa": 0.12,
+      "macro_f1": 0.4945,
+      "accuracy": 0.56
+    },
+    "sweep": [
+      {
+        "threshold": 0.5,
+        "kappa": 0.12,
+        "macro_f1": 0.4945,
+        "accuracy": 0.56
+      },
+      {
+        "threshold": 0.55,
+        "kappa": 0.04,
+        "macro_f1": 0.4286,
+        "accuracy": 0.52
+      },
+      {
+        "threshold": 0.6,
+        "kappa": 0.04,
+        "macro_f1": 0.4286,
+        "accuracy": 0.52
+      },
+      {
+        "threshold": 0.65,
+        "kappa": 0.08,
+        "macro_f1": 0.4415,
+        "accuracy": 0.54
+      },
+      {
+        "threshold": 0.7,
+        "kappa": 0.12,
+        "macro_f1": 0.4544,
+        "accuracy": 0.56
+      },
+      {
+        "threshold": 0.75,
+        "kappa": 0.12,
+        "macro_f1": 0.4544,
+        "accuracy": 0.56
+      },
+      {
+        "threshold": 0.8,
+        "kappa": 0.08,
+        "macro_f1": 0.4165,
+        "accuracy": 0.54
+      },
+      {
+        "threshold": 0.85,
+        "kappa": 0.08,
+        "macro_f1": 0.4165,
+        "accuracy": 0.54
+      },
+      {
+        "threshold": 0.9,
+        "kappa": 0.08,
+        "macro_f1": 0.4165,
+        "accuracy": 0.54
+      }
+    ]
+  },
   "confusion_matrix": {
-    "true_negatives_correct_hallucination": 50,
+    "true_negatives_correct_hallucination": 25,
     "false_positives_missed_hallucination": 0,
-    "false_negatives_falsely_accused": 0,
-    "true_positives_correct_faithful": 50
+    "false_negatives_falsely_accused": 22,
+    "true_positives_correct_faithful": 3
   },
   "metrics": {
-    "accuracy": 1.0,
-    "macro_f1": 1.0,
-    "cohens_kappa": 1.0,
+    "accuracy": 0.56,
+    "macro_f1": 0.454,
+    "cohens_kappa": 0.12,
     "cohens_kappa_95ci": [
-      1.0,
-      1.0
+      -0.155,
+      0.395
     ],
-    "cohens_kappa_interpretation": "Almost Perfect Agreement",
-    "observed_agreement": 1.0,
+    "cohens_kappa_interpretation": "Slight Agreement",
+    "observed_agreement": 0.56,
     "chance_agreement": 0.5,
     "faithful_class": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "recall": 0.12,
+      "f1": 0.214
     },
     "hallucinated_class": {
-      "precision": 1.0,
+      "precision": 0.532,
       "recall": 1.0,
-      "f1": 1.0
+      "f1": 0.694
     }
   },
   "hallucination_type_detection": {
-    "entity_confusion": {
-      "total": 3,
-      "caught_as_hallucination": 3,
-      "detection_rate": 1.0
-    },
-    "factual_contradiction": {
-      "total": 27,
-      "caught_as_hallucination": 27,
-      "detection_rate": 1.0
-    },
-    "numerical_distortion": {
-      "total": 10,
-      "caught_as_hallucination": 10,
-      "detection_rate": 1.0
-    },
-    "unsupported_extrapolation": {
-      "total": 10,
-      "caught_as_hallucination": 10,
+    "baseless_info_or_evident_conflict": {
+      "total": 25,
+      "caught_as_hallucination": 25,
       "detection_rate": 1.0
     }
   },
   "detailed_evaluations": [
     {
-      "id": "VAL-001",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-17102",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.6,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12912",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15777",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14292",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17514",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.286,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16632",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.4,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17754",
+      "domain": null,
       "human_label": 1,
       "judge_score": 1.0,
       "judge_pred": 1,
@@ -102,18 +212,118 @@
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-002",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-12518",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-003",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-15204",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15971",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14364",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14323",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14814",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.4,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14511",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.667,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15651",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17232",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12012",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15930",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12330",
+      "domain": null,
       "human_label": 1,
       "judge_score": 1.0,
       "judge_pred": 1,
@@ -122,973 +332,313 @@
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-004",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-15728",
+      "domain": null,
       "human_label": 0,
-      "judge_score": 0.0,
+      "judge_score": 0.1,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-005",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-15900",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-006",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-007",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-12522",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-008",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-13376",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-009",
-      "domain": "Artificial Intelligence & NLP",
+      "id": "ragtruth-qa-14742",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.2,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-010",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-011",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-15456",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.5,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-012",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-12297",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17060",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-013",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
+      "id": "ragtruth-qa-16056",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
       "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12449",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.286,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13442",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12219",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13564",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13230",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-014",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-16509",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-015",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
+      "id": "ragtruth-qa-14097",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.143,
+      "judge_pred": 0,
       "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15684",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-016",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
+      "id": "ragtruth-qa-16932",
+      "domain": null,
+      "human_label": 1,
       "judge_score": 0.0,
       "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "entity_confusion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-017",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-018",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-13910",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-019",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-17394",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-020",
-      "domain": "Biomedicine & Health",
+      "id": "ragtruth-qa-12044",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-021",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-13128",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-022",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-15735",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-023",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-17112",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.25,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-024",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-13917",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-025",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
+      "id": "ragtruth-qa-12458",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.25,
+      "judge_pred": 0,
       "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13260",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-026",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-13160",
+      "domain": null,
       "human_label": 0,
-      "judge_score": 0.0,
+      "judge_score": 0.4,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-027",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-16464",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "judge_score": 0.5,
+      "judge_pred": 0,
+      "is_correct": false,
       "hallucination_type": "none",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-028",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-16775",
+      "domain": null,
       "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction",
+      "hallucination_type": "baseless_info_or_evident_conflict",
       "evaluator_implementation": "nli_cross_encoder"
     },
     {
-      "id": "VAL-029",
-      "domain": "Economics & Finance",
+      "id": "ragtruth-qa-12180",
+      "domain": null,
       "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-030",
-      "domain": "Economics & Finance",
-      "human_label": 0,
       "judge_score": 0.0,
       "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-031",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
+      "is_correct": false,
       "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-032",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-033",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-034",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-035",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-036",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-037",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-038",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-039",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-040",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-041",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-042",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-043",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-044",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-045",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-046",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-047",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-048",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-049",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-050",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-051",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-052",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-053",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-054",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-055",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "entity_confusion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-056",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-057",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-058",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-059",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-060",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-061",
-      "domain": "Economics & Finance",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-062",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-063",
-      "domain": "Economics & Finance",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-064",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-065",
-      "domain": "Economics & Finance",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-066",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-067",
-      "domain": "Economics & Finance",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-068",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-069",
-      "domain": "Economics & Finance",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-070",
-      "domain": "Economics & Finance",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-071",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-072",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-073",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-074",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-075",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-076",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-077",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-078",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-079",
-      "domain": "Physics & Climate Science",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-080",
-      "domain": "Physics & Climate Science",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-081",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-082",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-083",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-084",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-085",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-086",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-087",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-088",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-089",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-090",
-      "domain": "Artificial Intelligence & NLP",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-091",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-092",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-093",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-094",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-095",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-096",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "entity_confusion",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-097",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-098",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "factual_contradiction",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-099",
-      "domain": "Biomedicine & Health",
-      "human_label": 1,
-      "judge_score": 1.0,
-      "judge_pred": 1,
-      "is_correct": true,
-      "hallucination_type": "none",
-      "evaluator_implementation": "nli_cross_encoder"
-    },
-    {
-      "id": "VAL-100",
-      "domain": "Biomedicine & Health",
-      "human_label": 0,
-      "judge_score": 0.0,
-      "judge_pred": 0,
-      "is_correct": true,
-      "hallucination_type": "numerical_distortion",
       "evaluator_implementation": "nli_cross_encoder"
     }
   ]

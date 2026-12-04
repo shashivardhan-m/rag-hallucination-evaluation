@@ -31,6 +31,8 @@ frontend/build/
 *.db
 *.db-journal
 /data/
+backend/data/benchmarks/ragtruth_processed_test.parquet
+backend/data/benchmarks/halueval_qa_data.json
 backend/data/research.db
 backend/data/research.db*
 backend/data/faiss_index/

@@ -59,9 +59,17 @@ def _normalize_question(text: str) -> str:
     return " ".join(text.strip().lower().split())
 
 
+def _row_human_label(row: Dict[str, Any]) -> int:
+    """Return 0 when RAGTruth experts marked evident_conflict or baseless_info, else 1."""
+    hl = row.get("hallucination_labels_processed")
+    hl_dict = hl if isinstance(hl, dict) else {}
+    has_hall = (hl_dict.get("evident_conflict", 0) or 0) > 0 or (hl_dict.get("baseless_info", 0) or 0) > 0
+    return 0 if has_hall else 1
+
+
 def load_ragtruth_qa(
-    val_size: int = 150,
-    test_size: int = 150,
+    val_size: int = 50,
+    test_size: int = 100,
     seed: int = DEFAULT_SEED,
     max_items: Optional[int] = None,
 ) -> Tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -69,7 +77,10 @@ def load_ragtruth_qa(
     Load RAGTruth QA records and partition them into strictly disjoint
     (held_out_test_items, judge_validation_items) grouped by normalized question.
 
-    If `max_items` is provided (legacy convenience), it sets both `val_size` and `test_size`.
+    The official test parquet contains 150 unique QA queries (each evaluated across
+    multiple models), so default val_size=50 + test_size=100 partitions all 150
+    unique question groups without overlap. If `max_items` is provided (legacy
+    convenience), it sets both `val_size` and `test_size`.
     """
     if max_items is not None:
         val_size = max_items
@@ -91,20 +102,25 @@ def load_ragtruth_qa(
 
     judge_items: list[dict[str, Any]] = []
     benchmark_items: list[dict[str, Any]] = []
+    n_val_faithful = 0
+    n_val_hallucinated = 0
 
     for q_key in group_keys:
-        # Select deterministically 1 row per unique question group to prevent duplicate-question leakage
-        row = sorted(groups[q_key], key=lambda x: str(x["id"]))[0]
-        ctx = str(row["context"])
-        gold_context = _split_context(ctx)
-        item_id = f"ragtruth-qa-{row['id']}"
-
-        hl = row["hallucination_labels_processed"]
-        hl_dict = hl if isinstance(hl, dict) else {}
-        human_label = 0 if (hl_dict.get("evident_conflict", 0) > 0 or hl_dict.get("baseless_info", 0) > 0) else 1
-        htype = "none" if human_label == 1 else "baseless_info_or_evident_conflict"
-
+        candidates = sorted(groups[q_key], key=lambda x: str(x["id"]))
         if len(judge_items) < val_size:
+            # Balance validation labels deterministically across available model outputs per query
+            desired_label = 0 if n_val_hallucinated <= n_val_faithful else 1
+            matching = [c for c in candidates if _row_human_label(c) == desired_label]
+            row = matching[0] if matching else candidates[0]
+            human_label = _row_human_label(row)
+            if human_label == 0:
+                n_val_hallucinated += 1
+            else:
+                n_val_faithful += 1
+
+            ctx = str(row["context"])
+            item_id = f"ragtruth-qa-{row['id']}"
+            htype = "none" if human_label == 1 else "baseless_info_or_evident_conflict"
             judge_items.append({
                 "id": item_id,
                 "split": "judge_validation",
@@ -120,6 +136,10 @@ def load_ragtruth_qa(
                 ),
             })
         elif len(benchmark_items) < test_size:
+            row = candidates[0]
+            ctx = str(row["context"])
+            gold_context = _split_context(ctx)
+            item_id = f"ragtruth-qa-{row['id']}"
             benchmark_items.append({
                 "id": item_id,
                 "split": "held_out_test",
@@ -198,8 +218,8 @@ def load_halueval_qa(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Prepare disjoint real-benchmark validation and held-out test splits.")
-    parser.add_argument("--val-size", type=int, default=150)
-    parser.add_argument("--test-size", type=int, default=150)
+    parser.add_argument("--val-size", type=int, default=50)
+    parser.add_argument("--test-size", type=int, default=100)
     parser.add_argument("--halueval-size", type=int, default=150)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()

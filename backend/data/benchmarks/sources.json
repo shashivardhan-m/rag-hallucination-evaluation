@@ -1,17 +1,33 @@
 {
+  "sampling_seed": 42,
+  "leakage_verification": {
+    "overlapping_ids_validation_vs_test": 0,
+    "overlapping_questions_validation_vs_test": 0
+  },
   "ragtruth": {
     "name": "RAGTruth-processed (test split)",
     "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
     "file": "data/test-00000-of-00001.parquet",
-    "split_provenance": "The RAGTruth judge validation subset and held-out evaluation subset are separately sampled (disjoint by record ID and normalized question) from the same official source test file (data/test-00000-of-00001.parquet); they are not separate official dataset splits.",
-    "description": "Expert-annotated RAG hallucination benchmark with query, retrieved context, model output and human hallucination labels (evident_conflict / baseless_info).",
-    "records_used": 150
+    "source_sha256": "2fc4fb703ea47ee0d4ab6110b86312f94fdf0bda157bc6ee67c7e61fb90d3bbd",
+    "split_provenance": "Both the judge_validation and held_out_test subsets are separately sampled from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) using seeded question-group partitioning; they are not separate official dataset splits.",
+    "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded disjoint sampling",
+    "description": "Expert-annotated RAG hallucination benchmark from which disjoint judge_validation and held_out_test subsets are separately sampled out of the same official source test file.",
+    "judge_validation_count": 50,
+    "judge_validation_class_distribution": {
+      "faithful_count": 25,
+      "hallucinated_count": 25,
+      "faithful_ratio": 0.5,
+      "hallucinated_ratio": 0.5
+    },
+    "held_out_test_count": 100
   },
   "halueval": {
     "name": "HaluEval QA",
     "source_url": "https://github.com/RUCAIBox/HaluEval",
     "file": "data/qa_data.json",
+    "source_sha256": "89ed139ec5e3a3169a0b30e45569ac1283846f76f27f7bb5e908ee6deed57e88",
+    "filtering": "deduplicated by sha256(knowledge + question) and sampled with fixed seed",
     "description": "Hallucination QA benchmark with knowledge context, question, right answer and hallucinated answer.",
-    "records_used": 150
+    "held_out_test_count": 150
   }
 }
