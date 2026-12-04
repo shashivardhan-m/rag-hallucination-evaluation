@@ -13,6 +13,8 @@ from app.config import get_settings
 class LLMClient:
     """Unified client for invoking various LLM backends with latency measurement."""
 
+    _hf_pipeline_cache: Dict[str, Any] = {}
+
     def __init__(
         self,
         backend: Optional[str] = None,
@@ -138,27 +140,53 @@ class LLMClient:
             from transformers import pipeline
 
             if getattr(self, "_hf_pipeline", None) is None:
-                device = 0 if torch.cuda.is_available() else -1
-                self._hf_pipeline = pipeline(
-                    "text-generation",
-                    model=self.model,
-                    device=device,
-                    torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
-                )
+                cached_pipe = LLMClient._hf_pipeline_cache.get(self.model)
+                if cached_pipe is None:
+                    device = 0 if torch.cuda.is_available() else -1
+                    cached_pipe = pipeline(
+                        "text-generation",
+                        model=self.model,
+                        device=device,
+                        dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+                    )
+                    LLMClient._hf_pipeline_cache[self.model] = cached_pipe
+                self._hf_pipeline = cached_pipe
 
             full_prompt = f"System: {system_prompt}\nUser: {prompt}\nAssistant:" if system_prompt else prompt
-            outputs = self._hf_pipeline(
-                full_prompt,
-                max_new_tokens=max_tokens,
-                temperature=max(0.01, temperature),
-                do_sample=temperature > 0.0,
-                pad_token_id=self._hf_pipeline.tokenizer.eos_token_id,
+            tokenizer = self._hf_pipeline.tokenizer
+            model_cfg = getattr(self._hf_pipeline.model, "config", None)
+            max_ctx = (
+                getattr(model_cfg, "max_position_embeddings", None)
+                or getattr(model_cfg, "n_positions", None)
+                or getattr(model_cfg, "n_ctx", None)
+                or 1024
             )
+            if isinstance(max_ctx, int) and max_ctx > 0:
+                input_ids = tokenizer.encode(full_prompt, add_special_tokens=False)
+                reserve_new = min(max_tokens, max(32, max_ctx // 4))
+                max_input_tokens = max(32, max_ctx - reserve_new - 4)
+                if len(input_ids) > max_input_tokens:
+                    input_ids = input_ids[-max_input_tokens:]
+                    full_prompt = tokenizer.decode(input_ids, skip_special_tokens=True)
+                effective_max_new = max(16, min(max_tokens, max_ctx - len(input_ids) - 2))
+            else:
+                effective_max_new = max_tokens
+
+            gen_kwargs: Dict[str, Any] = {
+                "max_new_tokens": effective_max_new,
+                "do_sample": temperature > 0.0,
+                "pad_token_id": tokenizer.eos_token_id,
+            }
+            if temperature > 0.0:
+                gen_kwargs["temperature"] = float(temperature)
+
+            outputs = self._hf_pipeline(full_prompt, **gen_kwargs)
             raw_text = outputs[0]["generated_text"]
             if raw_text.startswith(full_prompt):
                 return raw_text[len(full_prompt):].strip()
             return raw_text.strip()
-        except Exception:
+        except Exception as exc:
+            print(f"WARNING: HuggingFace generation failed ({exc}); falling back to simulation.")
             return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
 
     def _generate_simulation(

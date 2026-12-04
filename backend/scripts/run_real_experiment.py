@@ -268,6 +268,7 @@ def run_experiment_suite(
     max_items: Optional[int] = None,
     n_bootstraps: int = 2000,
     use_cache: bool = True,
+    max_tokens: int = 256,
 ) -> dict[str, Any]:
     """Execute the full closed-book vs RAG evaluation on real benchmark data."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -289,7 +290,7 @@ def run_experiment_suite(
 
     rag_pipeline = get_rag_pipeline()
     evaluator = get_evaluator()
-    model_config = {"backend": backend, "model": model, "temperature": 0.0}
+    model_config = {"backend": backend, "model": model, "temperature": 0.0, "max_tokens": max_tokens}
 
     condition_keys = [c[0] for c in CONDITIONS]
     condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
@@ -460,6 +461,8 @@ def _resolve_backend_path(raw_path: str) -> Path:
         return p
     if p.exists():
         return p.resolve()
+    if p.parts and p.parts[0] == backend_root.name:
+        return (backend_root.parent / p).resolve()
     return (backend_root / p).resolve()
 
 
@@ -479,6 +482,7 @@ def main() -> None:
     parser.add_argument("--model", type=str, default="llama3-8b-8192", help="LLM model identifier")
     parser.add_argument("--max-items", type=int, default=None, help="Maximum number of benchmark questions")
     parser.add_argument("--n-bootstraps", type=int, default=2000)
+    parser.add_argument("--max-tokens", type=int, default=256, help="Maximum generated tokens per response")
     parser.add_argument("--no-cache", action="store_true", help="Disable persistent disk cache")
     args = parser.parse_args()
 
@@ -495,6 +499,7 @@ def main() -> None:
         max_items=args.max_items,
         n_bootstraps=args.n_bootstraps,
         use_cache=not args.no_cache,
+        max_tokens=args.max_tokens,
     )
 
 
