@@ -53,43 +53,6 @@ CONDITIONS: list[tuple[str, str, int, str, bool]] = [
 ]
 
 
-class DiskCache:
-    """Thread-safe persistent disk cache for LLM and judge outputs."""
-    def __init__(self, cache_file: Path) -> None:
-        self.cache_file = cache_file
-        self.cache_file.parent.mkdir(parents=True, exist_ok=True)
-        self._cache: dict[str, dict[str, Any]] = {}
-        self._load()
-
-    def _hash_key(self, prompt: str, system_prompt: str = "") -> str:
-        h = hashlib.sha256()
-        h.update(prompt.encode("utf-8"))
-        h.update(system_prompt.encode("utf-8"))
-        return h.hexdigest()
-
-    def _load(self) -> None:
-        if self.cache_file.exists():
-            with open(self.cache_file, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            record = json.loads(line)
-                            k = record.get("key")
-                            if k:
-                                self._cache[k] = record.get("data", {})
-                        except Exception:
-                            continue
-
-    def get(self, prompt: str, system_prompt: str = "") -> Optional[dict[str, Any]]:
-        return self._cache.get(self._hash_key(prompt, system_prompt))
-
-    def set(self, prompt: str, data: dict[str, Any], system_prompt: str = "") -> None:
-        k = self._hash_key(prompt, system_prompt)
-        self._cache[k] = data
-        with open(self.cache_file, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"key": k, "data": data}) + "\n")
-
 
 def load_benchmark_items(
     ragtruth_path: Path, halueval_path: Path, max_items: Optional[int] = None
@@ -206,8 +169,7 @@ def run_experiment_suite(
     output_dir.mkdir(parents=True, exist_ok=True)
     from pathlib import Path as _P
     cache_file = _P(output_dir).parent / "cache" / "llm_cache.jsonl"
-    from app.utils.statistical_tests import DiskCache
-    cache = DiskCache(cache_file)
+    cache = {}
     items = load_benchmark_items(ragtruth_path, halueval_path, max_items=max_items)
     if not items:
         raise ValueError("No benchmark items loaded. Run prepare_real_benchmarks.py first.")
