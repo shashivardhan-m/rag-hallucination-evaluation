@@ -60,6 +60,8 @@ from app.core.vector_store import FAISSVectorStore, get_vector_store
 from app.models.schemas import RetrievedChunk
 from app.utils.text_utils import clean_text
 
+RETRIEVAL_ALGORITHM_VERSION = "1.0.0"
+
 
 class Retriever:
     """Retrieves relevant document chunks using pure dense vector search, pure BM25 sparse search, or hybrid fusion."""

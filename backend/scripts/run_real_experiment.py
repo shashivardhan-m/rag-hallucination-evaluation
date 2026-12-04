@@ -28,6 +28,8 @@ backend_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(backend_root))
 
 from app.config import get_settings
+import app.core.rag_pipeline as rag_pipeline_mod
+import app.core.retriever as retriever_mod
 from app.core.embeddings import get_embedding_manager
 from app.core.evaluator import get_evaluator
 from app.core.llm_client import LLMProviderError
@@ -43,8 +45,19 @@ from app.utils.statistical_tests import (
 EXPERIMENTS_DIR = backend_root / "data" / "experiments"
 BENCHMARK_DIR = backend_root / "data" / "benchmarks"
 
+EXPERIMENT_IMPLEMENTATION_VERSION = "1.0.0"
 FAITHFUL_THRESHOLD = get_settings().FAITHFULNESS_THRESHOLD
 _SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
+
+
+def get_component_versions() -> Dict[str, str]:
+    """Read explicit pipeline, prompt, retrieval, and experiment implementation versions."""
+    return {
+        "rag_prompt_template_version": str(rag_pipeline_mod.RAG_PROMPT_TEMPLATE_VERSION),
+        "retrieval_algorithm_version": str(retriever_mod.RETRIEVAL_ALGORITHM_VERSION),
+        "rag_pipeline_version": str(rag_pipeline_mod.RAG_PIPELINE_VERSION),
+        "experiment_implementation_version": str(EXPERIMENT_IMPLEMENTATION_VERSION),
+    }
 
 CONDITIONS: list[tuple[str, str, int, str, bool]] = [
     ("unaugmented_baseline", "Unaugmented Baseline (Closed-Book)", 0, "semantic", False),
@@ -100,9 +113,11 @@ class DiskCache:
         reranker_metadata: Dict[str, Any],
         evaluator_metadata: Dict[str, Any],
         faithful_threshold: float,
+        component_versions: Optional[Dict[str, str]] = None,
     ) -> str:
         cond_key, _cond_name, top_k, retrieval_mode, use_reranking = condition
         bm25_w = get_settings().DEFAULT_BM25_WEIGHT if retrieval_mode == "hybrid" else 0.0
+        versions = component_versions if component_versions is not None else get_component_versions()
         payload = {
             "question_id": question_id,
             "question": question,
@@ -112,6 +127,7 @@ class DiskCache:
             "gold_context": gold_context,
             "reference": reference,
             "condition": cond_key,
+            "component_versions": versions,
             "retrieval_config": {
                 "top_k": top_k,
                 "retrieval_mode": retrieval_mode,
@@ -379,7 +395,7 @@ def run_experiment_suite(
     ragtruth_path: Path,
     halueval_path: Path,
     output_dir: Path,
-    backend: str = "simulation",
+    backend: str = "groq",
     model: str = "llama3-8b-8192",
     max_items: Optional[int] = None,
     n_bootstraps: int = 2000,
@@ -448,11 +464,13 @@ def run_experiment_suite(
             "strict_real_inference": effective_strict,
         }
 
+        component_versions = get_component_versions()
         experiment_config = {
             "dataset_name": "RAGTruth+HaluEval",
             "dataset_version": dataset_version,
             "total_questions": len(items),
             "strict_mode": effective_strict,
+            "component_versions": component_versions,
             "llm": {
                 "backend": backend_norm,
                 "model": model,
@@ -499,6 +517,7 @@ def run_experiment_suite(
             "nli_model_loaded": evaluator_metadata["nli_model_loaded"],
             "evaluation_thresholds": evaluator_metadata["thresholds"],
             "faithful_threshold": f_threshold,
+            "component_versions": component_versions,
         }
 
         print("\n" + "=" * 75)
@@ -549,6 +568,7 @@ def run_experiment_suite(
                         reranker_metadata=reranker_metadata,
                         evaluator_metadata=evaluator_metadata,
                         faithful_threshold=f_threshold,
+                        component_versions=component_versions,
                     )
                     cached = cache.get(cache_key) if cache is not None else None
                     if cached is not None:
@@ -748,7 +768,7 @@ def _resolve_backend_path(raw_path: str) -> Path:
     return (backend_root / p).resolve()
 
 
-def main() -> None:
+def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(
         description="Run real-model closed-book vs RAG hallucination evaluation on sourced benchmarks."
     )
@@ -758,8 +778,9 @@ def main() -> None:
     parser.add_argument(
         "--backend",
         type=str,
-        default="simulation",
-        help="LLM backend: simulation, groq, openai, ollama, huggingface",
+        required=True,
+        choices=["groq", "openai", "ollama", "huggingface", "simulation"],
+        help="Explicitly required LLM backend (simulation runs only when explicitly selected).",
     )
     parser.add_argument("--model", type=str, default="llama3-8b-8192", help="LLM model identifier")
     parser.add_argument("--max-items", type=int, default=None, help="Maximum number of benchmark questions")
@@ -779,7 +800,7 @@ def main() -> None:
         action="store_false",
         help="Allow simulation or fallback components when models/credentials are unavailable.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     ragtruth_p = _resolve_backend_path(args.ragtruth)
     halueval_p = _resolve_backend_path(args.halueval)

@@ -19,7 +19,7 @@ test:
 	cd backend && $(PYTHON) -m pytest tests/ -v -m "not paid_api"
 
 validate:
-	$(PYTHON) backend/scripts/validate_judge.py
+	$(PYTHON) backend/scripts/validate_judge.py --strict
 
 benchmark-simulation:
 	$(PYTHON) backend/scripts/run_benchmark.py

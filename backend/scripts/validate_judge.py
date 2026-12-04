@@ -27,7 +27,7 @@ if "transformers.dependency_versions_check" not in sys.modules:
     sys.modules["transformers.dependency_versions_check"] = shim
 
 from app.config import get_settings
-from app.core.evaluator import get_evaluator
+from app.core.evaluator import EvaluatorModelLoadError, get_evaluator
 from app.utils.statistical_tests import cohens_kappa, format_stat
 
 
@@ -136,7 +136,7 @@ def validate_nli_judge(
     dataset_path: Path,
     decision_threshold: Optional[float] = None,
     output_path: Optional[Path] = None,
-    strict: bool = False,
+    strict: bool = True,
     test_benchmark_paths: Optional[List[Path]] = None,
     calibrate: bool = False,
 ):
@@ -181,6 +181,10 @@ def validate_nli_judge(
             question=q_text,
             strict=strict,
         )
+        if strict and (breakdown.get("used_heuristic_fallback") or not breakdown.get("nli_model_loaded")):
+            raise EvaluatorModelLoadError(
+                "Strict NLI validation failed: heuristic fallback was triggered instead of NLI inference."
+            )
         faithfulness = breakdown["faithfulness"]
         pred_label = 1 if faithfulness >= threshold else 0
 
@@ -321,7 +325,19 @@ def main() -> None:
     )
     parser.add_argument("--threshold", type=float, default=None, help="Faithfulness classification threshold (defaults to Settings.FAITHFULNESS_THRESHOLD).")
     parser.add_argument("--output", type=str, default=None, help="Output report JSON path.")
-    parser.add_argument("--strict", action="store_true", help="Fail if NLI model cannot be loaded.")
+    parser.add_argument(
+        "--strict",
+        dest="strict",
+        action="store_true",
+        default=True,
+        help="Require strict NLI model evaluation (default).",
+    )
+    parser.add_argument(
+        "--allow-heuristic-fallback",
+        dest="strict",
+        action="store_false",
+        help="Explicitly allow heuristic fallback if the NLI model is unavailable.",
+    )
     parser.add_argument("--calibrate", action="store_true", help="Run threshold calibration sweep on the validation split.")
     args = parser.parse_args()
 

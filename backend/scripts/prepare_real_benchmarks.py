@@ -248,10 +248,15 @@ def main() -> None:
             "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
             "file": "data/test-00000-of-00001.parquet",
             "source_sha256": _file_sha256(RAGTRUTH_PARQUET),
-            "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded split",
+            "split_provenance": (
+                "Both the judge_validation and held_out_test subsets are separately sampled "
+                "from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) "
+                "using seeded question-group partitioning; they are not separate official dataset splits."
+            ),
+            "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded disjoint sampling",
             "description": (
-                "Expert-annotated RAG hallucination benchmark partitioned into disjoint "
-                "judge_validation and held_out_test splits."
+                "Expert-annotated RAG hallucination benchmark from which disjoint judge_validation "
+                "and held_out_test subsets are separately sampled out of the same official source test file."
             ),
             "judge_validation_count": n_total,
             "judge_validation_class_distribution": {

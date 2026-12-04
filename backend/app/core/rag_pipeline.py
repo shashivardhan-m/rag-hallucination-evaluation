@@ -10,6 +10,9 @@ from app.core.retriever import Retriever, get_retriever
 from app.models.schemas import AnswerResult
 from app.utils.text_utils import format_context_for_prompt
 
+RAG_PROMPT_TEMPLATE_VERSION = "1.0.0"
+RAG_PIPELINE_VERSION = "1.0.0"
+
 STANDARD_SYSTEM_PROMPT = (
     "You are a helpful, knowledgeable AI assistant. "
     "Answer the user's question directly, clearly, and concisely based on your general knowledge."

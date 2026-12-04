@@ -125,9 +125,9 @@ The planned evaluation uses publicly available datasets.
 
 RAGTruth is a benchmark for studying hallucinations in retrieval-augmented generation.
 
-Source: https://huggingface.co/datasets/wandb/RAGTruth-processed
+Source: https://huggingface.co/datasets/wandb/RAGTruth-processed (`data/test-00000-of-00001.parquet`)
 
-The project investigates using its question, context, answer, and human-annotation information for evaluation.
+The project investigates using its question, context, answer, and human-annotation information for evaluation. When prepared from the sourced parquet file (`prepare_real_benchmarks.py`), the judge validation subset (`ragtruth_judge_validation_real.json`) and the held-out evaluation subset (`ragtruth_qa_real.json`) are **separately sampled (disjoint by record ID and normalized question) from the same official RAGTruth source test file**—they are not separate official dataset splits.
 
 ### HaluEval
 

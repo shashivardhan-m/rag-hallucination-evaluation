@@ -33,9 +33,9 @@ jobs:
         cd backend
         python -m pytest tests/ -v -m "not paid_api"
 
-    - name: Validate NLI Judge (Cohen's Kappa)
+    - name: Validate NLI Judge (Strict NLI, Cohen's Kappa)
       run: |
-        python backend/scripts/validate_judge.py
+        python backend/scripts/validate_judge.py --strict
 
     - name: Run Simulation Benchmark Suite (Offline/Non-Real-LLM)
       run: |

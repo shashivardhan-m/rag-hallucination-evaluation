@@ -3,6 +3,7 @@
     "name": "RAGTruth-processed (test split)",
     "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
     "file": "data/test-00000-of-00001.parquet",
+    "split_provenance": "The RAGTruth judge validation subset and held-out evaluation subset are separately sampled (disjoint by record ID and normalized question) from the same official source test file (data/test-00000-of-00001.parquet); they are not separate official dataset splits.",
     "description": "Expert-annotated RAG hallucination benchmark with query, retrieved context, model output and human hallucination labels (evident_conflict / baseless_info).",
     "records_used": 150
   },

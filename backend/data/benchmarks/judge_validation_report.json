@@ -39,72 +39,7 @@
     }
   },
   "decision_threshold": 0.7,
-  "calibration": {
-    "calibration_split": "validation_only",
-    "best_threshold": 0.5,
-    "best_metrics": {
-      "threshold": 0.5,
-      "kappa": 1.0,
-      "macro_f1": 1.0,
-      "accuracy": 1.0
-    },
-    "sweep": [
-      {
-        "threshold": 0.5,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.55,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.6,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.65,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.7,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.75,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.8,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.85,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      },
-      {
-        "threshold": 0.9,
-        "kappa": 1.0,
-        "macro_f1": 1.0,
-        "accuracy": 1.0
-      }
-    ]
-  },
+  "calibration": null,
   "confusion_matrix": {
     "true_negatives_correct_hallucination": 50,
     "false_positives_missed_hallucination": 0,

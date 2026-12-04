@@ -1,4 +1,5 @@
 """Tests for strict real-inference reliability, explicit fallbacks, cache invalidation, dataset separation, retrieval proxies, thresholds, and abstention scoring."""
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -15,7 +16,9 @@ sys.path.insert(0, str(BACKEND_ROOT))
 import app.core.embeddings as embeddings_mod
 import app.core.evaluator as evaluator_mod
 import app.core.llm_client as llm_mod
+import app.core.rag_pipeline as rag_pipeline_mod
 import app.core.reranker as reranker_mod
+import app.core.retriever as retriever_mod
 from app.config import get_settings
 from app.core.embeddings import EmbeddingLoadError, EmbeddingManager
 from app.core.evaluator import EvaluatorModelLoadError, HallucinationEvaluator
@@ -637,3 +640,181 @@ def test_mocked_real_inference_experiment_and_failure_marking(tmp_path, monkeypa
     assert rag_k5["token_usage"] == {"prompt_tokens": 20, "completion_tokens": 14, "total_tokens": 34}
     assert rag_k5["details"]["retrieval_evaluation_mode"] == "ground_truth_ids"
     assert rag_k5["fallback_status"]["llm_is_simulation"] is False
+
+
+# ---------------------------------------------------------------------------
+# 12. Regression Tests: Explicit Backend, Strict Judge Default, Versioned Cache, Provenance
+# ---------------------------------------------------------------------------
+
+def test_run_real_experiment_prevents_accidental_simulation(tmp_path):
+    # CLI must require explicit --backend selection instead of silently running simulation
+    with pytest.raises(SystemExit) as exc_info:
+        run_real_experiment.main([])
+    assert exc_info.value.code != 0
+
+    # Programmatic default backend must be a real provider, never simulation
+    sig = inspect.signature(run_real_experiment.run_experiment_suite)
+    assert sig.parameters["backend"].default == "groq"
+
+    # Explicit simulation selection still works when explicitly passed via CLI
+    rag_file = tmp_path / "rag.json"
+    halu_file = tmp_path / "halu.json"
+    out_dir = tmp_path / "sim_explicit"
+    rag_file.write_text(
+        json.dumps([
+            {
+                "id": "sim-1",
+                "split": "held_out_test",
+                "benchmark": "RAGTruth",
+                "question": "What is FAISS?",
+                "gold_context": ["FAISS is a library for efficient similarity search."],
+                "ground_truth_answer": "A similarity search library.",
+                "task": "question_answering",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    halu_file.write_text("[]", encoding="utf-8")
+
+    run_real_experiment.main([
+        "--ragtruth", str(rag_file),
+        "--halueval", str(halu_file),
+        "--outdir", str(out_dir),
+        "--backend", "simulation",
+        "--n-bootstraps", "10",
+        "--no-cache",
+    ])
+    summary = json.loads((out_dir / "real_benchmark_summary.json").read_text(encoding="utf-8"))
+    assert summary["status"] == "completed"
+    assert summary["fallback_status"]["llm_is_simulation"] is True
+
+
+def test_validate_judge_defaults_to_strict_nli_and_stops_on_failure(tmp_path, monkeypatch, isolated_singletons):
+    sig = inspect.signature(validate_judge.validate_nli_judge)
+    assert sig.parameters["strict"].default is True
+
+    val_file = tmp_path / "val.json"
+    val_file.write_text(
+        json.dumps([
+            {
+                "id": "v1",
+                "question": "What orbits Earth?",
+                "context": "The Moon orbits Earth.",
+                "answer": "The Moon orbits Earth.",
+                "human_ground_truth": 1,
+                "hallucination_type": "none",
+            }
+        ]),
+        encoding="utf-8",
+    )
+
+    # 1. NLI model load failure must stop validation by default
+    def _failing_nli(*args, **kwargs):
+        raise OSError("NLI model unavailable")
+
+    monkeypatch.setattr(evaluator_mod, "CrossEncoder", _failing_nli)
+    monkeypatch.setattr(evaluator_mod, "_CROSS_ENCODER_AVAILABLE", True)
+
+    with pytest.raises(EvaluatorModelLoadError):
+        validate_judge.validate_nli_judge(val_file, test_benchmark_paths=[])
+
+    # 2. NLI prediction failure mid-validation must also stop validation
+    HallucinationEvaluator._instance = None
+
+    class _BrokenPredictNLI:
+        def predict(self, pairs):
+            raise RuntimeError("NLI forward pass failed")
+
+    monkeypatch.setattr(evaluator_mod, "CrossEncoder", lambda *a, **k: _BrokenPredictNLI())
+    with pytest.raises(EvaluatorModelLoadError):
+        validate_judge.validate_nli_judge(val_file, test_benchmark_paths=[])
+
+
+def test_cache_invalidates_on_prompt_retrieval_pipeline_and_experiment_versions(tmp_path, monkeypatch):
+    rag_file = tmp_path / "rag.json"
+    halu_file = tmp_path / "halu.json"
+    out_dir = tmp_path / "versioned_cache"
+    rag_file.write_text(
+        json.dumps([
+            {
+                "id": "q-ver-1",
+                "split": "held_out_test",
+                "benchmark": "RAGTruth",
+                "question": "What does BM25 measure?",
+                "gold_context": ["BM25 scores lexical term frequency and inverse document frequency."],
+                "ground_truth_answer": "Lexical TF-IDF relevance.",
+                "task": "question_answering",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    halu_file.write_text("[]", encoding="utf-8")
+
+    raw_file = out_dir / "real_benchmark_raw.jsonl"
+    base_summary = run_real_experiment.run_experiment_suite(
+        ragtruth_path=rag_file,
+        halueval_path=halu_file,
+        output_dir=out_dir,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_items=1,
+        n_bootstraps=10,
+        use_cache=True,
+        strict=False,
+    )
+    seen_hashes = {base_summary["config_hash"]}
+
+    # Verify cache hit before version bumps
+    run_real_experiment.run_experiment_suite(
+        ragtruth_path=rag_file,
+        halueval_path=halu_file,
+        output_dir=out_dir,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_items=1,
+        n_bootstraps=10,
+        use_cache=True,
+        strict=False,
+    )
+    hit_row = json.loads(raw_file.read_text(encoding="utf-8").strip())
+    assert all(c["cached"] for c in hit_row["conditions"].values())
+
+    # Each version change must invalidate cached results and yield a distinct config_hash
+    version_targets = [
+        (rag_pipeline_mod, "RAG_PROMPT_TEMPLATE_VERSION", "1.0.1"),
+        (retriever_mod, "RETRIEVAL_ALGORITHM_VERSION", "1.0.1"),
+        (rag_pipeline_mod, "RAG_PIPELINE_VERSION", "1.0.1"),
+        (run_real_experiment, "EXPERIMENT_IMPLEMENTATION_VERSION", "1.0.1"),
+    ]
+    for mod, attr, new_val in version_targets:
+        monkeypatch.setattr(mod, attr, new_val)
+        s = run_real_experiment.run_experiment_suite(
+            ragtruth_path=rag_file,
+            halueval_path=halu_file,
+            output_dir=out_dir,
+            backend="simulation",
+            model="llama3-8b-8192",
+            max_items=1,
+            n_bootstraps=10,
+            use_cache=True,
+            strict=False,
+        )
+        assert s["config_hash"] not in seen_hashes, f"config_hash did not change when {attr} changed"
+        seen_hashes.add(s["config_hash"])
+        row = json.loads(raw_file.read_text(encoding="utf-8").strip())
+        assert all(not c["cached"] for c in row["conditions"].values()), f"Cache did not invalidate for {attr}"
+
+
+def test_sources_json_and_ci_makefile_strict_validation():
+    repo_root = BACKEND_ROOT.parent
+    sources_data = json.loads((BACKEND_ROOT / "data" / "benchmarks" / "sources.json").read_text(encoding="utf-8"))
+    provenance = sources_data["ragtruth"]["split_provenance"].lower()
+    assert "same official" in provenance
+    assert "not separate official" in provenance
+
+    makefile_txt = (repo_root / "Makefile").read_text(encoding="utf-8")
+    assert "validate_judge.py --strict" in makefile_txt
+
+    ci_txt = (repo_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "validate_judge.py --strict" in ci_txt
+
