@@ -818,7 +818,7 @@ def run_experiment_suite(
                     "contingency_table": {},
                 }
             else:
-                mcn_res = mcnemar_test(b_scores, baseline_bin, b_scores)
+                mcn_res = mcnemar_test(baseline_bin, b_scores)
                 mcnemar_p_values.append(mcn_res["p_value"])
                 comparison_names.append(key)
 

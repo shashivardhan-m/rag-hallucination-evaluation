@@ -8,7 +8,7 @@ Implements rigorous statistical methods for RAG hallucination evaluation:
 - Reporting helpers enforcing 2-3 decimal precision
 """
 
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import scipy.stats as stats
 
@@ -93,24 +93,50 @@ def cohens_kappa(
     }
 
 
+def _validate_binary_outcomes(values: Sequence[int], name: str) -> np.ndarray:
+    """Validate a non-empty sequence of binary (0/1) outcomes and return an int ndarray."""
+    if values is None or isinstance(values, (str, bytes)):
+        raise ValueError(f"{name} must be a non-empty sequence of binary values (0 or 1)")
+    try:
+        items = list(values)
+    except TypeError as exc:
+        raise ValueError(f"{name} must be an iterable sequence of binary values (0 or 1)") from exc
+    if not items:
+        raise ValueError(f"{name} must not be empty")
+
+    validated: List[int] = []
+    for idx, val in enumerate(items):
+        if isinstance(val, (bool, np.bool_)):
+            validated.append(int(val))
+        elif isinstance(val, (int, np.integer)):
+            int_val = int(val)
+            if int_val not in (0, 1):
+                raise ValueError(f"{name}[{idx}] must be 0 or 1, got {val!r}")
+            validated.append(int_val)
+        else:
+            raise ValueError(f"{name}[{idx}] must be an integer binary value (0 or 1), got {val!r}")
+    return np.asarray(validated, dtype=int)
+
+
 def mcnemar_test(
-    y_true: List[int],
-    y_baseline: List[int],
-    y_treatment: List[int],
+    y_baseline: Sequence[int],
+    y_treatment: Sequence[int],
 ) -> Dict[str, Any]:
     """
-    McNemar's test for paired nominal data.
-    Compares binary faithfulness outcomes between two systems evaluated on the identical questions:
+    McNemar's test for paired nominal outcomes.
+    Compares paired binary faithfulness outcomes across identical questions:
     - y_baseline: e.g. Unaugmented LLM (1 = Faithful, 0 = Hallucinated)
     - y_treatment: e.g. RAG System (1 = Faithful, 0 = Hallucinated)
-    - y_true: optional reference (if provided, compares accuracy; if not, compares success rates directly)
     """
-    a_success = np.asarray(y_baseline) == 1
-    b_success = np.asarray(y_treatment) == 1
+    baseline_arr = _validate_binary_outcomes(y_baseline, "y_baseline")
+    treatment_arr = _validate_binary_outcomes(y_treatment, "y_treatment")
 
-    n = len(a_success)
-    if n != len(b_success):
+    n = len(baseline_arr)
+    if n != len(treatment_arr):
         raise ValueError("Baseline and treatment must have identical sample length")
+
+    a_success = baseline_arr == 1
+    b_success = treatment_arr == 1
 
     # Contingency Table:
     #                 Treatment Success (1)   Treatment Fail (0)
@@ -120,6 +146,13 @@ def mcnemar_test(
     b = int(np.sum(a_success & ~b_success))
     c = int(np.sum(~a_success & b_success))
     d = int(np.sum(~a_success & ~b_success))
+
+    contingency_table = {
+        "both_faithful": a,
+        "baseline_faithful_rag_hallucinated": b,
+        "rag_faithful_baseline_hallucinated": c,
+        "both_hallucinated": d,
+    }
 
     discordant = b + c
     if discordant == 0:
@@ -132,7 +165,7 @@ def mcnemar_test(
             "significant_at_05": False,
             "significant_at_01": False,
             "method": "Exact (zero discordant pairs)",
-            "contingency_table": {"both_success": a, "baseline_only": b, "treatment_only": c, "both_fail": d},
+            "contingency_table": contingency_table,
         }
 
     # If discordant pairs are small (<25), use exact two-sided binomial test
@@ -152,12 +185,7 @@ def mcnemar_test(
 
     return {
         "n": n,
-        "contingency_table": {
-            "both_faithful": a,
-            "baseline_faithful_rag_hallucinated": b,
-            "rag_faithful_baseline_hallucinated": c,
-            "both_hallucinated": d,
-        },
+        "contingency_table": contingency_table,
         "b_baseline_only": b,
         "c_treatment_only": c,
         "statistic": round(stat, 3),

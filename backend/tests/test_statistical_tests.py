@@ -33,22 +33,70 @@ def test_cohens_kappa_chance_agreement():
 def test_mcnemar_test_identical_models():
     y_baseline = [1, 0, 1, 1, 0]
     y_treatment = [1, 0, 1, 1, 0]
-    res = mcnemar_test([], y_baseline, y_treatment)
+    res = mcnemar_test(y_baseline, y_treatment)
     assert res["p_value"] == 1.0
     assert res["statistic"] == 0.0
+    assert res["significant_at_05"] is False
     assert res["b_baseline_only"] == 0
     assert res["c_treatment_only"] == 0
+    assert res["contingency_table"] == {
+        "both_faithful": 3,
+        "baseline_faithful_rag_hallucinated": 0,
+        "rag_faithful_baseline_hallucinated": 0,
+        "both_hallucinated": 2,
+    }
 
 
 def test_mcnemar_test_treatment_superiority():
     # Treatment improves 10 cases that baseline failed, baseline never beats treatment
     y_baseline = [0] * 10 + [1] * 10
     y_treatment = [1] * 10 + [1] * 10
-    res = mcnemar_test([], y_baseline, y_treatment)
+    res = mcnemar_test(y_baseline, y_treatment)
     assert res["c_treatment_only"] == 10
     assert res["b_baseline_only"] == 0
     assert res["p_value"] < 0.01
     assert res["significant_at_05"] is True
+
+
+def test_mcnemar_test_baseline_superiority():
+    y_baseline = [1] * 10 + [0] * 10
+    y_treatment = [0] * 10 + [0] * 10
+    res = mcnemar_test(y_baseline, y_treatment)
+    assert res["b_baseline_only"] == 10
+    assert res["c_treatment_only"] == 0
+    assert res["statistic"] == 10.0
+    assert res["p_value"] < 0.01
+    assert res["significant_at_05"] is True
+
+
+def test_mcnemar_test_paired_alignment():
+    # Identical marginal totals (2 ones each), but discordant pairs differ based on pairing
+    y_baseline = [1, 1, 0, 0]
+    y_treatment_aligned = [1, 1, 0, 0]
+    y_treatment_flipped = [0, 0, 1, 1]
+    res_aligned = mcnemar_test(y_baseline, y_treatment_aligned)
+    res_flipped = mcnemar_test(y_baseline, y_treatment_flipped)
+    assert res_aligned["b_baseline_only"] == 0
+    assert res_aligned["c_treatment_only"] == 0
+    assert res_flipped["b_baseline_only"] == 2
+    assert res_flipped["c_treatment_only"] == 2
+
+
+def test_mcnemar_test_validation_errors():
+    with pytest.raises(ValueError, match="not be empty"):
+        mcnemar_test([], [])
+
+    with pytest.raises(ValueError, match="identical sample length"):
+        mcnemar_test([1, 0], [1])
+
+    with pytest.raises(ValueError, match="must be 0 or 1"):
+        mcnemar_test([1, 2], [1, 0])
+
+    with pytest.raises(ValueError, match="integer binary value"):
+        mcnemar_test([0.5, 1.0], [1, 0])
+
+    with pytest.raises(ValueError, match="non-empty sequence"):
+        mcnemar_test(None, [1, 0])
 
 
 def test_holm_bonferroni_correction():

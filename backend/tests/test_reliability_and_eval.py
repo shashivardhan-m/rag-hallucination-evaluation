@@ -548,8 +548,8 @@ def test_paired_mcnemar_and_holm_bonferroni_across_conditions():
     baseline = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
     rag_k1 = [1, 1, 0, 0, 0, 0, 0, 0, 1, 1]
     rag_k5 = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    m1 = mcnemar_test(rag_k1, baseline, rag_k1)
-    m2 = mcnemar_test(rag_k5, baseline, rag_k5)
+    m1 = mcnemar_test(baseline, rag_k1)
+    m2 = mcnemar_test(baseline, rag_k5)
     adj = holm_bonferroni_correction([m1["p_value"], m2["p_value"]])
     assert adj[1]["significant"] is True
     assert adj[1]["adjusted_p_value"] < 0.05

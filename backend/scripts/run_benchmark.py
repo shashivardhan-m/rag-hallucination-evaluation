@@ -215,7 +215,7 @@ def run_benchmark_suite(
         if c == "Unaugmented Baseline (Closed-Book)":
             mcn_res = {"p_value": 1.0, "statistic": 0.0, "significant_at_05": False}
         else:
-            mcn_res = mcnemar_test(b_scores, baseline_bin, b_scores)
+            mcn_res = mcnemar_test(baseline_bin, b_scores)
             mcnemar_p_values.append(mcn_res["p_value"])
             comparison_names.append(c)
 
