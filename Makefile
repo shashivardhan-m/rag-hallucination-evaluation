@@ -4,13 +4,18 @@ PYTHON ?= python3
 REAL_BACKEND ?= groq
 REAL_MODEL ?= llama3-8b-8192
 REAL_MAX_ITEMS ?= 60
+REAL_MAX_RAGTRUTH ?=
+REAL_MAX_HALUEVAL ?=
+REAL_SEED ?= 42
 
 help:
 	@echo "Available targets:"
 	@echo "  test                  - Run full backend pytest suite (no external API keys required)"
-	@echo "  validate              - Validate NLI judge against human-labelled validation set"
+	@echo "  validate              - Validate NLI judge in strict mode against human-labelled validation set"
 	@echo "  benchmark-simulation  - Run simulation/synthetic benchmark (run_benchmark.py; NOT real LLM inference)"
-	@echo "  benchmark-real        - Run strict real-model experiment (requires REAL_BACKEND credentials/model)"
+	@echo "  benchmark-real        - Run strict real-model experiment with deterministic balanced sampling"
+	@echo "                          (REAL_MAX_ITEMS splits 50/50 across RAGTruth & HaluEval unless"
+	@echo "                           REAL_MAX_RAGTRUTH / REAL_MAX_HALUEVAL are set; seed=REAL_SEED)"
 	@echo "  reproduce-simulation  - Run validate + simulation benchmark (explicitly simulation-only)"
 	@echo "  reproduce-real        - Run validate + strict real-model experiment"
 	@echo "  clean                 - Remove cache and pytest artifacts"
@@ -25,7 +30,14 @@ benchmark-simulation:
 	$(PYTHON) backend/scripts/run_benchmark.py
 
 benchmark-real:
-	$(PYTHON) backend/scripts/run_real_experiment.py --backend $(REAL_BACKEND) --model $(REAL_MODEL) --max-items $(REAL_MAX_ITEMS) --strict
+	$(PYTHON) backend/scripts/run_real_experiment.py \
+		--backend $(REAL_BACKEND) \
+		--model $(REAL_MODEL) \
+		--max-items $(REAL_MAX_ITEMS) \
+		--seed $(REAL_SEED) \
+		$(if $(REAL_MAX_RAGTRUTH),--max-ragtruth $(REAL_MAX_RAGTRUTH),) \
+		$(if $(REAL_MAX_HALUEVAL),--max-halueval $(REAL_MAX_HALUEVAL),) \
+		--strict
 
 reproduce-simulation: validate benchmark-simulation
 	@echo "=========================================================="

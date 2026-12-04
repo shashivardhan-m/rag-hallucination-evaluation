@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
 import sys
 import threading
 from pathlib import Path
@@ -214,21 +215,159 @@ def _flatten_passages(raw_context: Any) -> list[str]:
     return passages
 
 
-def load_benchmark_items(
-    ragtruth_path: Path, halueval_path: Path, max_items: Optional[int] = None
-) -> list[dict[str, Any]]:
-    """Load benchmark items from the real-sourced JSON files."""
+def _load_single_benchmark(path: Path, default_benchmark: str) -> list[dict[str, Any]]:
+    """Load items from one benchmark JSON file while preserving original metadata."""
+    if not path.exists():
+        print(f"WARNING: benchmark file not found: {path}")
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
     items: list[dict[str, Any]] = []
-    for path in (ragtruth_path, halueval_path):
-        if not path.exists():
-            print(f"WARNING: benchmark file not found: {path}")
-            continue
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        for it in data:
-            items.append(it)
-    if max_items is not None:
-        items = items[:max_items]
+    for it in data:
+        rec = dict(it)
+        if not rec.get("benchmark"):
+            rec["benchmark"] = default_benchmark
+        items.append(rec)
+    return items
+
+
+def _deterministic_sample(pool: list[dict[str, Any]], count: int, seed: int) -> list[dict[str, Any]]:
+    """Deterministically shuffle a benchmark pool by ID + seed and return up to `count` items."""
+    if count <= 0 or not pool:
+        return []
+    ordered = sorted(pool, key=lambda x: str(x.get("id", "")))
+    rng = random.Random(seed)
+    rng.shuffle(ordered)
+    return ordered[: min(count, len(ordered))]
+
+
+def sample_benchmark_items(
+    ragtruth_path: Path,
+    halueval_path: Path,
+    max_items: Optional[int] = None,
+    max_ragtruth: Optional[int] = None,
+    max_halueval: Optional[int] = None,
+    seed: int = 42,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Load and deterministically sample RAGTruth and HaluEval benchmark items.
+
+    When `max_items` is given without explicit per-dataset limits, allocates a
+    balanced 50/50 quota across both non-empty datasets and backfills from the
+    other dataset if one has fewer records than its share.
+    """
+    rt_pool = _load_single_benchmark(ragtruth_path, "RAGTruth")
+    he_pool = _load_single_benchmark(halueval_path, "HaluEval")
+
+    n_rt_avail = len(rt_pool)
+    n_he_avail = len(he_pool)
+
+    if max_ragtruth is not None and max_halueval is not None:
+        rt_target = min(max(0, max_ragtruth), n_rt_avail)
+        he_target = min(max(0, max_halueval), n_he_avail)
+        if max_items is not None and (rt_target + he_target) > max(0, max_items):
+            cap = max(0, max_items)
+            half = cap // 2
+            rt_new = min(rt_target, half + (cap % 2))
+            he_new = min(he_target, half)
+            rem = cap - (rt_new + he_new)
+            if rem > 0 and rt_target > rt_new:
+                add_rt = min(rem, rt_target - rt_new)
+                rt_new += add_rt
+                rem -= add_rt
+            if rem > 0 and he_target > he_new:
+                add_he = min(rem, he_target - he_new)
+                he_new += add_he
+            rt_target, he_target = rt_new, he_new
+    elif max_ragtruth is not None:
+        rt_target = min(max(0, max_ragtruth), n_rt_avail)
+        if max_items is not None:
+            he_target = min(max(0, max_items - rt_target), n_he_avail)
+        else:
+            he_target = n_he_avail
+    elif max_halueval is not None:
+        he_target = min(max(0, max_halueval), n_he_avail)
+        if max_items is not None:
+            rt_target = min(max(0, max_items - he_target), n_rt_avail)
+        else:
+            rt_target = n_rt_avail
+    elif max_items is not None:
+        total_cap = max(0, max_items)
+        if n_rt_avail > 0 and n_he_avail > 0:
+            half = total_cap // 2
+            rt_want = half + (total_cap % 2)
+            he_want = half
+            rt_target = min(rt_want, n_rt_avail)
+            he_target = min(he_want, n_he_avail)
+            rem = total_cap - (rt_target + he_target)
+            if rem > 0 and n_rt_avail > rt_target:
+                add_rt = min(rem, n_rt_avail - rt_target)
+                rt_target += add_rt
+                rem -= add_rt
+            if rem > 0 and n_he_avail > he_target:
+                add_he = min(rem, n_he_avail - he_target)
+                he_target += add_he
+        elif n_rt_avail > 0:
+            rt_target = min(total_cap, n_rt_avail)
+            he_target = 0
+        else:
+            rt_target = 0
+            he_target = min(total_cap, n_he_avail)
+    else:
+        rt_target = n_rt_avail
+        he_target = n_he_avail
+
+    rt_selected = _deterministic_sample(rt_pool, rt_target, seed=seed)
+    he_selected = _deterministic_sample(he_pool, he_target, seed=seed + 1)
+    items = rt_selected + he_selected
+
+    selected_counts = {
+        "RAGTruth": len(rt_selected),
+        "HaluEval": len(he_selected),
+    }
+    evaluated_benchmarks = [name for name, cnt in selected_counts.items() if cnt > 0]
+    warnings: list[str] = []
+    if selected_counts["RAGTruth"] == 0:
+        warnings.append("0 records selected from RAGTruth; RAGTruth was not evaluated.")
+    if selected_counts["HaluEval"] == 0:
+        warnings.append("0 records selected from HaluEval; HaluEval was not evaluated.")
+
+    stats = {
+        "seed": seed,
+        "requested_limits": {
+            "max_items": max_items,
+            "max_ragtruth": max_ragtruth,
+            "max_halueval": max_halueval,
+        },
+        "available_counts": {
+            "RAGTruth": n_rt_avail,
+            "HaluEval": n_he_avail,
+        },
+        "selected_counts": selected_counts,
+        "total_selected": len(items),
+        "evaluated_benchmarks": evaluated_benchmarks,
+        "warnings": warnings,
+    }
+    return items, stats
+
+
+def load_benchmark_items(
+    ragtruth_path: Path,
+    halueval_path: Path,
+    max_items: Optional[int] = None,
+    max_ragtruth: Optional[int] = None,
+    max_halueval: Optional[int] = None,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """Load and deterministically sample benchmark items from the sourced JSON files."""
+    items, _stats = sample_benchmark_items(
+        ragtruth_path=ragtruth_path,
+        halueval_path=halueval_path,
+        max_items=max_items,
+        max_ragtruth=max_ragtruth,
+        max_halueval=max_halueval,
+        seed=seed,
+    )
     return items
 
 
@@ -398,6 +537,9 @@ def run_experiment_suite(
     backend: str = "groq",
     model: str = "llama3-8b-8192",
     max_items: Optional[int] = None,
+    max_ragtruth: Optional[int] = None,
+    max_halueval: Optional[int] = None,
+    seed: int = 42,
     n_bootstraps: int = 2000,
     use_cache: bool = True,
     max_tokens: int = 256,
@@ -437,14 +579,32 @@ def run_experiment_suite(
         cache_file = output_dir.parent / "cache" / "llm_cache.jsonl"
         cache = DiskCache(cache_file) if use_cache else None
 
-        items = load_benchmark_items(ragtruth_path, halueval_path, max_items=max_items)
+        items, dataset_selection = sample_benchmark_items(
+            ragtruth_path=ragtruth_path,
+            halueval_path=halueval_path,
+            max_items=max_items,
+            max_ragtruth=max_ragtruth,
+            max_halueval=max_halueval,
+            seed=seed,
+        )
         if not items:
             raise ValueError("No benchmark items loaded. Run prepare_real_benchmarks.py first.")
+
+        for w_msg in dataset_selection["warnings"]:
+            print(f"WARNING: {w_msg}")
+
+        evaluated_benchmarks = dataset_selection["evaluated_benchmarks"]
+        dataset_name = "+".join(evaluated_benchmarks) if evaluated_benchmarks else "None"
+        evaluated_benchmark_files: list[str] = []
+        if dataset_selection["selected_counts"]["RAGTruth"] > 0:
+            evaluated_benchmark_files.append(str(ragtruth_path))
+        if dataset_selection["selected_counts"]["HaluEval"] > 0:
+            evaluated_benchmark_files.append(str(halueval_path))
 
         dataset_version = _sha256_json({
             "ragtruth_sha256": _file_sha256(ragtruth_path),
             "halueval_sha256": _file_sha256(halueval_path),
-            "max_items": max_items,
+            "sampling": dataset_selection,
         })
 
         embedding_metadata = initialize_knowledge_base(items, strict=effective_strict)
@@ -466,8 +626,9 @@ def run_experiment_suite(
 
         component_versions = get_component_versions()
         experiment_config = {
-            "dataset_name": "RAGTruth+HaluEval",
+            "dataset_name": dataset_name,
             "dataset_version": dataset_version,
+            "dataset_selection": dataset_selection,
             "total_questions": len(items),
             "strict_mode": effective_strict,
             "component_versions": component_versions,
@@ -502,6 +663,7 @@ def run_experiment_suite(
             "temperature": 0.0,
             "max_tokens": max_tokens,
             "strict_mode": effective_strict,
+            "dataset_selection": dataset_selection,
             "embedding_model": embedding_metadata["model_name"],
             "embedding_implementation": embedding_metadata["implementation"],
             "embedding_version": embedding_metadata["version"],
@@ -521,7 +683,11 @@ def run_experiment_suite(
         }
 
         print("\n" + "=" * 75)
-        print(f"REAL-MODEL RAG HALLUCINATION EVALUATION (N = {len(items)} questions)")
+        print(
+            f"REAL-MODEL RAG HALLUCINATION EVALUATION (N = {len(items)} questions: "
+            f"RAGTruth={dataset_selection['selected_counts']['RAGTruth']}, "
+            f"HaluEval={dataset_selection['selected_counts']['HaluEval']}, seed={seed})"
+        )
         print(f"Backend: {backend_norm} | Model: {model} | Strict: {effective_strict} | Temp: 0.0 | MaxTokens: {max_tokens}")
         print(f"Embeddings: {embedding_metadata['model_name']} ({embedding_metadata['implementation']})")
         print(f"Reranker: {reranker_metadata['model_name']} ({reranker_metadata['implementation']})")
@@ -713,6 +879,7 @@ def run_experiment_suite(
         summary = {
             "status": "completed",
             "errors": [],
+            "warnings": dataset_selection["warnings"],
             "fallback_status": {
                 "llm_is_simulation": is_sim_backend,
                 "embedding_is_fallback": bool(embedding_metadata.get("is_fallback", False)),
@@ -720,11 +887,14 @@ def run_experiment_suite(
                 "evaluator_used_fallback": not bool(evaluator_metadata.get("nli_model_loaded", False)),
             },
             "config_hash": experiment_config_hash,
-            "dataset_name": "RAGTruth+HaluEval",
+            "dataset_name": dataset_name,
+            "evaluated_benchmarks": evaluated_benchmarks,
+            "dataset_selection": dataset_selection,
             "dataset_version": dataset_version,
             "dataset_splits": sorted(list({str(it.get("split", "held_out_test")) for it in items})),
             "experiment_config": experiment_config,
-            "benchmark_files": [str(ragtruth_path), str(halueval_path)],
+            "benchmark_files": evaluated_benchmark_files,
+            "configured_benchmark_files": [str(ragtruth_path), str(halueval_path)],
             "total_questions_evaluated": len(items),
             "controlled_settings": controlled_settings,
             "statistical_methods": {
@@ -783,7 +953,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Explicitly required LLM backend (simulation runs only when explicitly selected).",
     )
     parser.add_argument("--model", type=str, default="llama3-8b-8192", help="LLM model identifier")
-    parser.add_argument("--max-items", type=int, default=None, help="Maximum number of benchmark questions")
+    parser.add_argument("--max-items", type=int, default=None, help="Maximum total benchmark questions (balanced across datasets unless per-dataset limits are given)")
+    parser.add_argument("--max-ragtruth", type=int, default=None, help="Maximum questions sampled from RAGTruth")
+    parser.add_argument("--max-halueval", type=int, default=None, help="Maximum questions sampled from HaluEval")
+    parser.add_argument("--seed", type=int, default=42, help="Deterministic random seed for dataset sampling")
     parser.add_argument("--n-bootstraps", type=int, default=2000)
     parser.add_argument("--max-tokens", type=int, default=256, help="Maximum generated tokens per response")
     parser.add_argument("--no-cache", action="store_true", help="Disable persistent disk cache")
@@ -813,6 +986,9 @@ def main(argv: Optional[List[str]] = None) -> None:
         backend=args.backend,
         model=args.model,
         max_items=args.max_items,
+        max_ragtruth=args.max_ragtruth,
+        max_halueval=args.max_halueval,
+        seed=args.seed,
         n_bootstraps=args.n_bootstraps,
         use_cache=not args.no_cache,
         max_tokens=args.max_tokens,

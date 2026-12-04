@@ -299,16 +299,30 @@ Run the judge validation script:
 make validate
 ```
 
-Run the existing benchmark script:
+Run the simulation benchmark script (synthetic/pre-generated data only):
 
 ```bash
-make benchmark
+make benchmark-simulation
 ```
 
-Run the combined workflow:
+Run the strict real-model experiment (`run_real_experiment.py`):
 
 ```bash
-make reproduce
+make benchmark-real REAL_BACKEND=groq REAL_MODEL=llama3-8b-8192 REAL_MAX_ITEMS=60 REAL_SEED=42
+```
+
+#### Dataset sampling behavior
+
+- When `--max-items` (`REAL_MAX_ITEMS`) is set without per-dataset limits, `run_real_experiment.py` performs deterministic seeded sampling (`--seed` / `REAL_SEED`, default `42`) with a balanced 50/50 split across RAGTruth and HaluEval (e.g., `REAL_MAX_ITEMS=60` selects `30` RAGTruth and `30` HaluEval records).
+- If one dataset contains fewer records than its allocated share, the remaining budget is backfilled from the other dataset when available.
+- Separate dataset limits can be specified explicitly with `--max-ragtruth` (`REAL_MAX_RAGTRUTH`) and `--max-halueval` (`REAL_MAX_HALUEVAL`).
+- The actual selected counts per dataset (`dataset_selection.selected_counts`), `evaluated_benchmarks`, and any zero-record warnings are recorded in `experiment_config` and `real_benchmark_summary.json` so a single-dataset run is never misrepresented as evaluating both datasets.
+
+Run the combined simulation or real workflows:
+
+```bash
+make reproduce-simulation
+make reproduce-real REAL_BACKEND=groq REAL_MODEL=llama3-8b-8192
 ```
 
 **Reproducibility warning:** These commands invoke the repository's existing scripts. Their successful execution and scientific validity have not yet been independently established. The real-model experiment should not be considered reproducible until its execution, outputs, and evaluation checks have been verified.

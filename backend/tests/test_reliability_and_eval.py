@@ -818,3 +818,145 @@ def test_sources_json_and_ci_makefile_strict_validation():
     ci_txt = (repo_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "validate_judge.py --strict" in ci_txt
 
+
+def _make_dataset(path: Path, benchmark: str, count: int, prefix: str) -> None:
+    items = [
+        {
+            "id": f"{prefix}-{i:03d}",
+            "split": "held_out_test",
+            "benchmark": benchmark,
+            "question": f"{benchmark} question {i} about retrieval?",
+            "gold_context": [f"{benchmark} passage {i} explaining vector retrieval."],
+            "ground_truth_answer": f"Answer {i}.",
+            "task": "question_answering",
+        }
+        for i in range(count)
+    ]
+    path.write_text(json.dumps(items), encoding="utf-8")
+
+
+def test_balanced_seeded_dataset_sampling_includes_both_datasets(tmp_path):
+    rag_file = tmp_path / "ragtruth.json"
+    halu_file = tmp_path / "halueval.json"
+    _make_dataset(rag_file, "RAGTruth", 40, "rt")
+    _make_dataset(halu_file, "HaluEval", 40, "he")
+
+    # REAL_MAX_ITEMS=60 selects 30 RAGTruth + 30 HaluEval deterministically
+    items_a, stats_a = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_items=60, seed=42
+    )
+    items_b, _ = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_items=60, seed=42
+    )
+    items_diff, _ = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_items=60, seed=99
+    )
+
+    assert len(items_a) == 60
+    assert stats_a["selected_counts"] == {"RAGTruth": 30, "HaluEval": 30}
+    assert stats_a["evaluated_benchmarks"] == ["RAGTruth", "HaluEval"]
+    assert [x["id"] for x in items_a] == [x["id"] for x in items_b]
+    assert [x["id"] for x in items_a] != [x["id"] for x in items_diff]
+    assert all(x["split"] == "held_out_test" for x in items_a)
+    assert sum(1 for x in items_a if x["benchmark"] == "RAGTruth") == 30
+    assert sum(1 for x in items_a if x["benchmark"] == "HaluEval") == 30
+
+    # Explicit separate limits
+    items_sep, stats_sep = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_ragtruth=2, max_halueval=4, seed=42
+    )
+    assert stats_sep["selected_counts"] == {"RAGTruth": 2, "HaluEval": 4}
+    assert len(items_sep) == 6
+
+    # End-to-end limited experiment records counts in both experiment_config and summary
+    out_dir = tmp_path / "exp_balanced"
+    summary = run_real_experiment.run_experiment_suite(
+        ragtruth_path=rag_file,
+        halueval_path=halu_file,
+        output_dir=out_dir,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_items=6,
+        seed=42,
+        n_bootstraps=10,
+        use_cache=False,
+        strict=False,
+    )
+    assert summary["dataset_name"] == "RAGTruth+HaluEval"
+    assert summary["evaluated_benchmarks"] == ["RAGTruth", "HaluEval"]
+    assert summary["dataset_selection"]["selected_counts"] == {"RAGTruth": 3, "HaluEval": 3}
+    assert summary["experiment_config"]["dataset_selection"]["selected_counts"] == {"RAGTruth": 3, "HaluEval": 3}
+    raw_rows = [json.loads(l) for l in (out_dir / "real_benchmark_raw.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(raw_rows) == 6
+    assert {r["benchmark"] for r in raw_rows} == {"RAGTruth", "HaluEval"}
+
+
+def test_dataset_sampling_when_one_dataset_has_fewer_records(tmp_path):
+    rag_file = tmp_path / "ragtruth_small.json"
+    halu_file = tmp_path / "halueval_large.json"
+    _make_dataset(rag_file, "RAGTruth", 2, "rt")
+    _make_dataset(halu_file, "HaluEval", 10, "he")
+
+    # Requesting 8 total backfills the remaining 6 from HaluEval when RAGTruth has only 2
+    items_bal, stats_bal = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_items=8, seed=42
+    )
+    assert len(items_bal) == 8
+    assert stats_bal["available_counts"] == {"RAGTruth": 2, "HaluEval": 10}
+    assert stats_bal["selected_counts"] == {"RAGTruth": 2, "HaluEval": 6}
+
+    # Explicit per-dataset limit exceeding available count caps cleanly at available count
+    items_exp, stats_exp = run_real_experiment.sample_benchmark_items(
+        ragtruth_path=rag_file, halueval_path=halu_file, max_ragtruth=5, max_halueval=3, seed=42
+    )
+    assert len(items_exp) == 5
+    assert stats_exp["selected_counts"] == {"RAGTruth": 2, "HaluEval": 3}
+
+
+def test_dataset_sampling_zero_records_not_misrepresented(tmp_path):
+    rag_file = tmp_path / "ragtruth.json"
+    halu_empty = tmp_path / "halueval_empty.json"
+    halu_nonempty = tmp_path / "halueval_nonempty.json"
+    _make_dataset(rag_file, "RAGTruth", 2, "rt")
+    halu_empty.write_text("[]", encoding="utf-8")
+    _make_dataset(halu_nonempty, "HaluEval", 5, "he")
+
+    # Case 1: Empty HaluEval file -> report must NOT claim HaluEval was evaluated
+    out_dir_1 = tmp_path / "exp_empty_he"
+    s1 = run_real_experiment.run_experiment_suite(
+        ragtruth_path=rag_file,
+        halueval_path=halu_empty,
+        output_dir=out_dir_1,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_items=4,
+        n_bootstraps=10,
+        use_cache=False,
+        strict=False,
+    )
+    assert s1["dataset_name"] == "RAGTruth"
+    assert s1["evaluated_benchmarks"] == ["RAGTruth"]
+    assert s1["dataset_selection"]["selected_counts"] == {"RAGTruth": 2, "HaluEval": 0}
+    assert s1["benchmark_files"] == [str(rag_file)]
+    assert any("HaluEval" in w and "0" in w for w in s1["warnings"])
+
+    # Case 2: max_halueval=0 on non-empty HaluEval file -> same honest single-dataset reporting
+    out_dir_2 = tmp_path / "exp_zero_he"
+    s2 = run_real_experiment.run_experiment_suite(
+        ragtruth_path=rag_file,
+        halueval_path=halu_nonempty,
+        output_dir=out_dir_2,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_ragtruth=2,
+        max_halueval=0,
+        n_bootstraps=10,
+        use_cache=False,
+        strict=False,
+    )
+    assert s2["dataset_name"] == "RAGTruth"
+    assert s2["evaluated_benchmarks"] == ["RAGTruth"]
+    assert s2["dataset_selection"]["selected_counts"] == {"RAGTruth": 2, "HaluEval": 0}
+    assert s2["benchmark_files"] == [str(rag_file)]
+
+
