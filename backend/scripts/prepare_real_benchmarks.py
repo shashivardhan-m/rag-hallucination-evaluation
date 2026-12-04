@@ -33,7 +33,35 @@ HALUEVAL_JSONL = BENCH_DIR / "halueval_qa_data.json"
 def _split_context(context: str) -> list[str]:
     if not context or not context.strip():
         return []
-    parts = [p.strip() for p in context.strip().split("\n\n") if p.strip()]
+    parts = [p.strip() for p in context.strip().split("\n\n
+
+## Corpus Protocol
+
+The evaluation uses a shared vector store indexing all gold contexts from all 
+benchmark items (RAGTruth + HaluEval). Protocol:
+
+1. **Indexing**: All `gold_context` passages from both datasets are embedded and 
+   added to the FAISS vector store under the shared document ID `benchmark_corpus`.
+
+2. **Retrieval**: All RAG conditions (Dense RAG, Hybrid RAG) query the same 
+   vector store. No question-specific filtering or isolation is applied.
+
+3. **Data Leakage Awareness**: Because all passages are in one index, it is 
+   possible for a retrieved chunk to originate from a different benchmark item 
+   than the current question. This is an intentional design choice for 
+   evaluating faithfulness under realistic retrieval conditions, but users should 
+   be aware that trivial answer retrieval from other questions is possible.
+
+4. **Mitigation**: For stricter isolation, evaluate with `context_condition="none"` 
+   (parametric generation) or use separate vector stores per question.
+
+5. **Documentation**: The `sources.json` file records which items came from which 
+   dataset and their original IDs for traceability.
+
+This protocol is an intentional trade-off between experimental simplicity and 
+strict isolation. For production or published experiments requiring zero leakage, 
+initialize the vector store with a single question's contexts at a time.
+\n\n") if p.strip()]
     return parts if parts else [context.strip()]
 
 

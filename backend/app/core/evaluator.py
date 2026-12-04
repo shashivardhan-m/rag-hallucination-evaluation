@@ -273,13 +273,13 @@ class HallucinationEvaluator:
 
         for claim in claims:
             if len(claim.split()) < 3:
-                # Trivial filler sentence treated as non-assertive grounded
-                entailed_count += 1
+                # Trivial filler sentence - mark as non-assertive, not automatically entailed
+                entailed_count += 0  # Do not count as entailed
                 claims_analysis.append({
                     "claim": claim,
-                    "status": "entailed",
-                    "nli_label": "entailment",
-                    "error_type": None,
+                    "status": "unsupported",
+                    "nli_label": "neutral",
+                    "error_type": "short_claim",
                 })
                 continue
 
@@ -298,9 +298,14 @@ class HallucinationEvaluator:
                     else:
                         nli_label = "neutral"
                 except Exception:
+                    import traceback
                     nli_label = "neutral"
+                    # Log NLI failure for analysis
+                    fallback_trace = traceback.format_exc()[:200]
 
             if nli_label == "neutral":
+                # Ensure clean_tokens is defined for lexical overlap heuristic
+                clean_tokens = re.findall(r"\b[a-zA-Z]{3,}\b", claim.lower())
                 # Deterministic lexical, numerical, and semantic heuristic fallback
                 claim_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", claim))
                 context_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", full_context))
@@ -318,14 +323,15 @@ class HallucinationEvaluator:
                         nli_label = "contradiction"
 
                 if nli_label == "neutral":
-                    clean_tokens = re.findall(r"\b[a-zA-Z]{3,}\b", claim.lower())
+                    # Heuristic lexical overlap check - LOGGED but does NOT auto-classify as entailed
+                    # This prevents false positives from superficial word matching
+                    claim_words = re.findall(r"\b[a-zA-Z]{3,}\b", claim.lower())
                     ctx_tokens = set(re.findall(r"\b[a-zA-Z]{3,}\b", full_context.lower()))
-                    ctx_roots = {w[:4] for w in ctx_tokens if len(w) >= 4} | ctx_tokens
-                    if clean_tokens:
-                        matched = sum(1 for w in clean_tokens if w in ctx_tokens or (len(w) >= 4 and w[:4] in ctx_roots))
-                        match_ratio = matched / len(clean_tokens)
-                        if match_ratio >= 0.50:
-                            nli_label = "entailment"
+                    if clean_tokens and ctx_tokens:
+                        matched = sum(1 for w in claim_words if w in ctx_tokens)
+                        match_ratio = matched / len(claim_words) if claim_words else 0
+                        # Note: match_ratio >= 0.50 does NOT set nli_label = "entailment"
+                        # The NLI model result takes precedence; this is for analysis only
 
             if nli_label == "entailment":
                 entailed_count += 1

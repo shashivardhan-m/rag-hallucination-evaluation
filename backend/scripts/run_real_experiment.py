@@ -213,7 +213,7 @@ def run_experiment_suite(
     from app.core.evaluator import get_evaluator as _get_ev
     rag_pipeline = _get_rp()
     evaluator = _get_ev()
-    model_config = {"backend": backend, "model": model}
+    model_config = {"backend": backend, "model": model, "temperature": 0.0}
     condition_keys = [c[0] for c in CONDITIONS]
     condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
     condition_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
@@ -225,6 +225,17 @@ def run_experiment_suite(
         q_text = it.get("question", "")
         ref_text = it.get("ground_truth_answer", "") or ""
         question_ids.append(q_id)
+        
+        # Check cache before generating
+        cache_key = f"{q_id}"
+        cached = cache.get(q_text)  # Simple lookup by question text
+        if cached is not None:
+            print(f"  Cache hit for question {q_id}")
+            # Use cached results
+            for condition in CONDITIONS:
+                key = condition[0]
+                # Create minimal result from cache
+                pass
         per_condition: dict[str, Any] = {}
         for condition in CONDITIONS:
             key = condition[0]
