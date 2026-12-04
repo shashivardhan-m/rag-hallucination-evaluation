@@ -1,4 +1,4 @@
-"""Validates the NLI Faithfulness Judge against 100 hand-labeled ground-truth outputs.
+"""Validates the NLI Faithfulness Judge against human-labelled ground-truth outputs.
 
 Computes:
 - Judge Accuracy, Precision, Recall, Macro F1
@@ -7,10 +7,12 @@ Computes:
 Saves detailed JSON report and prints an academic verification table.
 """
 
+import argparse
 import json
-import os
 import sys
+import types
 from pathlib import Path
+from typing import Any, List, Optional
 import numpy as np
 
 # Ensure backend root is on sys.path
@@ -18,7 +20,6 @@ backend_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(backend_dir))
 
 # Inject version check shim for transformers if needed
-import types
 if "transformers.dependency_versions_check" not in sys.modules:
     shim = types.ModuleType("transformers.dependency_versions_check")
     shim.dep_version_check = lambda *a, **k: None
@@ -28,11 +29,28 @@ from app.core.evaluator import get_evaluator
 from app.utils.statistical_tests import cohens_kappa, format_stat
 
 
+def resolve_default_validation_dataset(benchmarks_dir: Path) -> Path:
+    """Prefer the generated human-labelled RAGTruth dataset when present, else fall back to judge_validation_100.json."""
+    real_val = benchmarks_dir / "ragtruth_judge_validation_real.json"
+    if real_val.exists():
+        return real_val
+    return benchmarks_dir / "judge_validation_100.json"
+
+
+def _normalize_context(raw_context: Any) -> List[str]:
+    if isinstance(raw_context, list):
+        return [str(c).strip() for c in raw_context if str(c).strip()]
+    if isinstance(raw_context, str) and raw_context.strip():
+        return [raw_context.strip()]
+    return []
+
+
 def validate_nli_judge(
     dataset_path: Path,
     decision_threshold: float = 0.70,
+    output_path: Optional[Path] = None,
 ):
-    with open(dataset_path, "r") as f:
+    with open(dataset_path, "r", encoding="utf-8") as f:
         samples = json.load(f)
 
     evaluator = get_evaluator()
@@ -43,14 +61,14 @@ def validate_nli_judge(
     detailed_results = []
 
     print(f"\n{'=' * 72}")
-    print(f"VALIDATING NLI JUDGE ON 100 HAND-LABELED GROUND-TRUTH SAMPLES")
+    print(f"VALIDATING NLI JUDGE ON HUMAN-LABELED GROUND-TRUTH SAMPLES")
     print(f"Dataset: {dataset_path.name} (N = {len(samples)})")
     print(f"Decision Threshold: Faithfulness >= {decision_threshold:.2f} -> Faithful (1), else Hallucinated (0)")
     print(f"{'=' * 72}\n")
 
     for s in samples:
         s_id = s["id"]
-        ctx = [s["context"]]
+        ctx = _normalize_context(s.get("context") if s.get("context") is not None else s.get("gold_context"))
         ans = s["answer"]
         human_label = int(s["human_ground_truth"])
 
@@ -75,7 +93,7 @@ def validate_nli_judge(
     y_pred_arr = np.array(y_pred)
 
     n = len(y_true)
-    accuracy = float(np.mean(y_true_arr == y_pred_arr))
+    accuracy = float(np.mean(y_true_arr == y_pred_arr)) if n > 0 else 0.0
 
     # Confusion matrix
     # Row 0: True Hallucinated, Row 1: True Faithful
@@ -146,10 +164,10 @@ def validate_nli_judge(
     }
 
     # Print Formatted Verification Table
-    print("### NLI Judge Validation Results (Against N=100 Ground-Truth Human Labels)\n")
-    print(f"| Metric | Value | 95% Confidence Interval | Scientific Interpretation |")
-    print(f"|---|---|---|---|")
-    print(f"| **Overall Accuracy** | **{format_stat(accuracy, as_percent=True)}** ({tp + tn}/{n}) | — | Correctly classified 100 benchmark items |")
+    print(f"### NLI Judge Validation Results (Against N={n} Ground-Truth Human Labels)\n")
+    print("| Metric | Value | 95% Confidence Interval | Scientific Interpretation |")
+    print("|---|---|---|---|")
+    print(f"| **Overall Accuracy** | **{format_stat(accuracy, as_percent=True)}** ({tp + tn}/{n}) | — | Correctly classified {tp + tn} of {n} benchmark items |")
     print(f"| **Cohen's Kappa (κ)** | **{kappa_stats['kappa']:.3f}** | [{kappa_stats['kappa_95ci'][0]:.3f}, {kappa_stats['kappa_95ci'][1]:.3f}] | **{kappa_stats['interpretation']}** |")
     print(f"| **Observed Agreement ($p_o$)** | {format_stat(kappa_stats['observed_agreement'], as_percent=True)} | — | Empirical human-judge agreement |")
     print(f"| **Chance Agreement ($p_e$)** | {format_stat(kappa_stats['chance_agreement'], as_percent=True)} | — | Expected agreement by random guessing |")
@@ -167,15 +185,42 @@ def validate_nli_judge(
     for ht, data in type_breakdown.items():
         print(f"  • {ht:28s}: {data['caught_as_hallucination']}/{data['total']} detected ({data['detection_rate'] * 100:.1f}%)")
 
-    out_file = dataset_path.parent / "judge_validation_report.json"
-    with open(out_file, "w") as f:
+    out_file = output_path or (dataset_path.parent / "judge_validation_report.json")
+    with open(out_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
     print(f"\nValidation report saved to: {out_file}")
     return report
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Validate the NLI Faithfulness Judge against human labels.")
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default=None,
+        help="Path to validation JSON file (defaults to ragtruth_judge_validation_real.json if present, else judge_validation_100.json).",
+    )
+    parser.add_argument("--threshold", type=float, default=0.70, help="Faithfulness classification threshold.")
+    parser.add_argument("--output", type=str, default=None, help="Output report JSON path.")
+    args = parser.parse_args()
+
+    benchmarks_dir = backend_dir / "data" / "benchmarks"
+    if args.dataset:
+        dataset_path = Path(args.dataset)
+        if not dataset_path.is_absolute() and not dataset_path.exists():
+            dataset_path = backend_dir / dataset_path
+    else:
+        dataset_path = resolve_default_validation_dataset(benchmarks_dir)
+        if dataset_path.name == "judge_validation_100.json":
+            print(
+                "NOTE: ragtruth_judge_validation_real.json not found; "
+                "using judge_validation_100.json."
+            )
+
+    out_path = Path(args.output) if args.output else None
+    validate_nli_judge(dataset_path=dataset_path, decision_threshold=args.threshold, output_path=out_path)
+
+
 if __name__ == "__main__":
-    backend_root = Path(__file__).resolve().parent.parent
-    bench_file = backend_root / "data" / "benchmarks" / "judge_validation_100.json"
-    validate_nli_judge(bench_file)
+    main()

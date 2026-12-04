@@ -99,11 +99,12 @@ def load_halueval_qa(max_items: int | None = None) -> list[dict[str, Any]]:
         knowledge = str(r["knowledge"])
         hash_input = knowledge + r["question"]
         hash_id = hashlib.sha256(hash_input.encode("utf-8")).hexdigest()[:8]
+        gold_context = _split_context(knowledge)
         items.append({
             "id": f"halueval-qa-{hash_id}",
             "benchmark": "HaluEval",
             "question": str(r["question"]),
-            "gold_context": [_split_context(knowledge)] if _split_context(knowledge) else [],
+            "gold_context": gold_context,
             "ground_truth_answer": str(r.get("right_answer", "")),
             "distractor_context": [],
             "irrelevant_context": [],

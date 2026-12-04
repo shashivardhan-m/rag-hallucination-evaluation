@@ -80,6 +80,7 @@ class Retriever:
         return RetrievedChunk(
             chunk_id=chunk_id,
             document_id=str(item.get("document_id", "")),
+            question_id=item.get("question_id"),
             filename=str(item.get("filename", "Unknown")),
             chunk_index=int(item.get("chunk_index", 0)),
             content=str(item.get("content", "")),
@@ -87,11 +88,34 @@ class Retriever:
             rank=rank,
         )
 
+    @staticmethod
+    def _filter_chunks(
+        chunks: List[Dict[str, Any]],
+        document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Filter raw chunk dicts strictly by document_id and/or question_id."""
+        filtered = chunks
+        if document_id is not None:
+            filtered = [c for c in filtered if c.get("document_id") == document_id]
+        if question_id is not None:
+            filtered = [c for c in filtered if c.get("question_id") == question_id]
+        return filtered
+
+    @staticmethod
+    def _chunk_key(chunk: Dict[str, Any]) -> str:
+        """Stable unique key for merging dense and sparse scores without cross-question collisions."""
+        cid = chunk.get("id") or chunk.get("chunk_id")
+        if cid:
+            return str(cid)
+        return f"{chunk.get('document_id')}_{chunk.get('question_id')}_{chunk.get('chunk_index')}"
+
     def retrieve_semantic(
         self,
         query: str,
         top_k: int = 5,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> List[RetrievedChunk]:
         """Retrieve top_k chunks using pure dense vector inner-product search (Dense Retrieval)."""
         if not query.strip():
@@ -102,7 +126,9 @@ class Retriever:
             query_embedding=query_emb,
             top_k=top_k,
             document_id=document_id,
+            question_id=question_id,
         )
+        raw_results = self._filter_chunks(raw_results, document_id=document_id, question_id=question_id)
 
         return [
             self._to_retrieved_chunk(item, rank=idx + 1)
@@ -114,16 +140,16 @@ class Retriever:
         query: str,
         top_k: int = 5,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> List[RetrievedChunk]:
         """Retrieve top_k chunks using pure lexical BM25Okapi matching (Sparse Retrieval)."""
         all_chunks = self.vector_store.get_all_chunks()
         if not all_chunks or not query.strip():
             return []
 
-        if document_id:
-            all_chunks = [c for c in all_chunks if c.get("document_id") == document_id]
-            if not all_chunks:
-                return []
+        all_chunks = self._filter_chunks(all_chunks, document_id=document_id, question_id=question_id)
+        if not all_chunks:
+            return []
 
         tokenized_corpus = [
             clean_text(c.get("content", "")).lower().split()
@@ -161,6 +187,7 @@ class Retriever:
         top_k: int = 5,
         bm25_weight: float = 0.35,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> List[RetrievedChunk]:
         """
         Combine dense semantic similarity and BM25 lexical search scores using weighted fusion:
@@ -170,22 +197,21 @@ class Retriever:
         if not all_chunks or not query.strip():
             return []
 
-        if document_id:
-            all_chunks = [c for c in all_chunks if c.get("document_id") == document_id]
-            if not all_chunks:
-                return []
+        all_chunks = self._filter_chunks(all_chunks, document_id=document_id, question_id=question_id)
+        if not all_chunks:
+            return []
 
-        # 1. Dense Semantic Scores for all chunks
+        # 1. Dense Semantic Scores for all isolated chunks
         query_emb = self.embedding_manager.get_query_embedding(query)
         semantic_results = self.vector_store.search(
             query_embedding=query_emb,
             top_k=len(all_chunks),
             document_id=document_id,
+            question_id=question_id,
         )
         semantic_scores: Dict[str, float] = {}
         for r in semantic_results:
-            key = f"{r.get('document_id')}_{r.get('chunk_index')}"
-            semantic_scores[key] = max(0.0, float(r.get("score", 0.0)))
+            semantic_scores[self._chunk_key(r)] = max(0.0, float(r.get("score", 0.0)))
 
         # 2. BM25 Lexical Scores
         tokenized_corpus = [
@@ -203,8 +229,7 @@ class Retriever:
 
         hybrid_scored: List[Dict[str, Any]] = []
         for idx, chunk in enumerate(all_chunks):
-            key = f"{chunk.get('document_id')}_{chunk.get('chunk_index')}"
-            sem_score = semantic_scores.get(key, 0.0)
+            sem_score = semantic_scores.get(self._chunk_key(chunk), 0.0)
 
             if range_b > 1e-6:
                 bm25_norm = (bm25_raw_scores[idx] - min_b) / range_b
@@ -233,6 +258,7 @@ class Retriever:
         mode: str = "semantic",
         use_reranking: bool = False,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> List[RetrievedChunk]:
         """
         Main retrieval interface supporting:
@@ -240,17 +266,21 @@ class Retriever:
         - 'bm25' / 'sparse': Pure BM25 lexical keyword search
         - 'hybrid': Weighted combination of dense and sparse rankings
         With optional cross-encoder reranking applied to candidate pools.
+        Enforces strict question-level isolation when question_id is provided.
         """
         # Retrieve extra candidates if reranking is enabled (3x top_k)
         fetch_k = top_k * 3 if use_reranking else top_k
         m = mode.lower().strip()
 
         if m in ("bm25", "sparse", "lexical"):
-            candidates = self.retrieve_bm25(query, top_k=fetch_k, document_id=document_id)
+            candidates = self.retrieve_bm25(query, top_k=fetch_k, document_id=document_id, question_id=question_id)
         elif m in ("hybrid", "fusion", "dense_bm25"):
-            candidates = self.retrieve_hybrid(query, top_k=fetch_k, document_id=document_id)
+            candidates = self.retrieve_hybrid(query, top_k=fetch_k, document_id=document_id, question_id=question_id)
         else:  # default to "semantic" / "dense"
-            candidates = self.retrieve_semantic(query, top_k=fetch_k, document_id=document_id)
+            candidates = self.retrieve_semantic(query, top_k=fetch_k, document_id=document_id, question_id=question_id)
+
+        if question_id is not None:
+            candidates = [c for c in candidates if c.question_id == question_id]
 
         if not candidates:
             return []
@@ -262,10 +292,13 @@ class Retriever:
         raw_chunks = [c.model_dump() for c in candidates]
         reranked_raw = self.reranker.rerank(query=query, chunks=raw_chunks, top_n=top_k)
 
-        return [
+        reranked = [
             self._to_retrieved_chunk(item, rank=idx + 1)
             for idx, item in enumerate(reranked_raw)
         ]
+        if question_id is not None:
+            reranked = [c for c in reranked if c.question_id == question_id]
+        return reranked
 
 
 def get_retriever() -> Retriever:

@@ -85,6 +85,7 @@ class RAGPipeline:
         use_reranking: bool = False,
         model_config: Optional[Dict[str, Any]] = None,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> AnswerResult:
         """Answer a question strictly grounded on retrieved document chunks."""
         overall_start = time.perf_counter()
@@ -95,7 +96,10 @@ class RAGPipeline:
             mode=retrieval_mode,
             use_reranking=use_reranking,
             document_id=document_id,
+            question_id=question_id,
         )
+        if question_id is not None:
+            chunks = [c for c in chunks if c.question_id == question_id]
 
         context_str = format_context_for_prompt(chunks)
 

@@ -273,8 +273,9 @@ class HallucinationEvaluator:
 
         for claim in claims:
             if len(claim.split()) < 3:
-                # Trivial filler sentence - mark as non-assertive, not automatically entailed
-                entailed_count += 0  # Do not count as entailed
+                # Trivial filler sentence - mark as unsupported so claim rates sum to 1.0
+                unsupported_count += 1
+                error_counts["extrinsic_extrapolation"] += 1
                 claims_analysis.append({
                     "claim": claim,
                     "status": "unsupported",
@@ -689,34 +690,70 @@ class HallucinationEvaluator:
         f = clamp_score(faithfulness)
         return round(1.0 - f, 4)
 
-    def evaluate_qa_pair(
+    def evaluate_answer_against_evidence(
         self,
         question: str,
         answer: str,
-        context_chunks: List[str],
+        evidence_chunks: Optional[List[str]] = None,
+        retrieved_chunks: Optional[List[str]] = None,
         reference: Optional[str] = None,
         retrieved_ids: Optional[List[str]] = None,
         relevant_ids: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """Compute all applicable reference-free, reference-based, and error taxonomy metrics."""
-        ctx_precision = self.compute_context_precision(question, context_chunks)
-        rank_ctx_prec, mrr_score, ndcg_score = self.compute_rank_sensitive_context_precision(
-            chunks=context_chunks,
-            question=question,
-            retrieved_ids=retrieved_ids,
-            relevant_ids=relevant_ids,
-            reference=reference,
-        )
+        """
+        Fair common evaluation for both closed-book baseline and RAG answers.
 
+        - Faithfulness, claim breakdown, and hallucination taxonomy are scored against
+          the shared ground-truth `evidence_chunks` (e.g., question gold_context, falling
+          back to `retrieved_chunks` or `[reference]` when gold_context is absent), so
+          closed-book baseline is not penalized with an automatic 0.0 for having no
+          retrieved chunks.
+        - Retrieval quality metrics (context_precision, MRR, nDCG, retrieval_precision,
+          context_recall, retrieval_recall) and `context_faithfulness` (grounding strictly
+          within the retrieved chunks) are computed on `retrieved_chunks`.
+        - Answer relevance and reference-based metrics (ROUGE-L, BERTScore, factual
+          correctness, answer correctness) are computed identically for all conditions.
+        """
+        clean_evidence = [c.strip() for c in (evidence_chunks or []) if isinstance(c, str) and c.strip()]
+        clean_retrieved = [c.strip() for c in (retrieved_chunks or []) if isinstance(c, str) and c.strip()]
+        ref_text = reference.strip() if isinstance(reference, str) and reference.strip() else ""
+
+        if clean_evidence:
+            common_evidence = clean_evidence
+            evidence_basis = "gold_evidence"
+        elif clean_retrieved:
+            common_evidence = clean_retrieved
+            evidence_basis = "retrieved_context"
+        elif ref_text:
+            common_evidence = [ref_text]
+            evidence_basis = "reference_fallback"
+        else:
+            common_evidence = []
+            evidence_basis = "none"
+
+        evidence_precision = (
+            self.compute_context_precision(question, common_evidence)
+            if common_evidence
+            else 0.0
+        )
         claim_breakdown = self.compute_claim_breakdown(
             answer=answer,
-            context_chunks=context_chunks,
-            context_precision=ctx_precision,
+            context_chunks=common_evidence,
+            context_precision=evidence_precision,
         )
         faithfulness = claim_breakdown["faithfulness"]
         hallucination_rate = self.compute_hallucination_rate(faithfulness)
         ans_relevance = self.compute_answer_relevance(question, answer)
-        ret_precision = self.compute_retrieval_precision(context_chunks, question)
+
+        ctx_precision = self.compute_context_precision(question, clean_retrieved)
+        rank_ctx_prec, mrr_score, ndcg_score = self.compute_rank_sensitive_context_precision(
+            chunks=clean_retrieved,
+            question=question,
+            retrieved_ids=retrieved_ids,
+            relevant_ids=relevant_ids,
+            reference=ref_text or None,
+        )
+        ret_precision = self.compute_retrieval_precision(clean_retrieved, question)
 
         metrics: Dict[str, float] = {
             "faithfulness": round(faithfulness, 4),
@@ -732,12 +769,22 @@ class HallucinationEvaluator:
             "retrieval_precision": round(ret_precision, 4),
         }
 
-        # Reference-based metrics (if reference provided)
-        if reference and reference.strip():
-            correctness_dict = self.compute_answer_correctness(answer, reference)
+        if clean_retrieved:
+            if common_evidence == clean_retrieved:
+                metrics["context_faithfulness"] = round(faithfulness, 4)
+            else:
+                ctx_breakdown = self.compute_claim_breakdown(
+                    answer=answer,
+                    context_chunks=clean_retrieved,
+                    context_precision=ctx_precision,
+                )
+                metrics["context_faithfulness"] = round(ctx_breakdown["faithfulness"], 4)
+
+        if ref_text:
+            correctness_dict = self.compute_answer_correctness(answer, ref_text)
             metrics.update(correctness_dict)
 
-            ctx_recall = self.compute_context_recall(question, context_chunks, reference)
+            ctx_recall = self.compute_context_recall(question, clean_retrieved, ref_text)
             metrics["context_recall"] = round(ctx_recall, 4)
 
         if relevant_ids:
@@ -745,8 +792,10 @@ class HallucinationEvaluator:
             metrics["retrieval_recall"] = round(ret_recall, 4)
 
         details = {
-            "num_context_chunks": len(context_chunks),
-            "has_reference": bool(reference and reference.strip()),
+            "evidence_basis": evidence_basis,
+            "num_evidence_chunks": len(common_evidence),
+            "num_context_chunks": len(clean_retrieved),
+            "has_reference": bool(ref_text),
             "claims_count": claim_breakdown.get("total_claims", 0),
             "supported_claims_count": claim_breakdown.get("supported_claims_count", 0),
             "contradiction_claims_count": claim_breakdown.get("contradiction_claims_count", 0),
@@ -760,6 +809,27 @@ class HallucinationEvaluator:
             "error_taxonomy": claim_breakdown["taxonomy_proportions"],
             "details": details,
         }
+
+    def evaluate_qa_pair(
+        self,
+        question: str,
+        answer: str,
+        context_chunks: List[str],
+        reference: Optional[str] = None,
+        retrieved_ids: Optional[List[str]] = None,
+        relevant_ids: Optional[List[str]] = None,
+        evidence_chunks: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Compute all applicable reference-free, reference-based, and error taxonomy metrics."""
+        return self.evaluate_answer_against_evidence(
+            question=question,
+            answer=answer,
+            evidence_chunks=evidence_chunks if evidence_chunks is not None else context_chunks,
+            retrieved_chunks=context_chunks,
+            reference=reference,
+            retrieved_ids=retrieved_ids,
+            relevant_ids=relevant_ids,
+        )
 
 
 def get_evaluator() -> HallucinationEvaluator:

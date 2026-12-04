@@ -100,8 +100,9 @@ class FAISSVectorStore:
         query_embedding: np.ndarray,
         top_k: int = 5,
         document_id: Optional[str] = None,
+        question_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Search top-k most similar chunks for query embedding."""
+        """Search top-k most similar chunks for query embedding, optionally filtered by document_id and/or question_id."""
         with self.lock:
             total_items = len(self.metadata)
             if total_items == 0 or self.all_embeddings is None or self.all_embeddings.size == 0:
@@ -111,9 +112,11 @@ class FAISSVectorStore:
             if q.ndim == 1:
                 q = q.reshape(1, -1)
 
+            has_filter = (document_id is not None) or (question_id is not None)
+
             if _FAISS_AVAILABLE and faiss is not None and self.index is not None and not isinstance(self.index, str):
                 faiss.normalize_L2(q)
-                k_search = min(self.index.ntotal, top_k * 4 if document_id else top_k)
+                k_search = self.index.ntotal if has_filter else min(self.index.ntotal, top_k)
                 distances, indices = self.index.search(q, k_search)
                 raw_indices = indices[0]
                 raw_scores = distances[0]
@@ -121,7 +124,7 @@ class FAISSVectorStore:
                 # NumPy cosine similarity search
                 q_norm = self._normalize(q)
                 sims = np.dot(self.all_embeddings, q_norm.T).flatten()
-                k_search = min(len(sims), top_k * 4 if document_id else top_k)
+                k_search = len(sims) if has_filter else min(len(sims), top_k)
                 raw_indices = np.argsort(-sims)[:k_search]
                 raw_scores = sims[raw_indices]
 
@@ -130,7 +133,9 @@ class FAISSVectorStore:
                 if idx < 0 or idx >= len(self.metadata):
                     continue
                 meta = self.metadata[idx]
-                if document_id and meta.get("document_id") != document_id:
+                if document_id is not None and meta.get("document_id") != document_id:
+                    continue
+                if question_id is not None and meta.get("question_id") != question_id:
                     continue
 
                 res = dict(meta)
