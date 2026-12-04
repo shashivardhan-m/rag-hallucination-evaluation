@@ -1,7 +1,7 @@
 {
   "benchmark_files": [
-    "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/ragtruth_qa_real.json",
-    "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/halueval_qa_real.json"
+    "backend/data/benchmarks/ragtruth_qa_real.json",
+    "backend/data/benchmarks/halueval_qa_real.json"
   ],
   "total_questions_evaluated": 60,
   "controlled_settings": {

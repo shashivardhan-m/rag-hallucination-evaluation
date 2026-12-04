@@ -1,7 +1,8 @@
 """Text processing and formatting utilities."""
 
+from pathlib import Path
 import re
-from typing import Any, List, Union
+from typing import Any, List, Optional, Union
 
 
 def clean_text(text: str) -> str:
@@ -42,14 +43,33 @@ def truncate_text(text: str, max_chars: int = 500) -> str:
 
 
 def split_into_sentences(text: str) -> List[str]:
-    """Split text into sentences respecting abbreviations, decimal numbers, and punctuation."""
-    if not text:
+    """Split text into sentences/claims respecting newlines, bullets, decimals, and punctuation."""
+    if not text or not text.strip():
         return []
-    # Regex splitting on punctuation (. ! ?) followed by whitespace and capital letter or end of string
     pattern = r"(?<=[.!?])\s+(?=[A-Z0-9\"'‘“])"
-    parts = re.split(pattern, text.strip())
-    sentences = [p.strip() for p in parts if p.strip()]
+    sentences: List[str] = []
+    for line in re.split(r"\n+", text.strip()):
+        line_clean = re.sub(r"^\s*(?:[-*•]+)\s+", "", line.strip())
+        if not line_clean:
+            continue
+        for part in re.split(pattern, line_clean):
+            part_clean = part.strip()
+            if part_clean:
+                sentences.append(part_clean)
     return sentences if sentences else [text.strip()]
+
+
+def to_repo_relative_path(
+    path: Union[str, Path],
+    repo_root: Optional[Path] = None,
+) -> str:
+    """Return a portable repository-relative POSIX path when inside repo_root, else str(path)."""
+    p = Path(path)
+    root = (repo_root or Path(__file__).resolve().parent.parent.parent.parent).resolve()
+    try:
+        return p.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def format_context_for_prompt(chunks: List[Union[dict, Any]]) -> str:

@@ -44,6 +44,7 @@ from app.utils.statistical_tests import (
     mcnemar_test,
     question_clustered_bootstrap,
 )
+from app.utils.text_utils import to_repo_relative_path
 
 
 class DiskCache:
@@ -264,7 +265,7 @@ def run_benchmark_suite(
     out_summary_file = output_dir / "benchmark_summary.json"
     with open(out_summary_file, "w") as f:
         json.dump({
-            "benchmark_dataset": str(benchmark_file),
+            "benchmark_dataset": to_repo_relative_path(benchmark_file),
             "total_questions_evaluated": n_records,
             "statistical_methods": {
                 "resampling": "Question-level clustered bootstrap (B=2,000 resamples)",

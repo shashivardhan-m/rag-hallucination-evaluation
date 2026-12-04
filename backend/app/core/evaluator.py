@@ -431,6 +431,68 @@ class HallucinationEvaluator:
             breakdown["taxonomy_proportions"],
         )
 
+    @staticmethod
+    def _prepare_evidence_passages(
+        context_chunks: List[str],
+        max_words: int = 320,
+        overlap_words: int = 80,
+    ) -> List[str]:
+        """Preserve passage boundaries and split oversized blocks to avoid 512-token NLI truncation."""
+        passages: List[str] = []
+        seen: set[str] = set()
+        for chunk in context_chunks:
+            if not isinstance(chunk, str) or not chunk.strip():
+                continue
+            for block in re.split(r"\n{2,}", chunk.strip()):
+                block = block.strip()
+                if not block:
+                    continue
+                words = block.split()
+                if len(words) <= max_words:
+                    if block not in seen:
+                        seen.add(block)
+                        passages.append(block)
+                else:
+                    step = max(1, max_words - overlap_words)
+                    for start in range(0, len(words), step):
+                        win = " ".join(words[start:start + max_words]).strip()
+                        if win and win not in seen:
+                            seen.add(win)
+                            passages.append(win)
+                        if start + max_words >= len(words):
+                            break
+        return passages
+
+    @staticmethod
+    def _select_candidate_windows(passages: List[str], claim: str, max_windows: int = 6) -> List[str]:
+        """Select top lexically matching 1- and 2-sentence windows inside passages for fine-grained NLI."""
+        claim_words = set(re.findall(r"[a-z0-9]+", claim.lower()))
+        scored_windows: List[Tuple[int, str]] = []
+        seen_wins: set[str] = set()
+        for passage in passages:
+            sents = split_into_sentences(passage)
+            for idx, sent in enumerate(sents):
+                candidates = [sent]
+                if idx + 1 < len(sents):
+                    candidates.append(f"{sent} {sents[idx + 1]}")
+                for cand in candidates:
+                    cand_clean = cand.strip()
+                    if not cand_clean or cand_clean in seen_wins:
+                        continue
+                    seen_wins.add(cand_clean)
+                    cand_words = set(re.findall(r"[a-z0-9]+", cand_clean.lower()))
+                    overlap = len(claim_words & cand_words)
+                    scored_windows.append((overlap, cand_clean))
+        scored_windows.sort(key=lambda item: item[0], reverse=True)
+        return [win for _, win in scored_windows[:max_windows]]
+
+    @staticmethod
+    def _predict_nli_probs(nli_model: Any, pairs: List[Tuple[str, str]]) -> np.ndarray:
+        """Run CrossEncoder NLI inference and convert raw logits to softmax [contradict, entail, neutral]."""
+        raw_scores = np.atleast_2d(np.asarray(nli_model.predict(pairs), dtype=float))
+        exp_scores = np.exp(raw_scores - np.max(raw_scores, axis=1, keepdims=True))
+        return exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
+
     def compute_claim_breakdown(
         self,
         answer: str,
@@ -457,6 +519,7 @@ class HallucinationEvaluator:
                 "nli_model_version": self.nli_model_version,
                 "used_heuristic_fallback": payload.get("used_heuristic_fallback", used_heuristic_fallback),
                 "nli_load_error": self.nli_load_error,
+                "judge_granularity": "passage_and_sentence_window",
             })
             return payload
 
@@ -578,7 +641,8 @@ class HallucinationEvaluator:
                 "taxonomy_proportions": empty_taxonomy,
             })
 
-        full_context = " ".join([c.strip() for c in context_chunks if c.strip()])
+        passages = self._prepare_evidence_passages(context_chunks)
+        full_context = " ".join(passages)
 
         entailed_count = 0
         contradiction_count = 0
@@ -588,7 +652,25 @@ class HallucinationEvaluator:
         claims_analysis: List[Dict[str, Any]] = []
         error_counts = {k: 0 for k in HALLUCINATION_TYPES}
 
-        for claim in claims:
+        valid_claim_indices = [idx for idx, claim in enumerate(claims) if len(claim.split()) >= 3]
+        passage_probs_by_claim: Dict[int, np.ndarray] = {}
+        if nli_model is not None and valid_claim_indices and passages:
+            try:
+                batch_pairs = [(p, claims[idx]) for idx in valid_claim_indices for p in passages]
+                batch_probs = self._predict_nli_probs(nli_model, batch_pairs)
+                stride = len(passages)
+                for pos, claim_idx in enumerate(valid_claim_indices):
+                    passage_probs_by_claim[claim_idx] = batch_probs[pos * stride:(pos + 1) * stride]
+            except Exception as exc:
+                if effective_strict:
+                    raise EvaluatorModelLoadError(
+                        f"NLI model '{self.nli_model_name}' failed during prediction: {exc}"
+                    ) from exc
+                logger.warning("NLI prediction failed; falling back to heuristics: %s", exc)
+                nli_runtime_failed = True
+                used_heuristic_fallback = True
+
+        for claim_idx, claim in enumerate(claims):
             if len(claim.split()) < 3:
                 unsupported_count += 1
                 error_counts["extrinsic_extrapolation"] += 1
@@ -603,30 +685,46 @@ class HallucinationEvaluator:
 
             nli_label = "neutral"
             judge_source = "heuristic_fallback"
-            if nli_model is not None:
-                try:
-                    scores = nli_model.predict([(full_context, claim)])[0]
-                    exp_scores = np.exp(scores - np.max(scores))
-                    probs = exp_scores / np.sum(exp_scores)
-                    pred_idx = int(np.argmax(probs))
-                    # MNLI standard mapping: 0=contradiction, 1=entailment, 2=neutral
-                    if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or pred_idx == 1:
-                        nli_label = "entailment"
-                    elif probs[0] >= self.settings.NLI_CONTRADICTION_THRESHOLD or pred_idx == 0:
-                        nli_label = "contradiction"
-                    else:
-                        nli_label = "neutral"
+            if nli_model is not None and claim_idx in passage_probs_by_claim:
+                cp = passage_probs_by_claim[claim_idx]
+                best_entail_idx = int(np.argmax(cp[:, 1]))
+                max_entail_prob = float(cp[best_entail_idx, 1])
+                best_pred_idx = int(np.argmax(cp[best_entail_idx]))
+                # MNLI standard mapping: 0=contradiction, 1=entailment, 2=neutral
+                if max_entail_prob >= self.settings.NLI_ENTAILMENT_THRESHOLD or best_pred_idx == 1:
+                    nli_label = "entailment"
                     judge_source = "nli"
-                except Exception as exc:
-                    if effective_strict:
-                        raise EvaluatorModelLoadError(
-                            f"NLI model '{self.nli_model_name}' failed during prediction: {exc}"
-                        ) from exc
-                    logger.warning("NLI prediction failed; falling back to heuristics: %s", exc)
-                    nli_label = "neutral"
-                    nli_runtime_failed = True
-                    used_heuristic_fallback = True
-                    judge_source = "heuristic_fallback"
+                else:
+                    # Sentence/2-sentence window check inside passages when whole-passage NLI is neutral
+                    candidate_windows = self._select_candidate_windows(passages, claim, max_windows=6)
+                    if candidate_windows:
+                        try:
+                            win_probs = self._predict_nli_probs(
+                                nli_model, [(win, claim) for win in candidate_windows]
+                            )
+                            best_win_idx = int(np.argmax(win_probs[:, 1]))
+                            win_entail_prob = float(win_probs[best_win_idx, 1])
+                            win_pred_idx = int(np.argmax(win_probs[best_win_idx]))
+                            if win_entail_prob >= self.settings.NLI_ENTAILMENT_THRESHOLD or win_pred_idx == 1:
+                                nli_label = "entailment"
+                                judge_source = "nli_window"
+                        except Exception as exc:
+                            if effective_strict:
+                                raise EvaluatorModelLoadError(
+                                    f"NLI model '{self.nli_model_name}' failed during prediction: {exc}"
+                                ) from exc
+                            logger.warning("NLI window prediction failed; falling back to heuristics: %s", exc)
+                            nli_runtime_failed = True
+                            used_heuristic_fallback = True
+                            judge_source = "heuristic_fallback"
+
+                    if nli_label == "neutral" and judge_source != "heuristic_fallback":
+                        best_contra_idx = int(np.argmax(cp[:, 0]))
+                        max_contra_prob = float(cp[best_contra_idx, 0])
+                        contra_pred_idx = int(np.argmax(cp[best_contra_idx]))
+                        if max_contra_prob >= self.settings.NLI_CONTRADICTION_THRESHOLD or contra_pred_idx == 0:
+                            nli_label = "contradiction"
+                        judge_source = "nli"
 
             if nli_label == "neutral":
                 claim_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", claim))

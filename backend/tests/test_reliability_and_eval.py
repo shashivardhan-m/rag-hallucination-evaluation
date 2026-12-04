@@ -960,3 +960,53 @@ def test_dataset_sampling_zero_records_not_misrepresented(tmp_path):
     assert s2["benchmark_files"] == [str(rag_file)]
 
 
+def test_passage_and_window_nli_avoids_concatenation_and_truncation():
+    ev = HallucinationEvaluator(strict_mode=True)
+    # Multi-passage context with >512 tokens total where supporting fact sits past token 512
+    filler = " ".join(["Unrelated archival historical commentary about municipal waterworks."] * 55)
+    passages = [
+        f"Passage 1: Breathing out (exhalation) occurs when the diaphragm relaxes and moves upward. {filler}",
+        "Passage 2: Breathing in (inhalation) occurs when the diaphragm contracts and pulls downward. The intercostal muscles contract to expand the ribcage.",
+        "Passage 3: Additional unrelated digestive enzyme overview text.",
+    ]
+    answer = "When inhaling, the diaphragm contracts and pulls downward."
+    res = ev.compute_claim_breakdown(answer=answer, context_chunks=passages, strict=True)
+    assert res["nli_model_loaded"] is True
+    assert res["used_heuristic_fallback"] is False
+    assert res["judge_granularity"] == "passage_and_sentence_window"
+    assert res["faithfulness"] == 1.0
+    assert res["supported_claims_count"] == 1
+
+
+def test_bullet_and_multiline_claim_splitting():
+    from app.utils.text_utils import split_into_sentences
+
+    multiline = (
+        "Summary of temperatures:\n"
+        "* Average high temperature: 79 F\n"
+        "* Average low temperature: 56 F\n"
+        "Average temperature difference: 23 F"
+    )
+    claims = split_into_sentences(multiline)
+    assert len(claims) == 4
+    assert claims[1] == "Average high temperature: 79 F"
+    assert claims[3] == "Average temperature difference: 23 F"
+
+
+def test_portable_repo_relative_report_paths(tmp_path):
+    from app.utils.text_utils import to_repo_relative_path
+
+    repo_root = BACKEND_ROOT.parent
+    bench_file = repo_root / "backend" / "data" / "benchmarks" / "sources.json"
+    assert to_repo_relative_path(bench_file, repo_root=repo_root) == "backend/data/benchmarks/sources.json"
+    outside_file = tmp_path / "local.json"
+    assert to_repo_relative_path(outside_file, repo_root=repo_root) == str(outside_file)
+
+    val_report = json.loads((BACKEND_ROOT / "data" / "benchmarks" / "judge_validation_report.json").read_text(encoding="utf-8"))
+    assert not str(val_report["benchmark_file"]).startswith("/")
+    assert all(not str(p).startswith("/") for p in val_report["overlap_check"]["checked_test_files"])
+
+    sim_summary = json.loads((BACKEND_ROOT / "data" / "experiments" / "benchmark_summary.json").read_text(encoding="utf-8"))
+    assert not str(sim_summary["benchmark_dataset"]).startswith("/")
+
+

@@ -10,6 +10,7 @@ Computes:
 
 import argparse
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -29,6 +30,7 @@ if "transformers.dependency_versions_check" not in sys.modules:
 from app.config import get_settings
 from app.core.evaluator import EvaluatorModelLoadError, get_evaluator
 from app.utils.statistical_tests import cohens_kappa, format_stat
+from app.utils.text_utils import to_repo_relative_path
 
 
 def resolve_default_validation_dataset(benchmarks_dir: Path) -> Path:
@@ -41,9 +43,14 @@ def resolve_default_validation_dataset(benchmarks_dir: Path) -> Path:
 
 def _normalize_context(raw_context: Any) -> List[str]:
     if isinstance(raw_context, list):
-        return [str(c).strip() for c in raw_context if str(c).strip()]
+        passages: List[str] = []
+        for entry in raw_context:
+            for p in re.split(r"\n{2,}", str(entry).strip()):
+                if p.strip():
+                    passages.append(p.strip())
+        return passages
     if isinstance(raw_context, str) and raw_context.strip():
-        return [raw_context.strip()]
+        return [p.strip() for p in re.split(r"\n{2,}", raw_context.strip()) if p.strip()]
     return []
 
 
@@ -67,7 +74,7 @@ def verify_no_test_overlap(
     for path in test_benchmark_paths:
         if not path.exists():
             continue
-        checked_files.append(str(path))
+        checked_files.append(to_repo_relative_path(path))
         with open(path, "r", encoding="utf-8") as f:
             test_items = json.load(f)
         for item in test_items:
@@ -241,7 +248,7 @@ def validate_nli_judge(
     calibration_result = calibrate_threshold_on_validation(y_true, continuous_scores) if calibrate and n > 0 else None
 
     report = {
-        "benchmark_file": str(dataset_path),
+        "benchmark_file": to_repo_relative_path(dataset_path),
         "sample_size": n,
         "true_faithful_count": true_faithful_count,
         "true_hallucinated_count": true_hallucinated_count,

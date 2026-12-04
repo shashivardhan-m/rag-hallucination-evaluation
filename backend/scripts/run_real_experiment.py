@@ -42,6 +42,7 @@ from app.utils.statistical_tests import (
     mcnemar_test,
     question_clustered_bootstrap,
 )
+from app.utils.text_utils import to_repo_relative_path
 
 EXPERIMENTS_DIR = backend_root / "data" / "experiments"
 BENCHMARK_DIR = backend_root / "data" / "benchmarks"
@@ -597,9 +598,9 @@ def run_experiment_suite(
         dataset_name = "+".join(evaluated_benchmarks) if evaluated_benchmarks else "None"
         evaluated_benchmark_files: list[str] = []
         if dataset_selection["selected_counts"]["RAGTruth"] > 0:
-            evaluated_benchmark_files.append(str(ragtruth_path))
+            evaluated_benchmark_files.append(to_repo_relative_path(ragtruth_path))
         if dataset_selection["selected_counts"]["HaluEval"] > 0:
-            evaluated_benchmark_files.append(str(halueval_path))
+            evaluated_benchmark_files.append(to_repo_relative_path(halueval_path))
 
         dataset_version = _sha256_json({
             "ragtruth_sha256": _file_sha256(ragtruth_path),
@@ -894,7 +895,10 @@ def run_experiment_suite(
             "dataset_splits": sorted(list({str(it.get("split", "held_out_test")) for it in items})),
             "experiment_config": experiment_config,
             "benchmark_files": evaluated_benchmark_files,
-            "configured_benchmark_files": [str(ragtruth_path), str(halueval_path)],
+            "configured_benchmark_files": [
+                to_repo_relative_path(ragtruth_path),
+                to_repo_relative_path(halueval_path),
+            ],
             "total_questions_evaluated": len(items),
             "controlled_settings": controlled_settings,
             "statistical_methods": {
@@ -916,7 +920,10 @@ def run_experiment_suite(
             "error_type": type(exc).__name__,
             "errors": [{"error_type": type(exc).__name__, "message": str(exc)}],
             "config_hash": experiment_config_hash,
-            "benchmark_files": [str(ragtruth_path), str(halueval_path)],
+            "benchmark_files": [
+                to_repo_relative_path(ragtruth_path),
+                to_repo_relative_path(halueval_path),
+            ],
             "completed_questions": processed_count,
             "controlled_settings": controlled_settings,
         }

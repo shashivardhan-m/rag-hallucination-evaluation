@@ -1,5 +1,5 @@
 {
-  "benchmark_dataset": "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/ragtruth_halueval_subset_300.json",
+  "benchmark_dataset": "backend/data/benchmarks/ragtruth_halueval_subset_300.json",
   "total_questions_evaluated": 300,
   "statistical_methods": {
     "resampling": "Question-level clustered bootstrap (B=2,000 resamples)",
