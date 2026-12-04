@@ -1,0 +1,16 @@
+{
+  "ragtruth": {
+    "name": "RAGTruth-processed (test split)",
+    "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
+    "file": "data/test-00000-of-00001.parquet",
+    "description": "Expert-annotated RAG hallucination benchmark with query, retrieved context, model output and human hallucination labels (evident_conflict / baseless_info).",
+    "records_used": 150
+  },
+  "halueval": {
+    "name": "HaluEval QA",
+    "source_url": "https://github.com/RUCAIBox/HaluEval",
+    "file": "data/qa_data.json",
+    "description": "Hallucination QA benchmark with knowledge context, question, right answer and hallucinated answer.",
+    "records_used": 150
+  }
+}

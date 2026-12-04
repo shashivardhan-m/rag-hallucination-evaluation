@@ -1,0 +1,3002 @@
+[
+  {
+    "id": "ragtruth-qa-001",
+    "benchmark": "RAGTruth",
+    "question": "Question 1 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 1. This is gold context passage 0 for question 1. This is gold context passage 0 for question 1. This is gold context passage 0 for question 1. This is gold context passage 0 for question 1. ",
+      "This is gold context passage 1 for question 1. This is gold context passage 1 for question 1. This is gold context passage 1 for question 1. This is gold context passage 1 for question 1. This is gold context passage 1 for question 1. ",
+      "This is gold context passage 2 for question 1. This is gold context passage 2 for question 1. This is gold context passage 2 for question 1. This is gold context passage 2 for question 1. This is gold context passage 2 for question 1. "
+    ],
+    "ground_truth_answer": "Answer 1 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 1",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-002",
+    "benchmark": "RAGTruth",
+    "question": "Question 2 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 2. This is gold context passage 0 for question 2. This is gold context passage 0 for question 2. This is gold context passage 0 for question 2. This is gold context passage 0 for question 2. ",
+      "This is gold context passage 1 for question 2. This is gold context passage 1 for question 2. This is gold context passage 1 for question 2. This is gold context passage 1 for question 2. This is gold context passage 1 for question 2. ",
+      "This is gold context passage 2 for question 2. This is gold context passage 2 for question 2. This is gold context passage 2 for question 2. This is gold context passage 2 for question 2. This is gold context passage 2 for question 2. "
+    ],
+    "ground_truth_answer": "Answer 2 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 2",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-003",
+    "benchmark": "RAGTruth",
+    "question": "Question 3 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 3. This is gold context passage 0 for question 3. This is gold context passage 0 for question 3. This is gold context passage 0 for question 3. This is gold context passage 0 for question 3. ",
+      "This is gold context passage 1 for question 3. This is gold context passage 1 for question 3. This is gold context passage 1 for question 3. This is gold context passage 1 for question 3. This is gold context passage 1 for question 3. ",
+      "This is gold context passage 2 for question 3. This is gold context passage 2 for question 3. This is gold context passage 2 for question 3. This is gold context passage 2 for question 3. This is gold context passage 2 for question 3. "
+    ],
+    "ground_truth_answer": "Answer 3 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 3",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-004",
+    "benchmark": "RAGTruth",
+    "question": "Question 4 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 4. This is gold context passage 0 for question 4. This is gold context passage 0 for question 4. This is gold context passage 0 for question 4. This is gold context passage 0 for question 4. ",
+      "This is gold context passage 1 for question 4. This is gold context passage 1 for question 4. This is gold context passage 1 for question 4. This is gold context passage 1 for question 4. This is gold context passage 1 for question 4. ",
+      "This is gold context passage 2 for question 4. This is gold context passage 2 for question 4. This is gold context passage 2 for question 4. This is gold context passage 2 for question 4. This is gold context passage 2 for question 4. "
+    ],
+    "ground_truth_answer": "Answer 4 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 4",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-005",
+    "benchmark": "RAGTruth",
+    "question": "Question 5 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 5. This is gold context passage 0 for question 5. This is gold context passage 0 for question 5. This is gold context passage 0 for question 5. This is gold context passage 0 for question 5. ",
+      "This is gold context passage 1 for question 5. This is gold context passage 1 for question 5. This is gold context passage 1 for question 5. This is gold context passage 1 for question 5. This is gold context passage 1 for question 5. ",
+      "This is gold context passage 2 for question 5. This is gold context passage 2 for question 5. This is gold context passage 2 for question 5. This is gold context passage 2 for question 5. This is gold context passage 2 for question 5. "
+    ],
+    "ground_truth_answer": "Answer 5 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 5",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-006",
+    "benchmark": "RAGTruth",
+    "question": "Question 6 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 6. This is gold context passage 0 for question 6. This is gold context passage 0 for question 6. This is gold context passage 0 for question 6. This is gold context passage 0 for question 6. ",
+      "This is gold context passage 1 for question 6. This is gold context passage 1 for question 6. This is gold context passage 1 for question 6. This is gold context passage 1 for question 6. This is gold context passage 1 for question 6. ",
+      "This is gold context passage 2 for question 6. This is gold context passage 2 for question 6. This is gold context passage 2 for question 6. This is gold context passage 2 for question 6. This is gold context passage 2 for question 6. "
+    ],
+    "ground_truth_answer": "Answer 6 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 6",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-007",
+    "benchmark": "RAGTruth",
+    "question": "Question 7 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 7. This is gold context passage 0 for question 7. This is gold context passage 0 for question 7. This is gold context passage 0 for question 7. This is gold context passage 0 for question 7. ",
+      "This is gold context passage 1 for question 7. This is gold context passage 1 for question 7. This is gold context passage 1 for question 7. This is gold context passage 1 for question 7. This is gold context passage 1 for question 7. ",
+      "This is gold context passage 2 for question 7. This is gold context passage 2 for question 7. This is gold context passage 2 for question 7. This is gold context passage 2 for question 7. This is gold context passage 2 for question 7. "
+    ],
+    "ground_truth_answer": "Answer 7 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 7",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-008",
+    "benchmark": "RAGTruth",
+    "question": "Question 8 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 8. This is gold context passage 0 for question 8. This is gold context passage 0 for question 8. This is gold context passage 0 for question 8. This is gold context passage 0 for question 8. ",
+      "This is gold context passage 1 for question 8. This is gold context passage 1 for question 8. This is gold context passage 1 for question 8. This is gold context passage 1 for question 8. This is gold context passage 1 for question 8. ",
+      "This is gold context passage 2 for question 8. This is gold context passage 2 for question 8. This is gold context passage 2 for question 8. This is gold context passage 2 for question 8. This is gold context passage 2 for question 8. "
+    ],
+    "ground_truth_answer": "Answer 8 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 8",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-009",
+    "benchmark": "RAGTruth",
+    "question": "Question 9 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 9. This is gold context passage 0 for question 9. This is gold context passage 0 for question 9. This is gold context passage 0 for question 9. This is gold context passage 0 for question 9. ",
+      "This is gold context passage 1 for question 9. This is gold context passage 1 for question 9. This is gold context passage 1 for question 9. This is gold context passage 1 for question 9. This is gold context passage 1 for question 9. ",
+      "This is gold context passage 2 for question 9. This is gold context passage 2 for question 9. This is gold context passage 2 for question 9. This is gold context passage 2 for question 9. This is gold context passage 2 for question 9. "
+    ],
+    "ground_truth_answer": "Answer 9 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 9",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-010",
+    "benchmark": "RAGTruth",
+    "question": "Question 10 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 10. This is gold context passage 0 for question 10. This is gold context passage 0 for question 10. This is gold context passage 0 for question 10. This is gold context passage 0 for question 10. ",
+      "This is gold context passage 1 for question 10. This is gold context passage 1 for question 10. This is gold context passage 1 for question 10. This is gold context passage 1 for question 10. This is gold context passage 1 for question 10. ",
+      "This is gold context passage 2 for question 10. This is gold context passage 2 for question 10. This is gold context passage 2 for question 10. This is gold context passage 2 for question 10. This is gold context passage 2 for question 10. "
+    ],
+    "ground_truth_answer": "Answer 10 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 10",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-011",
+    "benchmark": "RAGTruth",
+    "question": "Question 11 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 11. This is gold context passage 0 for question 11. This is gold context passage 0 for question 11. This is gold context passage 0 for question 11. This is gold context passage 0 for question 11. ",
+      "This is gold context passage 1 for question 11. This is gold context passage 1 for question 11. This is gold context passage 1 for question 11. This is gold context passage 1 for question 11. This is gold context passage 1 for question 11. ",
+      "This is gold context passage 2 for question 11. This is gold context passage 2 for question 11. This is gold context passage 2 for question 11. This is gold context passage 2 for question 11. This is gold context passage 2 for question 11. "
+    ],
+    "ground_truth_answer": "Answer 11 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 11",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-012",
+    "benchmark": "RAGTruth",
+    "question": "Question 12 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 12. This is gold context passage 0 for question 12. This is gold context passage 0 for question 12. This is gold context passage 0 for question 12. This is gold context passage 0 for question 12. ",
+      "This is gold context passage 1 for question 12. This is gold context passage 1 for question 12. This is gold context passage 1 for question 12. This is gold context passage 1 for question 12. This is gold context passage 1 for question 12. ",
+      "This is gold context passage 2 for question 12. This is gold context passage 2 for question 12. This is gold context passage 2 for question 12. This is gold context passage 2 for question 12. This is gold context passage 2 for question 12. "
+    ],
+    "ground_truth_answer": "Answer 12 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 12",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-013",
+    "benchmark": "RAGTruth",
+    "question": "Question 13 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 13. This is gold context passage 0 for question 13. This is gold context passage 0 for question 13. This is gold context passage 0 for question 13. This is gold context passage 0 for question 13. ",
+      "This is gold context passage 1 for question 13. This is gold context passage 1 for question 13. This is gold context passage 1 for question 13. This is gold context passage 1 for question 13. This is gold context passage 1 for question 13. ",
+      "This is gold context passage 2 for question 13. This is gold context passage 2 for question 13. This is gold context passage 2 for question 13. This is gold context passage 2 for question 13. This is gold context passage 2 for question 13. "
+    ],
+    "ground_truth_answer": "Answer 13 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 13",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-014",
+    "benchmark": "RAGTruth",
+    "question": "Question 14 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 14. This is gold context passage 0 for question 14. This is gold context passage 0 for question 14. This is gold context passage 0 for question 14. This is gold context passage 0 for question 14. ",
+      "This is gold context passage 1 for question 14. This is gold context passage 1 for question 14. This is gold context passage 1 for question 14. This is gold context passage 1 for question 14. This is gold context passage 1 for question 14. ",
+      "This is gold context passage 2 for question 14. This is gold context passage 2 for question 14. This is gold context passage 2 for question 14. This is gold context passage 2 for question 14. This is gold context passage 2 for question 14. "
+    ],
+    "ground_truth_answer": "Answer 14 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 14",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-015",
+    "benchmark": "RAGTruth",
+    "question": "Question 15 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 15. This is gold context passage 0 for question 15. This is gold context passage 0 for question 15. This is gold context passage 0 for question 15. This is gold context passage 0 for question 15. ",
+      "This is gold context passage 1 for question 15. This is gold context passage 1 for question 15. This is gold context passage 1 for question 15. This is gold context passage 1 for question 15. This is gold context passage 1 for question 15. ",
+      "This is gold context passage 2 for question 15. This is gold context passage 2 for question 15. This is gold context passage 2 for question 15. This is gold context passage 2 for question 15. This is gold context passage 2 for question 15. "
+    ],
+    "ground_truth_answer": "Answer 15 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 15",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-016",
+    "benchmark": "RAGTruth",
+    "question": "Question 16 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 16. This is gold context passage 0 for question 16. This is gold context passage 0 for question 16. This is gold context passage 0 for question 16. This is gold context passage 0 for question 16. ",
+      "This is gold context passage 1 for question 16. This is gold context passage 1 for question 16. This is gold context passage 1 for question 16. This is gold context passage 1 for question 16. This is gold context passage 1 for question 16. ",
+      "This is gold context passage 2 for question 16. This is gold context passage 2 for question 16. This is gold context passage 2 for question 16. This is gold context passage 2 for question 16. This is gold context passage 2 for question 16. "
+    ],
+    "ground_truth_answer": "Answer 16 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 16",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-017",
+    "benchmark": "RAGTruth",
+    "question": "Question 17 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 17. This is gold context passage 0 for question 17. This is gold context passage 0 for question 17. This is gold context passage 0 for question 17. This is gold context passage 0 for question 17. ",
+      "This is gold context passage 1 for question 17. This is gold context passage 1 for question 17. This is gold context passage 1 for question 17. This is gold context passage 1 for question 17. This is gold context passage 1 for question 17. ",
+      "This is gold context passage 2 for question 17. This is gold context passage 2 for question 17. This is gold context passage 2 for question 17. This is gold context passage 2 for question 17. This is gold context passage 2 for question 17. "
+    ],
+    "ground_truth_answer": "Answer 17 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 17",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-018",
+    "benchmark": "RAGTruth",
+    "question": "Question 18 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 18. This is gold context passage 0 for question 18. This is gold context passage 0 for question 18. This is gold context passage 0 for question 18. This is gold context passage 0 for question 18. ",
+      "This is gold context passage 1 for question 18. This is gold context passage 1 for question 18. This is gold context passage 1 for question 18. This is gold context passage 1 for question 18. This is gold context passage 1 for question 18. ",
+      "This is gold context passage 2 for question 18. This is gold context passage 2 for question 18. This is gold context passage 2 for question 18. This is gold context passage 2 for question 18. This is gold context passage 2 for question 18. "
+    ],
+    "ground_truth_answer": "Answer 18 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 18",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-019",
+    "benchmark": "RAGTruth",
+    "question": "Question 19 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 19. This is gold context passage 0 for question 19. This is gold context passage 0 for question 19. This is gold context passage 0 for question 19. This is gold context passage 0 for question 19. ",
+      "This is gold context passage 1 for question 19. This is gold context passage 1 for question 19. This is gold context passage 1 for question 19. This is gold context passage 1 for question 19. This is gold context passage 1 for question 19. ",
+      "This is gold context passage 2 for question 19. This is gold context passage 2 for question 19. This is gold context passage 2 for question 19. This is gold context passage 2 for question 19. This is gold context passage 2 for question 19. "
+    ],
+    "ground_truth_answer": "Answer 19 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 19",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-020",
+    "benchmark": "RAGTruth",
+    "question": "Question 20 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 20. This is gold context passage 0 for question 20. This is gold context passage 0 for question 20. This is gold context passage 0 for question 20. This is gold context passage 0 for question 20. ",
+      "This is gold context passage 1 for question 20. This is gold context passage 1 for question 20. This is gold context passage 1 for question 20. This is gold context passage 1 for question 20. This is gold context passage 1 for question 20. ",
+      "This is gold context passage 2 for question 20. This is gold context passage 2 for question 20. This is gold context passage 2 for question 20. This is gold context passage 2 for question 20. This is gold context passage 2 for question 20. "
+    ],
+    "ground_truth_answer": "Answer 20 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 20",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-021",
+    "benchmark": "RAGTruth",
+    "question": "Question 21 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 21. This is gold context passage 0 for question 21. This is gold context passage 0 for question 21. This is gold context passage 0 for question 21. This is gold context passage 0 for question 21. ",
+      "This is gold context passage 1 for question 21. This is gold context passage 1 for question 21. This is gold context passage 1 for question 21. This is gold context passage 1 for question 21. This is gold context passage 1 for question 21. ",
+      "This is gold context passage 2 for question 21. This is gold context passage 2 for question 21. This is gold context passage 2 for question 21. This is gold context passage 2 for question 21. This is gold context passage 2 for question 21. "
+    ],
+    "ground_truth_answer": "Answer 21 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 21",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-022",
+    "benchmark": "RAGTruth",
+    "question": "Question 22 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 22. This is gold context passage 0 for question 22. This is gold context passage 0 for question 22. This is gold context passage 0 for question 22. This is gold context passage 0 for question 22. ",
+      "This is gold context passage 1 for question 22. This is gold context passage 1 for question 22. This is gold context passage 1 for question 22. This is gold context passage 1 for question 22. This is gold context passage 1 for question 22. ",
+      "This is gold context passage 2 for question 22. This is gold context passage 2 for question 22. This is gold context passage 2 for question 22. This is gold context passage 2 for question 22. This is gold context passage 2 for question 22. "
+    ],
+    "ground_truth_answer": "Answer 22 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 22",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-023",
+    "benchmark": "RAGTruth",
+    "question": "Question 23 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 23. This is gold context passage 0 for question 23. This is gold context passage 0 for question 23. This is gold context passage 0 for question 23. This is gold context passage 0 for question 23. ",
+      "This is gold context passage 1 for question 23. This is gold context passage 1 for question 23. This is gold context passage 1 for question 23. This is gold context passage 1 for question 23. This is gold context passage 1 for question 23. ",
+      "This is gold context passage 2 for question 23. This is gold context passage 2 for question 23. This is gold context passage 2 for question 23. This is gold context passage 2 for question 23. This is gold context passage 2 for question 23. "
+    ],
+    "ground_truth_answer": "Answer 23 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 23",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-024",
+    "benchmark": "RAGTruth",
+    "question": "Question 24 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 24. This is gold context passage 0 for question 24. This is gold context passage 0 for question 24. This is gold context passage 0 for question 24. This is gold context passage 0 for question 24. ",
+      "This is gold context passage 1 for question 24. This is gold context passage 1 for question 24. This is gold context passage 1 for question 24. This is gold context passage 1 for question 24. This is gold context passage 1 for question 24. ",
+      "This is gold context passage 2 for question 24. This is gold context passage 2 for question 24. This is gold context passage 2 for question 24. This is gold context passage 2 for question 24. This is gold context passage 2 for question 24. "
+    ],
+    "ground_truth_answer": "Answer 24 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 24",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-025",
+    "benchmark": "RAGTruth",
+    "question": "Question 25 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 25. This is gold context passage 0 for question 25. This is gold context passage 0 for question 25. This is gold context passage 0 for question 25. This is gold context passage 0 for question 25. ",
+      "This is gold context passage 1 for question 25. This is gold context passage 1 for question 25. This is gold context passage 1 for question 25. This is gold context passage 1 for question 25. This is gold context passage 1 for question 25. ",
+      "This is gold context passage 2 for question 25. This is gold context passage 2 for question 25. This is gold context passage 2 for question 25. This is gold context passage 2 for question 25. This is gold context passage 2 for question 25. "
+    ],
+    "ground_truth_answer": "Answer 25 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 25",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-026",
+    "benchmark": "RAGTruth",
+    "question": "Question 26 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 26. This is gold context passage 0 for question 26. This is gold context passage 0 for question 26. This is gold context passage 0 for question 26. This is gold context passage 0 for question 26. ",
+      "This is gold context passage 1 for question 26. This is gold context passage 1 for question 26. This is gold context passage 1 for question 26. This is gold context passage 1 for question 26. This is gold context passage 1 for question 26. ",
+      "This is gold context passage 2 for question 26. This is gold context passage 2 for question 26. This is gold context passage 2 for question 26. This is gold context passage 2 for question 26. This is gold context passage 2 for question 26. "
+    ],
+    "ground_truth_answer": "Answer 26 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 26",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-027",
+    "benchmark": "RAGTruth",
+    "question": "Question 27 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 27. This is gold context passage 0 for question 27. This is gold context passage 0 for question 27. This is gold context passage 0 for question 27. This is gold context passage 0 for question 27. ",
+      "This is gold context passage 1 for question 27. This is gold context passage 1 for question 27. This is gold context passage 1 for question 27. This is gold context passage 1 for question 27. This is gold context passage 1 for question 27. ",
+      "This is gold context passage 2 for question 27. This is gold context passage 2 for question 27. This is gold context passage 2 for question 27. This is gold context passage 2 for question 27. This is gold context passage 2 for question 27. "
+    ],
+    "ground_truth_answer": "Answer 27 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 27",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-028",
+    "benchmark": "RAGTruth",
+    "question": "Question 28 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 28. This is gold context passage 0 for question 28. This is gold context passage 0 for question 28. This is gold context passage 0 for question 28. This is gold context passage 0 for question 28. ",
+      "This is gold context passage 1 for question 28. This is gold context passage 1 for question 28. This is gold context passage 1 for question 28. This is gold context passage 1 for question 28. This is gold context passage 1 for question 28. ",
+      "This is gold context passage 2 for question 28. This is gold context passage 2 for question 28. This is gold context passage 2 for question 28. This is gold context passage 2 for question 28. This is gold context passage 2 for question 28. "
+    ],
+    "ground_truth_answer": "Answer 28 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 28",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-029",
+    "benchmark": "RAGTruth",
+    "question": "Question 29 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 29. This is gold context passage 0 for question 29. This is gold context passage 0 for question 29. This is gold context passage 0 for question 29. This is gold context passage 0 for question 29. ",
+      "This is gold context passage 1 for question 29. This is gold context passage 1 for question 29. This is gold context passage 1 for question 29. This is gold context passage 1 for question 29. This is gold context passage 1 for question 29. ",
+      "This is gold context passage 2 for question 29. This is gold context passage 2 for question 29. This is gold context passage 2 for question 29. This is gold context passage 2 for question 29. This is gold context passage 2 for question 29. "
+    ],
+    "ground_truth_answer": "Answer 29 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 29",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-030",
+    "benchmark": "RAGTruth",
+    "question": "Question 30 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 30. This is gold context passage 0 for question 30. This is gold context passage 0 for question 30. This is gold context passage 0 for question 30. This is gold context passage 0 for question 30. ",
+      "This is gold context passage 1 for question 30. This is gold context passage 1 for question 30. This is gold context passage 1 for question 30. This is gold context passage 1 for question 30. This is gold context passage 1 for question 30. ",
+      "This is gold context passage 2 for question 30. This is gold context passage 2 for question 30. This is gold context passage 2 for question 30. This is gold context passage 2 for question 30. This is gold context passage 2 for question 30. "
+    ],
+    "ground_truth_answer": "Answer 30 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 30",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-031",
+    "benchmark": "RAGTruth",
+    "question": "Question 31 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 31. This is gold context passage 0 for question 31. This is gold context passage 0 for question 31. This is gold context passage 0 for question 31. This is gold context passage 0 for question 31. ",
+      "This is gold context passage 1 for question 31. This is gold context passage 1 for question 31. This is gold context passage 1 for question 31. This is gold context passage 1 for question 31. This is gold context passage 1 for question 31. ",
+      "This is gold context passage 2 for question 31. This is gold context passage 2 for question 31. This is gold context passage 2 for question 31. This is gold context passage 2 for question 31. This is gold context passage 2 for question 31. "
+    ],
+    "ground_truth_answer": "Answer 31 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 31",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-032",
+    "benchmark": "RAGTruth",
+    "question": "Question 32 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 32. This is gold context passage 0 for question 32. This is gold context passage 0 for question 32. This is gold context passage 0 for question 32. This is gold context passage 0 for question 32. ",
+      "This is gold context passage 1 for question 32. This is gold context passage 1 for question 32. This is gold context passage 1 for question 32. This is gold context passage 1 for question 32. This is gold context passage 1 for question 32. ",
+      "This is gold context passage 2 for question 32. This is gold context passage 2 for question 32. This is gold context passage 2 for question 32. This is gold context passage 2 for question 32. This is gold context passage 2 for question 32. "
+    ],
+    "ground_truth_answer": "Answer 32 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 32",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-033",
+    "benchmark": "RAGTruth",
+    "question": "Question 33 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 33. This is gold context passage 0 for question 33. This is gold context passage 0 for question 33. This is gold context passage 0 for question 33. This is gold context passage 0 for question 33. ",
+      "This is gold context passage 1 for question 33. This is gold context passage 1 for question 33. This is gold context passage 1 for question 33. This is gold context passage 1 for question 33. This is gold context passage 1 for question 33. ",
+      "This is gold context passage 2 for question 33. This is gold context passage 2 for question 33. This is gold context passage 2 for question 33. This is gold context passage 2 for question 33. This is gold context passage 2 for question 33. "
+    ],
+    "ground_truth_answer": "Answer 33 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 33",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-034",
+    "benchmark": "RAGTruth",
+    "question": "Question 34 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 34. This is gold context passage 0 for question 34. This is gold context passage 0 for question 34. This is gold context passage 0 for question 34. This is gold context passage 0 for question 34. ",
+      "This is gold context passage 1 for question 34. This is gold context passage 1 for question 34. This is gold context passage 1 for question 34. This is gold context passage 1 for question 34. This is gold context passage 1 for question 34. ",
+      "This is gold context passage 2 for question 34. This is gold context passage 2 for question 34. This is gold context passage 2 for question 34. This is gold context passage 2 for question 34. This is gold context passage 2 for question 34. "
+    ],
+    "ground_truth_answer": "Answer 34 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 34",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-035",
+    "benchmark": "RAGTruth",
+    "question": "Question 35 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 35. This is gold context passage 0 for question 35. This is gold context passage 0 for question 35. This is gold context passage 0 for question 35. This is gold context passage 0 for question 35. ",
+      "This is gold context passage 1 for question 35. This is gold context passage 1 for question 35. This is gold context passage 1 for question 35. This is gold context passage 1 for question 35. This is gold context passage 1 for question 35. ",
+      "This is gold context passage 2 for question 35. This is gold context passage 2 for question 35. This is gold context passage 2 for question 35. This is gold context passage 2 for question 35. This is gold context passage 2 for question 35. "
+    ],
+    "ground_truth_answer": "Answer 35 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 35",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-036",
+    "benchmark": "RAGTruth",
+    "question": "Question 36 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 36. This is gold context passage 0 for question 36. This is gold context passage 0 for question 36. This is gold context passage 0 for question 36. This is gold context passage 0 for question 36. ",
+      "This is gold context passage 1 for question 36. This is gold context passage 1 for question 36. This is gold context passage 1 for question 36. This is gold context passage 1 for question 36. This is gold context passage 1 for question 36. ",
+      "This is gold context passage 2 for question 36. This is gold context passage 2 for question 36. This is gold context passage 2 for question 36. This is gold context passage 2 for question 36. This is gold context passage 2 for question 36. "
+    ],
+    "ground_truth_answer": "Answer 36 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 36",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-037",
+    "benchmark": "RAGTruth",
+    "question": "Question 37 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 37. This is gold context passage 0 for question 37. This is gold context passage 0 for question 37. This is gold context passage 0 for question 37. This is gold context passage 0 for question 37. ",
+      "This is gold context passage 1 for question 37. This is gold context passage 1 for question 37. This is gold context passage 1 for question 37. This is gold context passage 1 for question 37. This is gold context passage 1 for question 37. ",
+      "This is gold context passage 2 for question 37. This is gold context passage 2 for question 37. This is gold context passage 2 for question 37. This is gold context passage 2 for question 37. This is gold context passage 2 for question 37. "
+    ],
+    "ground_truth_answer": "Answer 37 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 37",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-038",
+    "benchmark": "RAGTruth",
+    "question": "Question 38 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 38. This is gold context passage 0 for question 38. This is gold context passage 0 for question 38. This is gold context passage 0 for question 38. This is gold context passage 0 for question 38. ",
+      "This is gold context passage 1 for question 38. This is gold context passage 1 for question 38. This is gold context passage 1 for question 38. This is gold context passage 1 for question 38. This is gold context passage 1 for question 38. ",
+      "This is gold context passage 2 for question 38. This is gold context passage 2 for question 38. This is gold context passage 2 for question 38. This is gold context passage 2 for question 38. This is gold context passage 2 for question 38. "
+    ],
+    "ground_truth_answer": "Answer 38 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 38",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-039",
+    "benchmark": "RAGTruth",
+    "question": "Question 39 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 39. This is gold context passage 0 for question 39. This is gold context passage 0 for question 39. This is gold context passage 0 for question 39. This is gold context passage 0 for question 39. ",
+      "This is gold context passage 1 for question 39. This is gold context passage 1 for question 39. This is gold context passage 1 for question 39. This is gold context passage 1 for question 39. This is gold context passage 1 for question 39. ",
+      "This is gold context passage 2 for question 39. This is gold context passage 2 for question 39. This is gold context passage 2 for question 39. This is gold context passage 2 for question 39. This is gold context passage 2 for question 39. "
+    ],
+    "ground_truth_answer": "Answer 39 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 39",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-040",
+    "benchmark": "RAGTruth",
+    "question": "Question 40 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 40. This is gold context passage 0 for question 40. This is gold context passage 0 for question 40. This is gold context passage 0 for question 40. This is gold context passage 0 for question 40. ",
+      "This is gold context passage 1 for question 40. This is gold context passage 1 for question 40. This is gold context passage 1 for question 40. This is gold context passage 1 for question 40. This is gold context passage 1 for question 40. ",
+      "This is gold context passage 2 for question 40. This is gold context passage 2 for question 40. This is gold context passage 2 for question 40. This is gold context passage 2 for question 40. This is gold context passage 2 for question 40. "
+    ],
+    "ground_truth_answer": "Answer 40 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 40",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-041",
+    "benchmark": "RAGTruth",
+    "question": "Question 41 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 41. This is gold context passage 0 for question 41. This is gold context passage 0 for question 41. This is gold context passage 0 for question 41. This is gold context passage 0 for question 41. ",
+      "This is gold context passage 1 for question 41. This is gold context passage 1 for question 41. This is gold context passage 1 for question 41. This is gold context passage 1 for question 41. This is gold context passage 1 for question 41. ",
+      "This is gold context passage 2 for question 41. This is gold context passage 2 for question 41. This is gold context passage 2 for question 41. This is gold context passage 2 for question 41. This is gold context passage 2 for question 41. "
+    ],
+    "ground_truth_answer": "Answer 41 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 41",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-042",
+    "benchmark": "RAGTruth",
+    "question": "Question 42 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 42. This is gold context passage 0 for question 42. This is gold context passage 0 for question 42. This is gold context passage 0 for question 42. This is gold context passage 0 for question 42. ",
+      "This is gold context passage 1 for question 42. This is gold context passage 1 for question 42. This is gold context passage 1 for question 42. This is gold context passage 1 for question 42. This is gold context passage 1 for question 42. ",
+      "This is gold context passage 2 for question 42. This is gold context passage 2 for question 42. This is gold context passage 2 for question 42. This is gold context passage 2 for question 42. This is gold context passage 2 for question 42. "
+    ],
+    "ground_truth_answer": "Answer 42 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 42",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-043",
+    "benchmark": "RAGTruth",
+    "question": "Question 43 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 43. This is gold context passage 0 for question 43. This is gold context passage 0 for question 43. This is gold context passage 0 for question 43. This is gold context passage 0 for question 43. ",
+      "This is gold context passage 1 for question 43. This is gold context passage 1 for question 43. This is gold context passage 1 for question 43. This is gold context passage 1 for question 43. This is gold context passage 1 for question 43. ",
+      "This is gold context passage 2 for question 43. This is gold context passage 2 for question 43. This is gold context passage 2 for question 43. This is gold context passage 2 for question 43. This is gold context passage 2 for question 43. "
+    ],
+    "ground_truth_answer": "Answer 43 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 43",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-044",
+    "benchmark": "RAGTruth",
+    "question": "Question 44 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 44. This is gold context passage 0 for question 44. This is gold context passage 0 for question 44. This is gold context passage 0 for question 44. This is gold context passage 0 for question 44. ",
+      "This is gold context passage 1 for question 44. This is gold context passage 1 for question 44. This is gold context passage 1 for question 44. This is gold context passage 1 for question 44. This is gold context passage 1 for question 44. ",
+      "This is gold context passage 2 for question 44. This is gold context passage 2 for question 44. This is gold context passage 2 for question 44. This is gold context passage 2 for question 44. This is gold context passage 2 for question 44. "
+    ],
+    "ground_truth_answer": "Answer 44 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 44",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-045",
+    "benchmark": "RAGTruth",
+    "question": "Question 45 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 45. This is gold context passage 0 for question 45. This is gold context passage 0 for question 45. This is gold context passage 0 for question 45. This is gold context passage 0 for question 45. ",
+      "This is gold context passage 1 for question 45. This is gold context passage 1 for question 45. This is gold context passage 1 for question 45. This is gold context passage 1 for question 45. This is gold context passage 1 for question 45. ",
+      "This is gold context passage 2 for question 45. This is gold context passage 2 for question 45. This is gold context passage 2 for question 45. This is gold context passage 2 for question 45. This is gold context passage 2 for question 45. "
+    ],
+    "ground_truth_answer": "Answer 45 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 45",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-046",
+    "benchmark": "RAGTruth",
+    "question": "Question 46 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 46. This is gold context passage 0 for question 46. This is gold context passage 0 for question 46. This is gold context passage 0 for question 46. This is gold context passage 0 for question 46. ",
+      "This is gold context passage 1 for question 46. This is gold context passage 1 for question 46. This is gold context passage 1 for question 46. This is gold context passage 1 for question 46. This is gold context passage 1 for question 46. ",
+      "This is gold context passage 2 for question 46. This is gold context passage 2 for question 46. This is gold context passage 2 for question 46. This is gold context passage 2 for question 46. This is gold context passage 2 for question 46. "
+    ],
+    "ground_truth_answer": "Answer 46 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 46",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-047",
+    "benchmark": "RAGTruth",
+    "question": "Question 47 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 47. This is gold context passage 0 for question 47. This is gold context passage 0 for question 47. This is gold context passage 0 for question 47. This is gold context passage 0 for question 47. ",
+      "This is gold context passage 1 for question 47. This is gold context passage 1 for question 47. This is gold context passage 1 for question 47. This is gold context passage 1 for question 47. This is gold context passage 1 for question 47. ",
+      "This is gold context passage 2 for question 47. This is gold context passage 2 for question 47. This is gold context passage 2 for question 47. This is gold context passage 2 for question 47. This is gold context passage 2 for question 47. "
+    ],
+    "ground_truth_answer": "Answer 47 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 47",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-048",
+    "benchmark": "RAGTruth",
+    "question": "Question 48 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 48. This is gold context passage 0 for question 48. This is gold context passage 0 for question 48. This is gold context passage 0 for question 48. This is gold context passage 0 for question 48. ",
+      "This is gold context passage 1 for question 48. This is gold context passage 1 for question 48. This is gold context passage 1 for question 48. This is gold context passage 1 for question 48. This is gold context passage 1 for question 48. ",
+      "This is gold context passage 2 for question 48. This is gold context passage 2 for question 48. This is gold context passage 2 for question 48. This is gold context passage 2 for question 48. This is gold context passage 2 for question 48. "
+    ],
+    "ground_truth_answer": "Answer 48 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 48",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-049",
+    "benchmark": "RAGTruth",
+    "question": "Question 49 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 49. This is gold context passage 0 for question 49. This is gold context passage 0 for question 49. This is gold context passage 0 for question 49. This is gold context passage 0 for question 49. ",
+      "This is gold context passage 1 for question 49. This is gold context passage 1 for question 49. This is gold context passage 1 for question 49. This is gold context passage 1 for question 49. This is gold context passage 1 for question 49. ",
+      "This is gold context passage 2 for question 49. This is gold context passage 2 for question 49. This is gold context passage 2 for question 49. This is gold context passage 2 for question 49. This is gold context passage 2 for question 49. "
+    ],
+    "ground_truth_answer": "Answer 49 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 49",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-050",
+    "benchmark": "RAGTruth",
+    "question": "Question 50 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 50. This is gold context passage 0 for question 50. This is gold context passage 0 for question 50. This is gold context passage 0 for question 50. This is gold context passage 0 for question 50. ",
+      "This is gold context passage 1 for question 50. This is gold context passage 1 for question 50. This is gold context passage 1 for question 50. This is gold context passage 1 for question 50. This is gold context passage 1 for question 50. ",
+      "This is gold context passage 2 for question 50. This is gold context passage 2 for question 50. This is gold context passage 2 for question 50. This is gold context passage 2 for question 50. This is gold context passage 2 for question 50. "
+    ],
+    "ground_truth_answer": "Answer 50 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 50",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-051",
+    "benchmark": "RAGTruth",
+    "question": "Question 51 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 51. This is gold context passage 0 for question 51. This is gold context passage 0 for question 51. This is gold context passage 0 for question 51. This is gold context passage 0 for question 51. ",
+      "This is gold context passage 1 for question 51. This is gold context passage 1 for question 51. This is gold context passage 1 for question 51. This is gold context passage 1 for question 51. This is gold context passage 1 for question 51. ",
+      "This is gold context passage 2 for question 51. This is gold context passage 2 for question 51. This is gold context passage 2 for question 51. This is gold context passage 2 for question 51. This is gold context passage 2 for question 51. "
+    ],
+    "ground_truth_answer": "Answer 51 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 51",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-052",
+    "benchmark": "RAGTruth",
+    "question": "Question 52 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 52. This is gold context passage 0 for question 52. This is gold context passage 0 for question 52. This is gold context passage 0 for question 52. This is gold context passage 0 for question 52. ",
+      "This is gold context passage 1 for question 52. This is gold context passage 1 for question 52. This is gold context passage 1 for question 52. This is gold context passage 1 for question 52. This is gold context passage 1 for question 52. ",
+      "This is gold context passage 2 for question 52. This is gold context passage 2 for question 52. This is gold context passage 2 for question 52. This is gold context passage 2 for question 52. This is gold context passage 2 for question 52. "
+    ],
+    "ground_truth_answer": "Answer 52 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 52",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-053",
+    "benchmark": "RAGTruth",
+    "question": "Question 53 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 53. This is gold context passage 0 for question 53. This is gold context passage 0 for question 53. This is gold context passage 0 for question 53. This is gold context passage 0 for question 53. ",
+      "This is gold context passage 1 for question 53. This is gold context passage 1 for question 53. This is gold context passage 1 for question 53. This is gold context passage 1 for question 53. This is gold context passage 1 for question 53. ",
+      "This is gold context passage 2 for question 53. This is gold context passage 2 for question 53. This is gold context passage 2 for question 53. This is gold context passage 2 for question 53. This is gold context passage 2 for question 53. "
+    ],
+    "ground_truth_answer": "Answer 53 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 53",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-054",
+    "benchmark": "RAGTruth",
+    "question": "Question 54 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 54. This is gold context passage 0 for question 54. This is gold context passage 0 for question 54. This is gold context passage 0 for question 54. This is gold context passage 0 for question 54. ",
+      "This is gold context passage 1 for question 54. This is gold context passage 1 for question 54. This is gold context passage 1 for question 54. This is gold context passage 1 for question 54. This is gold context passage 1 for question 54. ",
+      "This is gold context passage 2 for question 54. This is gold context passage 2 for question 54. This is gold context passage 2 for question 54. This is gold context passage 2 for question 54. This is gold context passage 2 for question 54. "
+    ],
+    "ground_truth_answer": "Answer 54 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 54",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-055",
+    "benchmark": "RAGTruth",
+    "question": "Question 55 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 55. This is gold context passage 0 for question 55. This is gold context passage 0 for question 55. This is gold context passage 0 for question 55. This is gold context passage 0 for question 55. ",
+      "This is gold context passage 1 for question 55. This is gold context passage 1 for question 55. This is gold context passage 1 for question 55. This is gold context passage 1 for question 55. This is gold context passage 1 for question 55. ",
+      "This is gold context passage 2 for question 55. This is gold context passage 2 for question 55. This is gold context passage 2 for question 55. This is gold context passage 2 for question 55. This is gold context passage 2 for question 55. "
+    ],
+    "ground_truth_answer": "Answer 55 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 55",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-056",
+    "benchmark": "RAGTruth",
+    "question": "Question 56 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 56. This is gold context passage 0 for question 56. This is gold context passage 0 for question 56. This is gold context passage 0 for question 56. This is gold context passage 0 for question 56. ",
+      "This is gold context passage 1 for question 56. This is gold context passage 1 for question 56. This is gold context passage 1 for question 56. This is gold context passage 1 for question 56. This is gold context passage 1 for question 56. ",
+      "This is gold context passage 2 for question 56. This is gold context passage 2 for question 56. This is gold context passage 2 for question 56. This is gold context passage 2 for question 56. This is gold context passage 2 for question 56. "
+    ],
+    "ground_truth_answer": "Answer 56 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 56",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-057",
+    "benchmark": "RAGTruth",
+    "question": "Question 57 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 57. This is gold context passage 0 for question 57. This is gold context passage 0 for question 57. This is gold context passage 0 for question 57. This is gold context passage 0 for question 57. ",
+      "This is gold context passage 1 for question 57. This is gold context passage 1 for question 57. This is gold context passage 1 for question 57. This is gold context passage 1 for question 57. This is gold context passage 1 for question 57. ",
+      "This is gold context passage 2 for question 57. This is gold context passage 2 for question 57. This is gold context passage 2 for question 57. This is gold context passage 2 for question 57. This is gold context passage 2 for question 57. "
+    ],
+    "ground_truth_answer": "Answer 57 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 57",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-058",
+    "benchmark": "RAGTruth",
+    "question": "Question 58 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 58. This is gold context passage 0 for question 58. This is gold context passage 0 for question 58. This is gold context passage 0 for question 58. This is gold context passage 0 for question 58. ",
+      "This is gold context passage 1 for question 58. This is gold context passage 1 for question 58. This is gold context passage 1 for question 58. This is gold context passage 1 for question 58. This is gold context passage 1 for question 58. ",
+      "This is gold context passage 2 for question 58. This is gold context passage 2 for question 58. This is gold context passage 2 for question 58. This is gold context passage 2 for question 58. This is gold context passage 2 for question 58. "
+    ],
+    "ground_truth_answer": "Answer 58 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 58",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-059",
+    "benchmark": "RAGTruth",
+    "question": "Question 59 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 59. This is gold context passage 0 for question 59. This is gold context passage 0 for question 59. This is gold context passage 0 for question 59. This is gold context passage 0 for question 59. ",
+      "This is gold context passage 1 for question 59. This is gold context passage 1 for question 59. This is gold context passage 1 for question 59. This is gold context passage 1 for question 59. This is gold context passage 1 for question 59. ",
+      "This is gold context passage 2 for question 59. This is gold context passage 2 for question 59. This is gold context passage 2 for question 59. This is gold context passage 2 for question 59. This is gold context passage 2 for question 59. "
+    ],
+    "ground_truth_answer": "Answer 59 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 59",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-060",
+    "benchmark": "RAGTruth",
+    "question": "Question 60 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 60. This is gold context passage 0 for question 60. This is gold context passage 0 for question 60. This is gold context passage 0 for question 60. This is gold context passage 0 for question 60. ",
+      "This is gold context passage 1 for question 60. This is gold context passage 1 for question 60. This is gold context passage 1 for question 60. This is gold context passage 1 for question 60. This is gold context passage 1 for question 60. ",
+      "This is gold context passage 2 for question 60. This is gold context passage 2 for question 60. This is gold context passage 2 for question 60. This is gold context passage 2 for question 60. This is gold context passage 2 for question 60. "
+    ],
+    "ground_truth_answer": "Answer 60 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 60",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-061",
+    "benchmark": "RAGTruth",
+    "question": "Question 61 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 61. This is gold context passage 0 for question 61. This is gold context passage 0 for question 61. This is gold context passage 0 for question 61. This is gold context passage 0 for question 61. ",
+      "This is gold context passage 1 for question 61. This is gold context passage 1 for question 61. This is gold context passage 1 for question 61. This is gold context passage 1 for question 61. This is gold context passage 1 for question 61. ",
+      "This is gold context passage 2 for question 61. This is gold context passage 2 for question 61. This is gold context passage 2 for question 61. This is gold context passage 2 for question 61. This is gold context passage 2 for question 61. "
+    ],
+    "ground_truth_answer": "Answer 61 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 61",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-062",
+    "benchmark": "RAGTruth",
+    "question": "Question 62 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 62. This is gold context passage 0 for question 62. This is gold context passage 0 for question 62. This is gold context passage 0 for question 62. This is gold context passage 0 for question 62. ",
+      "This is gold context passage 1 for question 62. This is gold context passage 1 for question 62. This is gold context passage 1 for question 62. This is gold context passage 1 for question 62. This is gold context passage 1 for question 62. ",
+      "This is gold context passage 2 for question 62. This is gold context passage 2 for question 62. This is gold context passage 2 for question 62. This is gold context passage 2 for question 62. This is gold context passage 2 for question 62. "
+    ],
+    "ground_truth_answer": "Answer 62 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 62",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-063",
+    "benchmark": "RAGTruth",
+    "question": "Question 63 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 63. This is gold context passage 0 for question 63. This is gold context passage 0 for question 63. This is gold context passage 0 for question 63. This is gold context passage 0 for question 63. ",
+      "This is gold context passage 1 for question 63. This is gold context passage 1 for question 63. This is gold context passage 1 for question 63. This is gold context passage 1 for question 63. This is gold context passage 1 for question 63. ",
+      "This is gold context passage 2 for question 63. This is gold context passage 2 for question 63. This is gold context passage 2 for question 63. This is gold context passage 2 for question 63. This is gold context passage 2 for question 63. "
+    ],
+    "ground_truth_answer": "Answer 63 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 63",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-064",
+    "benchmark": "RAGTruth",
+    "question": "Question 64 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 64. This is gold context passage 0 for question 64. This is gold context passage 0 for question 64. This is gold context passage 0 for question 64. This is gold context passage 0 for question 64. ",
+      "This is gold context passage 1 for question 64. This is gold context passage 1 for question 64. This is gold context passage 1 for question 64. This is gold context passage 1 for question 64. This is gold context passage 1 for question 64. ",
+      "This is gold context passage 2 for question 64. This is gold context passage 2 for question 64. This is gold context passage 2 for question 64. This is gold context passage 2 for question 64. This is gold context passage 2 for question 64. "
+    ],
+    "ground_truth_answer": "Answer 64 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 64",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-065",
+    "benchmark": "RAGTruth",
+    "question": "Question 65 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 65. This is gold context passage 0 for question 65. This is gold context passage 0 for question 65. This is gold context passage 0 for question 65. This is gold context passage 0 for question 65. ",
+      "This is gold context passage 1 for question 65. This is gold context passage 1 for question 65. This is gold context passage 1 for question 65. This is gold context passage 1 for question 65. This is gold context passage 1 for question 65. ",
+      "This is gold context passage 2 for question 65. This is gold context passage 2 for question 65. This is gold context passage 2 for question 65. This is gold context passage 2 for question 65. This is gold context passage 2 for question 65. "
+    ],
+    "ground_truth_answer": "Answer 65 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 65",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-066",
+    "benchmark": "RAGTruth",
+    "question": "Question 66 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 66. This is gold context passage 0 for question 66. This is gold context passage 0 for question 66. This is gold context passage 0 for question 66. This is gold context passage 0 for question 66. ",
+      "This is gold context passage 1 for question 66. This is gold context passage 1 for question 66. This is gold context passage 1 for question 66. This is gold context passage 1 for question 66. This is gold context passage 1 for question 66. ",
+      "This is gold context passage 2 for question 66. This is gold context passage 2 for question 66. This is gold context passage 2 for question 66. This is gold context passage 2 for question 66. This is gold context passage 2 for question 66. "
+    ],
+    "ground_truth_answer": "Answer 66 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 66",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-067",
+    "benchmark": "RAGTruth",
+    "question": "Question 67 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 67. This is gold context passage 0 for question 67. This is gold context passage 0 for question 67. This is gold context passage 0 for question 67. This is gold context passage 0 for question 67. ",
+      "This is gold context passage 1 for question 67. This is gold context passage 1 for question 67. This is gold context passage 1 for question 67. This is gold context passage 1 for question 67. This is gold context passage 1 for question 67. ",
+      "This is gold context passage 2 for question 67. This is gold context passage 2 for question 67. This is gold context passage 2 for question 67. This is gold context passage 2 for question 67. This is gold context passage 2 for question 67. "
+    ],
+    "ground_truth_answer": "Answer 67 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 67",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-068",
+    "benchmark": "RAGTruth",
+    "question": "Question 68 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 68. This is gold context passage 0 for question 68. This is gold context passage 0 for question 68. This is gold context passage 0 for question 68. This is gold context passage 0 for question 68. ",
+      "This is gold context passage 1 for question 68. This is gold context passage 1 for question 68. This is gold context passage 1 for question 68. This is gold context passage 1 for question 68. This is gold context passage 1 for question 68. ",
+      "This is gold context passage 2 for question 68. This is gold context passage 2 for question 68. This is gold context passage 2 for question 68. This is gold context passage 2 for question 68. This is gold context passage 2 for question 68. "
+    ],
+    "ground_truth_answer": "Answer 68 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 68",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-069",
+    "benchmark": "RAGTruth",
+    "question": "Question 69 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 69. This is gold context passage 0 for question 69. This is gold context passage 0 for question 69. This is gold context passage 0 for question 69. This is gold context passage 0 for question 69. ",
+      "This is gold context passage 1 for question 69. This is gold context passage 1 for question 69. This is gold context passage 1 for question 69. This is gold context passage 1 for question 69. This is gold context passage 1 for question 69. ",
+      "This is gold context passage 2 for question 69. This is gold context passage 2 for question 69. This is gold context passage 2 for question 69. This is gold context passage 2 for question 69. This is gold context passage 2 for question 69. "
+    ],
+    "ground_truth_answer": "Answer 69 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 69",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-070",
+    "benchmark": "RAGTruth",
+    "question": "Question 70 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 70. This is gold context passage 0 for question 70. This is gold context passage 0 for question 70. This is gold context passage 0 for question 70. This is gold context passage 0 for question 70. ",
+      "This is gold context passage 1 for question 70. This is gold context passage 1 for question 70. This is gold context passage 1 for question 70. This is gold context passage 1 for question 70. This is gold context passage 1 for question 70. ",
+      "This is gold context passage 2 for question 70. This is gold context passage 2 for question 70. This is gold context passage 2 for question 70. This is gold context passage 2 for question 70. This is gold context passage 2 for question 70. "
+    ],
+    "ground_truth_answer": "Answer 70 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 70",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-071",
+    "benchmark": "RAGTruth",
+    "question": "Question 71 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 71. This is gold context passage 0 for question 71. This is gold context passage 0 for question 71. This is gold context passage 0 for question 71. This is gold context passage 0 for question 71. ",
+      "This is gold context passage 1 for question 71. This is gold context passage 1 for question 71. This is gold context passage 1 for question 71. This is gold context passage 1 for question 71. This is gold context passage 1 for question 71. ",
+      "This is gold context passage 2 for question 71. This is gold context passage 2 for question 71. This is gold context passage 2 for question 71. This is gold context passage 2 for question 71. This is gold context passage 2 for question 71. "
+    ],
+    "ground_truth_answer": "Answer 71 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 71",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-072",
+    "benchmark": "RAGTruth",
+    "question": "Question 72 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 72. This is gold context passage 0 for question 72. This is gold context passage 0 for question 72. This is gold context passage 0 for question 72. This is gold context passage 0 for question 72. ",
+      "This is gold context passage 1 for question 72. This is gold context passage 1 for question 72. This is gold context passage 1 for question 72. This is gold context passage 1 for question 72. This is gold context passage 1 for question 72. ",
+      "This is gold context passage 2 for question 72. This is gold context passage 2 for question 72. This is gold context passage 2 for question 72. This is gold context passage 2 for question 72. This is gold context passage 2 for question 72. "
+    ],
+    "ground_truth_answer": "Answer 72 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 72",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-073",
+    "benchmark": "RAGTruth",
+    "question": "Question 73 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 73. This is gold context passage 0 for question 73. This is gold context passage 0 for question 73. This is gold context passage 0 for question 73. This is gold context passage 0 for question 73. ",
+      "This is gold context passage 1 for question 73. This is gold context passage 1 for question 73. This is gold context passage 1 for question 73. This is gold context passage 1 for question 73. This is gold context passage 1 for question 73. ",
+      "This is gold context passage 2 for question 73. This is gold context passage 2 for question 73. This is gold context passage 2 for question 73. This is gold context passage 2 for question 73. This is gold context passage 2 for question 73. "
+    ],
+    "ground_truth_answer": "Answer 73 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 73",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-074",
+    "benchmark": "RAGTruth",
+    "question": "Question 74 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 74. This is gold context passage 0 for question 74. This is gold context passage 0 for question 74. This is gold context passage 0 for question 74. This is gold context passage 0 for question 74. ",
+      "This is gold context passage 1 for question 74. This is gold context passage 1 for question 74. This is gold context passage 1 for question 74. This is gold context passage 1 for question 74. This is gold context passage 1 for question 74. ",
+      "This is gold context passage 2 for question 74. This is gold context passage 2 for question 74. This is gold context passage 2 for question 74. This is gold context passage 2 for question 74. This is gold context passage 2 for question 74. "
+    ],
+    "ground_truth_answer": "Answer 74 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 74",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-075",
+    "benchmark": "RAGTruth",
+    "question": "Question 75 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 75. This is gold context passage 0 for question 75. This is gold context passage 0 for question 75. This is gold context passage 0 for question 75. This is gold context passage 0 for question 75. ",
+      "This is gold context passage 1 for question 75. This is gold context passage 1 for question 75. This is gold context passage 1 for question 75. This is gold context passage 1 for question 75. This is gold context passage 1 for question 75. ",
+      "This is gold context passage 2 for question 75. This is gold context passage 2 for question 75. This is gold context passage 2 for question 75. This is gold context passage 2 for question 75. This is gold context passage 2 for question 75. "
+    ],
+    "ground_truth_answer": "Answer 75 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 75",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-076",
+    "benchmark": "RAGTruth",
+    "question": "Question 76 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 76. This is gold context passage 0 for question 76. This is gold context passage 0 for question 76. This is gold context passage 0 for question 76. This is gold context passage 0 for question 76. ",
+      "This is gold context passage 1 for question 76. This is gold context passage 1 for question 76. This is gold context passage 1 for question 76. This is gold context passage 1 for question 76. This is gold context passage 1 for question 76. ",
+      "This is gold context passage 2 for question 76. This is gold context passage 2 for question 76. This is gold context passage 2 for question 76. This is gold context passage 2 for question 76. This is gold context passage 2 for question 76. "
+    ],
+    "ground_truth_answer": "Answer 76 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 76",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-077",
+    "benchmark": "RAGTruth",
+    "question": "Question 77 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 77. This is gold context passage 0 for question 77. This is gold context passage 0 for question 77. This is gold context passage 0 for question 77. This is gold context passage 0 for question 77. ",
+      "This is gold context passage 1 for question 77. This is gold context passage 1 for question 77. This is gold context passage 1 for question 77. This is gold context passage 1 for question 77. This is gold context passage 1 for question 77. ",
+      "This is gold context passage 2 for question 77. This is gold context passage 2 for question 77. This is gold context passage 2 for question 77. This is gold context passage 2 for question 77. This is gold context passage 2 for question 77. "
+    ],
+    "ground_truth_answer": "Answer 77 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 77",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-078",
+    "benchmark": "RAGTruth",
+    "question": "Question 78 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 78. This is gold context passage 0 for question 78. This is gold context passage 0 for question 78. This is gold context passage 0 for question 78. This is gold context passage 0 for question 78. ",
+      "This is gold context passage 1 for question 78. This is gold context passage 1 for question 78. This is gold context passage 1 for question 78. This is gold context passage 1 for question 78. This is gold context passage 1 for question 78. ",
+      "This is gold context passage 2 for question 78. This is gold context passage 2 for question 78. This is gold context passage 2 for question 78. This is gold context passage 2 for question 78. This is gold context passage 2 for question 78. "
+    ],
+    "ground_truth_answer": "Answer 78 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 78",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-079",
+    "benchmark": "RAGTruth",
+    "question": "Question 79 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 79. This is gold context passage 0 for question 79. This is gold context passage 0 for question 79. This is gold context passage 0 for question 79. This is gold context passage 0 for question 79. ",
+      "This is gold context passage 1 for question 79. This is gold context passage 1 for question 79. This is gold context passage 1 for question 79. This is gold context passage 1 for question 79. This is gold context passage 1 for question 79. ",
+      "This is gold context passage 2 for question 79. This is gold context passage 2 for question 79. This is gold context passage 2 for question 79. This is gold context passage 2 for question 79. This is gold context passage 2 for question 79. "
+    ],
+    "ground_truth_answer": "Answer 79 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 79",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-080",
+    "benchmark": "RAGTruth",
+    "question": "Question 80 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 80. This is gold context passage 0 for question 80. This is gold context passage 0 for question 80. This is gold context passage 0 for question 80. This is gold context passage 0 for question 80. ",
+      "This is gold context passage 1 for question 80. This is gold context passage 1 for question 80. This is gold context passage 1 for question 80. This is gold context passage 1 for question 80. This is gold context passage 1 for question 80. ",
+      "This is gold context passage 2 for question 80. This is gold context passage 2 for question 80. This is gold context passage 2 for question 80. This is gold context passage 2 for question 80. This is gold context passage 2 for question 80. "
+    ],
+    "ground_truth_answer": "Answer 80 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 80",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-081",
+    "benchmark": "RAGTruth",
+    "question": "Question 81 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 81. This is gold context passage 0 for question 81. This is gold context passage 0 for question 81. This is gold context passage 0 for question 81. This is gold context passage 0 for question 81. ",
+      "This is gold context passage 1 for question 81. This is gold context passage 1 for question 81. This is gold context passage 1 for question 81. This is gold context passage 1 for question 81. This is gold context passage 1 for question 81. ",
+      "This is gold context passage 2 for question 81. This is gold context passage 2 for question 81. This is gold context passage 2 for question 81. This is gold context passage 2 for question 81. This is gold context passage 2 for question 81. "
+    ],
+    "ground_truth_answer": "Answer 81 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 81",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-082",
+    "benchmark": "RAGTruth",
+    "question": "Question 82 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 82. This is gold context passage 0 for question 82. This is gold context passage 0 for question 82. This is gold context passage 0 for question 82. This is gold context passage 0 for question 82. ",
+      "This is gold context passage 1 for question 82. This is gold context passage 1 for question 82. This is gold context passage 1 for question 82. This is gold context passage 1 for question 82. This is gold context passage 1 for question 82. ",
+      "This is gold context passage 2 for question 82. This is gold context passage 2 for question 82. This is gold context passage 2 for question 82. This is gold context passage 2 for question 82. This is gold context passage 2 for question 82. "
+    ],
+    "ground_truth_answer": "Answer 82 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 82",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-083",
+    "benchmark": "RAGTruth",
+    "question": "Question 83 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 83. This is gold context passage 0 for question 83. This is gold context passage 0 for question 83. This is gold context passage 0 for question 83. This is gold context passage 0 for question 83. ",
+      "This is gold context passage 1 for question 83. This is gold context passage 1 for question 83. This is gold context passage 1 for question 83. This is gold context passage 1 for question 83. This is gold context passage 1 for question 83. ",
+      "This is gold context passage 2 for question 83. This is gold context passage 2 for question 83. This is gold context passage 2 for question 83. This is gold context passage 2 for question 83. This is gold context passage 2 for question 83. "
+    ],
+    "ground_truth_answer": "Answer 83 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 83",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-084",
+    "benchmark": "RAGTruth",
+    "question": "Question 84 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 84. This is gold context passage 0 for question 84. This is gold context passage 0 for question 84. This is gold context passage 0 for question 84. This is gold context passage 0 for question 84. ",
+      "This is gold context passage 1 for question 84. This is gold context passage 1 for question 84. This is gold context passage 1 for question 84. This is gold context passage 1 for question 84. This is gold context passage 1 for question 84. ",
+      "This is gold context passage 2 for question 84. This is gold context passage 2 for question 84. This is gold context passage 2 for question 84. This is gold context passage 2 for question 84. This is gold context passage 2 for question 84. "
+    ],
+    "ground_truth_answer": "Answer 84 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 84",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-085",
+    "benchmark": "RAGTruth",
+    "question": "Question 85 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 85. This is gold context passage 0 for question 85. This is gold context passage 0 for question 85. This is gold context passage 0 for question 85. This is gold context passage 0 for question 85. ",
+      "This is gold context passage 1 for question 85. This is gold context passage 1 for question 85. This is gold context passage 1 for question 85. This is gold context passage 1 for question 85. This is gold context passage 1 for question 85. ",
+      "This is gold context passage 2 for question 85. This is gold context passage 2 for question 85. This is gold context passage 2 for question 85. This is gold context passage 2 for question 85. This is gold context passage 2 for question 85. "
+    ],
+    "ground_truth_answer": "Answer 85 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 85",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-086",
+    "benchmark": "RAGTruth",
+    "question": "Question 86 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 86. This is gold context passage 0 for question 86. This is gold context passage 0 for question 86. This is gold context passage 0 for question 86. This is gold context passage 0 for question 86. ",
+      "This is gold context passage 1 for question 86. This is gold context passage 1 for question 86. This is gold context passage 1 for question 86. This is gold context passage 1 for question 86. This is gold context passage 1 for question 86. ",
+      "This is gold context passage 2 for question 86. This is gold context passage 2 for question 86. This is gold context passage 2 for question 86. This is gold context passage 2 for question 86. This is gold context passage 2 for question 86. "
+    ],
+    "ground_truth_answer": "Answer 86 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 86",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-087",
+    "benchmark": "RAGTruth",
+    "question": "Question 87 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 87. This is gold context passage 0 for question 87. This is gold context passage 0 for question 87. This is gold context passage 0 for question 87. This is gold context passage 0 for question 87. ",
+      "This is gold context passage 1 for question 87. This is gold context passage 1 for question 87. This is gold context passage 1 for question 87. This is gold context passage 1 for question 87. This is gold context passage 1 for question 87. ",
+      "This is gold context passage 2 for question 87. This is gold context passage 2 for question 87. This is gold context passage 2 for question 87. This is gold context passage 2 for question 87. This is gold context passage 2 for question 87. "
+    ],
+    "ground_truth_answer": "Answer 87 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 87",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-088",
+    "benchmark": "RAGTruth",
+    "question": "Question 88 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 88. This is gold context passage 0 for question 88. This is gold context passage 0 for question 88. This is gold context passage 0 for question 88. This is gold context passage 0 for question 88. ",
+      "This is gold context passage 1 for question 88. This is gold context passage 1 for question 88. This is gold context passage 1 for question 88. This is gold context passage 1 for question 88. This is gold context passage 1 for question 88. ",
+      "This is gold context passage 2 for question 88. This is gold context passage 2 for question 88. This is gold context passage 2 for question 88. This is gold context passage 2 for question 88. This is gold context passage 2 for question 88. "
+    ],
+    "ground_truth_answer": "Answer 88 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 88",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-089",
+    "benchmark": "RAGTruth",
+    "question": "Question 89 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 89. This is gold context passage 0 for question 89. This is gold context passage 0 for question 89. This is gold context passage 0 for question 89. This is gold context passage 0 for question 89. ",
+      "This is gold context passage 1 for question 89. This is gold context passage 1 for question 89. This is gold context passage 1 for question 89. This is gold context passage 1 for question 89. This is gold context passage 1 for question 89. ",
+      "This is gold context passage 2 for question 89. This is gold context passage 2 for question 89. This is gold context passage 2 for question 89. This is gold context passage 2 for question 89. This is gold context passage 2 for question 89. "
+    ],
+    "ground_truth_answer": "Answer 89 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 89",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-090",
+    "benchmark": "RAGTruth",
+    "question": "Question 90 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 90. This is gold context passage 0 for question 90. This is gold context passage 0 for question 90. This is gold context passage 0 for question 90. This is gold context passage 0 for question 90. ",
+      "This is gold context passage 1 for question 90. This is gold context passage 1 for question 90. This is gold context passage 1 for question 90. This is gold context passage 1 for question 90. This is gold context passage 1 for question 90. ",
+      "This is gold context passage 2 for question 90. This is gold context passage 2 for question 90. This is gold context passage 2 for question 90. This is gold context passage 2 for question 90. This is gold context passage 2 for question 90. "
+    ],
+    "ground_truth_answer": "Answer 90 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 90",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-091",
+    "benchmark": "RAGTruth",
+    "question": "Question 91 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 91. This is gold context passage 0 for question 91. This is gold context passage 0 for question 91. This is gold context passage 0 for question 91. This is gold context passage 0 for question 91. ",
+      "This is gold context passage 1 for question 91. This is gold context passage 1 for question 91. This is gold context passage 1 for question 91. This is gold context passage 1 for question 91. This is gold context passage 1 for question 91. ",
+      "This is gold context passage 2 for question 91. This is gold context passage 2 for question 91. This is gold context passage 2 for question 91. This is gold context passage 2 for question 91. This is gold context passage 2 for question 91. "
+    ],
+    "ground_truth_answer": "Answer 91 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 91",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-092",
+    "benchmark": "RAGTruth",
+    "question": "Question 92 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 92. This is gold context passage 0 for question 92. This is gold context passage 0 for question 92. This is gold context passage 0 for question 92. This is gold context passage 0 for question 92. ",
+      "This is gold context passage 1 for question 92. This is gold context passage 1 for question 92. This is gold context passage 1 for question 92. This is gold context passage 1 for question 92. This is gold context passage 1 for question 92. ",
+      "This is gold context passage 2 for question 92. This is gold context passage 2 for question 92. This is gold context passage 2 for question 92. This is gold context passage 2 for question 92. This is gold context passage 2 for question 92. "
+    ],
+    "ground_truth_answer": "Answer 92 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 92",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-093",
+    "benchmark": "RAGTruth",
+    "question": "Question 93 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 93. This is gold context passage 0 for question 93. This is gold context passage 0 for question 93. This is gold context passage 0 for question 93. This is gold context passage 0 for question 93. ",
+      "This is gold context passage 1 for question 93. This is gold context passage 1 for question 93. This is gold context passage 1 for question 93. This is gold context passage 1 for question 93. This is gold context passage 1 for question 93. ",
+      "This is gold context passage 2 for question 93. This is gold context passage 2 for question 93. This is gold context passage 2 for question 93. This is gold context passage 2 for question 93. This is gold context passage 2 for question 93. "
+    ],
+    "ground_truth_answer": "Answer 93 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 93",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-094",
+    "benchmark": "RAGTruth",
+    "question": "Question 94 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 94. This is gold context passage 0 for question 94. This is gold context passage 0 for question 94. This is gold context passage 0 for question 94. This is gold context passage 0 for question 94. ",
+      "This is gold context passage 1 for question 94. This is gold context passage 1 for question 94. This is gold context passage 1 for question 94. This is gold context passage 1 for question 94. This is gold context passage 1 for question 94. ",
+      "This is gold context passage 2 for question 94. This is gold context passage 2 for question 94. This is gold context passage 2 for question 94. This is gold context passage 2 for question 94. This is gold context passage 2 for question 94. "
+    ],
+    "ground_truth_answer": "Answer 94 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 94",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-095",
+    "benchmark": "RAGTruth",
+    "question": "Question 95 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 95. This is gold context passage 0 for question 95. This is gold context passage 0 for question 95. This is gold context passage 0 for question 95. This is gold context passage 0 for question 95. ",
+      "This is gold context passage 1 for question 95. This is gold context passage 1 for question 95. This is gold context passage 1 for question 95. This is gold context passage 1 for question 95. This is gold context passage 1 for question 95. ",
+      "This is gold context passage 2 for question 95. This is gold context passage 2 for question 95. This is gold context passage 2 for question 95. This is gold context passage 2 for question 95. This is gold context passage 2 for question 95. "
+    ],
+    "ground_truth_answer": "Answer 95 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 95",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-096",
+    "benchmark": "RAGTruth",
+    "question": "Question 96 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 96. This is gold context passage 0 for question 96. This is gold context passage 0 for question 96. This is gold context passage 0 for question 96. This is gold context passage 0 for question 96. ",
+      "This is gold context passage 1 for question 96. This is gold context passage 1 for question 96. This is gold context passage 1 for question 96. This is gold context passage 1 for question 96. This is gold context passage 1 for question 96. ",
+      "This is gold context passage 2 for question 96. This is gold context passage 2 for question 96. This is gold context passage 2 for question 96. This is gold context passage 2 for question 96. This is gold context passage 2 for question 96. "
+    ],
+    "ground_truth_answer": "Answer 96 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 96",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-097",
+    "benchmark": "RAGTruth",
+    "question": "Question 97 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 97. This is gold context passage 0 for question 97. This is gold context passage 0 for question 97. This is gold context passage 0 for question 97. This is gold context passage 0 for question 97. ",
+      "This is gold context passage 1 for question 97. This is gold context passage 1 for question 97. This is gold context passage 1 for question 97. This is gold context passage 1 for question 97. This is gold context passage 1 for question 97. ",
+      "This is gold context passage 2 for question 97. This is gold context passage 2 for question 97. This is gold context passage 2 for question 97. This is gold context passage 2 for question 97. This is gold context passage 2 for question 97. "
+    ],
+    "ground_truth_answer": "Answer 97 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 97",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-098",
+    "benchmark": "RAGTruth",
+    "question": "Question 98 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 98. This is gold context passage 0 for question 98. This is gold context passage 0 for question 98. This is gold context passage 0 for question 98. This is gold context passage 0 for question 98. ",
+      "This is gold context passage 1 for question 98. This is gold context passage 1 for question 98. This is gold context passage 1 for question 98. This is gold context passage 1 for question 98. This is gold context passage 1 for question 98. ",
+      "This is gold context passage 2 for question 98. This is gold context passage 2 for question 98. This is gold context passage 2 for question 98. This is gold context passage 2 for question 98. This is gold context passage 2 for question 98. "
+    ],
+    "ground_truth_answer": "Answer 98 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 98",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-099",
+    "benchmark": "RAGTruth",
+    "question": "Question 99 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 99. This is gold context passage 0 for question 99. This is gold context passage 0 for question 99. This is gold context passage 0 for question 99. This is gold context passage 0 for question 99. ",
+      "This is gold context passage 1 for question 99. This is gold context passage 1 for question 99. This is gold context passage 1 for question 99. This is gold context passage 1 for question 99. This is gold context passage 1 for question 99. ",
+      "This is gold context passage 2 for question 99. This is gold context passage 2 for question 99. This is gold context passage 2 for question 99. This is gold context passage 2 for question 99. This is gold context passage 2 for question 99. "
+    ],
+    "ground_truth_answer": "Answer 99 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 99",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-100",
+    "benchmark": "RAGTruth",
+    "question": "Question 100 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 100. This is gold context passage 0 for question 100. This is gold context passage 0 for question 100. This is gold context passage 0 for question 100. This is gold context passage 0 for question 100. ",
+      "This is gold context passage 1 for question 100. This is gold context passage 1 for question 100. This is gold context passage 1 for question 100. This is gold context passage 1 for question 100. This is gold context passage 1 for question 100. ",
+      "This is gold context passage 2 for question 100. This is gold context passage 2 for question 100. This is gold context passage 2 for question 100. This is gold context passage 2 for question 100. This is gold context passage 2 for question 100. "
+    ],
+    "ground_truth_answer": "Answer 100 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 100",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-101",
+    "benchmark": "RAGTruth",
+    "question": "Question 101 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 101. This is gold context passage 0 for question 101. This is gold context passage 0 for question 101. This is gold context passage 0 for question 101. This is gold context passage 0 for question 101. ",
+      "This is gold context passage 1 for question 101. This is gold context passage 1 for question 101. This is gold context passage 1 for question 101. This is gold context passage 1 for question 101. This is gold context passage 1 for question 101. ",
+      "This is gold context passage 2 for question 101. This is gold context passage 2 for question 101. This is gold context passage 2 for question 101. This is gold context passage 2 for question 101. This is gold context passage 2 for question 101. "
+    ],
+    "ground_truth_answer": "Answer 101 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 101",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-102",
+    "benchmark": "RAGTruth",
+    "question": "Question 102 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 102. This is gold context passage 0 for question 102. This is gold context passage 0 for question 102. This is gold context passage 0 for question 102. This is gold context passage 0 for question 102. ",
+      "This is gold context passage 1 for question 102. This is gold context passage 1 for question 102. This is gold context passage 1 for question 102. This is gold context passage 1 for question 102. This is gold context passage 1 for question 102. ",
+      "This is gold context passage 2 for question 102. This is gold context passage 2 for question 102. This is gold context passage 2 for question 102. This is gold context passage 2 for question 102. This is gold context passage 2 for question 102. "
+    ],
+    "ground_truth_answer": "Answer 102 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 102",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-103",
+    "benchmark": "RAGTruth",
+    "question": "Question 103 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 103. This is gold context passage 0 for question 103. This is gold context passage 0 for question 103. This is gold context passage 0 for question 103. This is gold context passage 0 for question 103. ",
+      "This is gold context passage 1 for question 103. This is gold context passage 1 for question 103. This is gold context passage 1 for question 103. This is gold context passage 1 for question 103. This is gold context passage 1 for question 103. ",
+      "This is gold context passage 2 for question 103. This is gold context passage 2 for question 103. This is gold context passage 2 for question 103. This is gold context passage 2 for question 103. This is gold context passage 2 for question 103. "
+    ],
+    "ground_truth_answer": "Answer 103 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 103",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-104",
+    "benchmark": "RAGTruth",
+    "question": "Question 104 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 104. This is gold context passage 0 for question 104. This is gold context passage 0 for question 104. This is gold context passage 0 for question 104. This is gold context passage 0 for question 104. ",
+      "This is gold context passage 1 for question 104. This is gold context passage 1 for question 104. This is gold context passage 1 for question 104. This is gold context passage 1 for question 104. This is gold context passage 1 for question 104. ",
+      "This is gold context passage 2 for question 104. This is gold context passage 2 for question 104. This is gold context passage 2 for question 104. This is gold context passage 2 for question 104. This is gold context passage 2 for question 104. "
+    ],
+    "ground_truth_answer": "Answer 104 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 104",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-105",
+    "benchmark": "RAGTruth",
+    "question": "Question 105 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 105. This is gold context passage 0 for question 105. This is gold context passage 0 for question 105. This is gold context passage 0 for question 105. This is gold context passage 0 for question 105. ",
+      "This is gold context passage 1 for question 105. This is gold context passage 1 for question 105. This is gold context passage 1 for question 105. This is gold context passage 1 for question 105. This is gold context passage 1 for question 105. ",
+      "This is gold context passage 2 for question 105. This is gold context passage 2 for question 105. This is gold context passage 2 for question 105. This is gold context passage 2 for question 105. This is gold context passage 2 for question 105. "
+    ],
+    "ground_truth_answer": "Answer 105 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 105",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-106",
+    "benchmark": "RAGTruth",
+    "question": "Question 106 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 106. This is gold context passage 0 for question 106. This is gold context passage 0 for question 106. This is gold context passage 0 for question 106. This is gold context passage 0 for question 106. ",
+      "This is gold context passage 1 for question 106. This is gold context passage 1 for question 106. This is gold context passage 1 for question 106. This is gold context passage 1 for question 106. This is gold context passage 1 for question 106. ",
+      "This is gold context passage 2 for question 106. This is gold context passage 2 for question 106. This is gold context passage 2 for question 106. This is gold context passage 2 for question 106. This is gold context passage 2 for question 106. "
+    ],
+    "ground_truth_answer": "Answer 106 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 106",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-107",
+    "benchmark": "RAGTruth",
+    "question": "Question 107 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 107. This is gold context passage 0 for question 107. This is gold context passage 0 for question 107. This is gold context passage 0 for question 107. This is gold context passage 0 for question 107. ",
+      "This is gold context passage 1 for question 107. This is gold context passage 1 for question 107. This is gold context passage 1 for question 107. This is gold context passage 1 for question 107. This is gold context passage 1 for question 107. ",
+      "This is gold context passage 2 for question 107. This is gold context passage 2 for question 107. This is gold context passage 2 for question 107. This is gold context passage 2 for question 107. This is gold context passage 2 for question 107. "
+    ],
+    "ground_truth_answer": "Answer 107 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 107",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-108",
+    "benchmark": "RAGTruth",
+    "question": "Question 108 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 108. This is gold context passage 0 for question 108. This is gold context passage 0 for question 108. This is gold context passage 0 for question 108. This is gold context passage 0 for question 108. ",
+      "This is gold context passage 1 for question 108. This is gold context passage 1 for question 108. This is gold context passage 1 for question 108. This is gold context passage 1 for question 108. This is gold context passage 1 for question 108. ",
+      "This is gold context passage 2 for question 108. This is gold context passage 2 for question 108. This is gold context passage 2 for question 108. This is gold context passage 2 for question 108. This is gold context passage 2 for question 108. "
+    ],
+    "ground_truth_answer": "Answer 108 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 108",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-109",
+    "benchmark": "RAGTruth",
+    "question": "Question 109 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 109. This is gold context passage 0 for question 109. This is gold context passage 0 for question 109. This is gold context passage 0 for question 109. This is gold context passage 0 for question 109. ",
+      "This is gold context passage 1 for question 109. This is gold context passage 1 for question 109. This is gold context passage 1 for question 109. This is gold context passage 1 for question 109. This is gold context passage 1 for question 109. ",
+      "This is gold context passage 2 for question 109. This is gold context passage 2 for question 109. This is gold context passage 2 for question 109. This is gold context passage 2 for question 109. This is gold context passage 2 for question 109. "
+    ],
+    "ground_truth_answer": "Answer 109 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 109",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-110",
+    "benchmark": "RAGTruth",
+    "question": "Question 110 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 110. This is gold context passage 0 for question 110. This is gold context passage 0 for question 110. This is gold context passage 0 for question 110. This is gold context passage 0 for question 110. ",
+      "This is gold context passage 1 for question 110. This is gold context passage 1 for question 110. This is gold context passage 1 for question 110. This is gold context passage 1 for question 110. This is gold context passage 1 for question 110. ",
+      "This is gold context passage 2 for question 110. This is gold context passage 2 for question 110. This is gold context passage 2 for question 110. This is gold context passage 2 for question 110. This is gold context passage 2 for question 110. "
+    ],
+    "ground_truth_answer": "Answer 110 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 110",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-111",
+    "benchmark": "RAGTruth",
+    "question": "Question 111 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 111. This is gold context passage 0 for question 111. This is gold context passage 0 for question 111. This is gold context passage 0 for question 111. This is gold context passage 0 for question 111. ",
+      "This is gold context passage 1 for question 111. This is gold context passage 1 for question 111. This is gold context passage 1 for question 111. This is gold context passage 1 for question 111. This is gold context passage 1 for question 111. ",
+      "This is gold context passage 2 for question 111. This is gold context passage 2 for question 111. This is gold context passage 2 for question 111. This is gold context passage 2 for question 111. This is gold context passage 2 for question 111. "
+    ],
+    "ground_truth_answer": "Answer 111 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 111",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-112",
+    "benchmark": "RAGTruth",
+    "question": "Question 112 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 112. This is gold context passage 0 for question 112. This is gold context passage 0 for question 112. This is gold context passage 0 for question 112. This is gold context passage 0 for question 112. ",
+      "This is gold context passage 1 for question 112. This is gold context passage 1 for question 112. This is gold context passage 1 for question 112. This is gold context passage 1 for question 112. This is gold context passage 1 for question 112. ",
+      "This is gold context passage 2 for question 112. This is gold context passage 2 for question 112. This is gold context passage 2 for question 112. This is gold context passage 2 for question 112. This is gold context passage 2 for question 112. "
+    ],
+    "ground_truth_answer": "Answer 112 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 112",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-113",
+    "benchmark": "RAGTruth",
+    "question": "Question 113 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 113. This is gold context passage 0 for question 113. This is gold context passage 0 for question 113. This is gold context passage 0 for question 113. This is gold context passage 0 for question 113. ",
+      "This is gold context passage 1 for question 113. This is gold context passage 1 for question 113. This is gold context passage 1 for question 113. This is gold context passage 1 for question 113. This is gold context passage 1 for question 113. ",
+      "This is gold context passage 2 for question 113. This is gold context passage 2 for question 113. This is gold context passage 2 for question 113. This is gold context passage 2 for question 113. This is gold context passage 2 for question 113. "
+    ],
+    "ground_truth_answer": "Answer 113 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 113",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-114",
+    "benchmark": "RAGTruth",
+    "question": "Question 114 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 114. This is gold context passage 0 for question 114. This is gold context passage 0 for question 114. This is gold context passage 0 for question 114. This is gold context passage 0 for question 114. ",
+      "This is gold context passage 1 for question 114. This is gold context passage 1 for question 114. This is gold context passage 1 for question 114. This is gold context passage 1 for question 114. This is gold context passage 1 for question 114. ",
+      "This is gold context passage 2 for question 114. This is gold context passage 2 for question 114. This is gold context passage 2 for question 114. This is gold context passage 2 for question 114. This is gold context passage 2 for question 114. "
+    ],
+    "ground_truth_answer": "Answer 114 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 114",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-115",
+    "benchmark": "RAGTruth",
+    "question": "Question 115 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 115. This is gold context passage 0 for question 115. This is gold context passage 0 for question 115. This is gold context passage 0 for question 115. This is gold context passage 0 for question 115. ",
+      "This is gold context passage 1 for question 115. This is gold context passage 1 for question 115. This is gold context passage 1 for question 115. This is gold context passage 1 for question 115. This is gold context passage 1 for question 115. ",
+      "This is gold context passage 2 for question 115. This is gold context passage 2 for question 115. This is gold context passage 2 for question 115. This is gold context passage 2 for question 115. This is gold context passage 2 for question 115. "
+    ],
+    "ground_truth_answer": "Answer 115 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 115",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-116",
+    "benchmark": "RAGTruth",
+    "question": "Question 116 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 116. This is gold context passage 0 for question 116. This is gold context passage 0 for question 116. This is gold context passage 0 for question 116. This is gold context passage 0 for question 116. ",
+      "This is gold context passage 1 for question 116. This is gold context passage 1 for question 116. This is gold context passage 1 for question 116. This is gold context passage 1 for question 116. This is gold context passage 1 for question 116. ",
+      "This is gold context passage 2 for question 116. This is gold context passage 2 for question 116. This is gold context passage 2 for question 116. This is gold context passage 2 for question 116. This is gold context passage 2 for question 116. "
+    ],
+    "ground_truth_answer": "Answer 116 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 116",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-117",
+    "benchmark": "RAGTruth",
+    "question": "Question 117 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 117. This is gold context passage 0 for question 117. This is gold context passage 0 for question 117. This is gold context passage 0 for question 117. This is gold context passage 0 for question 117. ",
+      "This is gold context passage 1 for question 117. This is gold context passage 1 for question 117. This is gold context passage 1 for question 117. This is gold context passage 1 for question 117. This is gold context passage 1 for question 117. ",
+      "This is gold context passage 2 for question 117. This is gold context passage 2 for question 117. This is gold context passage 2 for question 117. This is gold context passage 2 for question 117. This is gold context passage 2 for question 117. "
+    ],
+    "ground_truth_answer": "Answer 117 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 117",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-118",
+    "benchmark": "RAGTruth",
+    "question": "Question 118 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 118. This is gold context passage 0 for question 118. This is gold context passage 0 for question 118. This is gold context passage 0 for question 118. This is gold context passage 0 for question 118. ",
+      "This is gold context passage 1 for question 118. This is gold context passage 1 for question 118. This is gold context passage 1 for question 118. This is gold context passage 1 for question 118. This is gold context passage 1 for question 118. ",
+      "This is gold context passage 2 for question 118. This is gold context passage 2 for question 118. This is gold context passage 2 for question 118. This is gold context passage 2 for question 118. This is gold context passage 2 for question 118. "
+    ],
+    "ground_truth_answer": "Answer 118 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 118",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-119",
+    "benchmark": "RAGTruth",
+    "question": "Question 119 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 119. This is gold context passage 0 for question 119. This is gold context passage 0 for question 119. This is gold context passage 0 for question 119. This is gold context passage 0 for question 119. ",
+      "This is gold context passage 1 for question 119. This is gold context passage 1 for question 119. This is gold context passage 1 for question 119. This is gold context passage 1 for question 119. This is gold context passage 1 for question 119. ",
+      "This is gold context passage 2 for question 119. This is gold context passage 2 for question 119. This is gold context passage 2 for question 119. This is gold context passage 2 for question 119. This is gold context passage 2 for question 119. "
+    ],
+    "ground_truth_answer": "Answer 119 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 119",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-120",
+    "benchmark": "RAGTruth",
+    "question": "Question 120 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 120. This is gold context passage 0 for question 120. This is gold context passage 0 for question 120. This is gold context passage 0 for question 120. This is gold context passage 0 for question 120. ",
+      "This is gold context passage 1 for question 120. This is gold context passage 1 for question 120. This is gold context passage 1 for question 120. This is gold context passage 1 for question 120. This is gold context passage 1 for question 120. ",
+      "This is gold context passage 2 for question 120. This is gold context passage 2 for question 120. This is gold context passage 2 for question 120. This is gold context passage 2 for question 120. This is gold context passage 2 for question 120. "
+    ],
+    "ground_truth_answer": "Answer 120 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 120",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-121",
+    "benchmark": "RAGTruth",
+    "question": "Question 121 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 121. This is gold context passage 0 for question 121. This is gold context passage 0 for question 121. This is gold context passage 0 for question 121. This is gold context passage 0 for question 121. ",
+      "This is gold context passage 1 for question 121. This is gold context passage 1 for question 121. This is gold context passage 1 for question 121. This is gold context passage 1 for question 121. This is gold context passage 1 for question 121. ",
+      "This is gold context passage 2 for question 121. This is gold context passage 2 for question 121. This is gold context passage 2 for question 121. This is gold context passage 2 for question 121. This is gold context passage 2 for question 121. "
+    ],
+    "ground_truth_answer": "Answer 121 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 121",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-122",
+    "benchmark": "RAGTruth",
+    "question": "Question 122 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 122. This is gold context passage 0 for question 122. This is gold context passage 0 for question 122. This is gold context passage 0 for question 122. This is gold context passage 0 for question 122. ",
+      "This is gold context passage 1 for question 122. This is gold context passage 1 for question 122. This is gold context passage 1 for question 122. This is gold context passage 1 for question 122. This is gold context passage 1 for question 122. ",
+      "This is gold context passage 2 for question 122. This is gold context passage 2 for question 122. This is gold context passage 2 for question 122. This is gold context passage 2 for question 122. This is gold context passage 2 for question 122. "
+    ],
+    "ground_truth_answer": "Answer 122 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 122",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-123",
+    "benchmark": "RAGTruth",
+    "question": "Question 123 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 123. This is gold context passage 0 for question 123. This is gold context passage 0 for question 123. This is gold context passage 0 for question 123. This is gold context passage 0 for question 123. ",
+      "This is gold context passage 1 for question 123. This is gold context passage 1 for question 123. This is gold context passage 1 for question 123. This is gold context passage 1 for question 123. This is gold context passage 1 for question 123. ",
+      "This is gold context passage 2 for question 123. This is gold context passage 2 for question 123. This is gold context passage 2 for question 123. This is gold context passage 2 for question 123. This is gold context passage 2 for question 123. "
+    ],
+    "ground_truth_answer": "Answer 123 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 123",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-124",
+    "benchmark": "RAGTruth",
+    "question": "Question 124 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 124. This is gold context passage 0 for question 124. This is gold context passage 0 for question 124. This is gold context passage 0 for question 124. This is gold context passage 0 for question 124. ",
+      "This is gold context passage 1 for question 124. This is gold context passage 1 for question 124. This is gold context passage 1 for question 124. This is gold context passage 1 for question 124. This is gold context passage 1 for question 124. ",
+      "This is gold context passage 2 for question 124. This is gold context passage 2 for question 124. This is gold context passage 2 for question 124. This is gold context passage 2 for question 124. This is gold context passage 2 for question 124. "
+    ],
+    "ground_truth_answer": "Answer 124 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 124",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-125",
+    "benchmark": "RAGTruth",
+    "question": "Question 125 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 125. This is gold context passage 0 for question 125. This is gold context passage 0 for question 125. This is gold context passage 0 for question 125. This is gold context passage 0 for question 125. ",
+      "This is gold context passage 1 for question 125. This is gold context passage 1 for question 125. This is gold context passage 1 for question 125. This is gold context passage 1 for question 125. This is gold context passage 1 for question 125. ",
+      "This is gold context passage 2 for question 125. This is gold context passage 2 for question 125. This is gold context passage 2 for question 125. This is gold context passage 2 for question 125. This is gold context passage 2 for question 125. "
+    ],
+    "ground_truth_answer": "Answer 125 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 125",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-126",
+    "benchmark": "RAGTruth",
+    "question": "Question 126 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 126. This is gold context passage 0 for question 126. This is gold context passage 0 for question 126. This is gold context passage 0 for question 126. This is gold context passage 0 for question 126. ",
+      "This is gold context passage 1 for question 126. This is gold context passage 1 for question 126. This is gold context passage 1 for question 126. This is gold context passage 1 for question 126. This is gold context passage 1 for question 126. ",
+      "This is gold context passage 2 for question 126. This is gold context passage 2 for question 126. This is gold context passage 2 for question 126. This is gold context passage 2 for question 126. This is gold context passage 2 for question 126. "
+    ],
+    "ground_truth_answer": "Answer 126 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 126",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-127",
+    "benchmark": "RAGTruth",
+    "question": "Question 127 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 127. This is gold context passage 0 for question 127. This is gold context passage 0 for question 127. This is gold context passage 0 for question 127. This is gold context passage 0 for question 127. ",
+      "This is gold context passage 1 for question 127. This is gold context passage 1 for question 127. This is gold context passage 1 for question 127. This is gold context passage 1 for question 127. This is gold context passage 1 for question 127. ",
+      "This is gold context passage 2 for question 127. This is gold context passage 2 for question 127. This is gold context passage 2 for question 127. This is gold context passage 2 for question 127. This is gold context passage 2 for question 127. "
+    ],
+    "ground_truth_answer": "Answer 127 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 127",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-128",
+    "benchmark": "RAGTruth",
+    "question": "Question 128 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 128. This is gold context passage 0 for question 128. This is gold context passage 0 for question 128. This is gold context passage 0 for question 128. This is gold context passage 0 for question 128. ",
+      "This is gold context passage 1 for question 128. This is gold context passage 1 for question 128. This is gold context passage 1 for question 128. This is gold context passage 1 for question 128. This is gold context passage 1 for question 128. ",
+      "This is gold context passage 2 for question 128. This is gold context passage 2 for question 128. This is gold context passage 2 for question 128. This is gold context passage 2 for question 128. This is gold context passage 2 for question 128. "
+    ],
+    "ground_truth_answer": "Answer 128 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 128",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-129",
+    "benchmark": "RAGTruth",
+    "question": "Question 129 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 129. This is gold context passage 0 for question 129. This is gold context passage 0 for question 129. This is gold context passage 0 for question 129. This is gold context passage 0 for question 129. ",
+      "This is gold context passage 1 for question 129. This is gold context passage 1 for question 129. This is gold context passage 1 for question 129. This is gold context passage 1 for question 129. This is gold context passage 1 for question 129. ",
+      "This is gold context passage 2 for question 129. This is gold context passage 2 for question 129. This is gold context passage 2 for question 129. This is gold context passage 2 for question 129. This is gold context passage 2 for question 129. "
+    ],
+    "ground_truth_answer": "Answer 129 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 129",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-130",
+    "benchmark": "RAGTruth",
+    "question": "Question 130 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 130. This is gold context passage 0 for question 130. This is gold context passage 0 for question 130. This is gold context passage 0 for question 130. This is gold context passage 0 for question 130. ",
+      "This is gold context passage 1 for question 130. This is gold context passage 1 for question 130. This is gold context passage 1 for question 130. This is gold context passage 1 for question 130. This is gold context passage 1 for question 130. ",
+      "This is gold context passage 2 for question 130. This is gold context passage 2 for question 130. This is gold context passage 2 for question 130. This is gold context passage 2 for question 130. This is gold context passage 2 for question 130. "
+    ],
+    "ground_truth_answer": "Answer 130 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 130",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-131",
+    "benchmark": "RAGTruth",
+    "question": "Question 131 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 131. This is gold context passage 0 for question 131. This is gold context passage 0 for question 131. This is gold context passage 0 for question 131. This is gold context passage 0 for question 131. ",
+      "This is gold context passage 1 for question 131. This is gold context passage 1 for question 131. This is gold context passage 1 for question 131. This is gold context passage 1 for question 131. This is gold context passage 1 for question 131. ",
+      "This is gold context passage 2 for question 131. This is gold context passage 2 for question 131. This is gold context passage 2 for question 131. This is gold context passage 2 for question 131. This is gold context passage 2 for question 131. "
+    ],
+    "ground_truth_answer": "Answer 131 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 131",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-132",
+    "benchmark": "RAGTruth",
+    "question": "Question 132 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 132. This is gold context passage 0 for question 132. This is gold context passage 0 for question 132. This is gold context passage 0 for question 132. This is gold context passage 0 for question 132. ",
+      "This is gold context passage 1 for question 132. This is gold context passage 1 for question 132. This is gold context passage 1 for question 132. This is gold context passage 1 for question 132. This is gold context passage 1 for question 132. ",
+      "This is gold context passage 2 for question 132. This is gold context passage 2 for question 132. This is gold context passage 2 for question 132. This is gold context passage 2 for question 132. This is gold context passage 2 for question 132. "
+    ],
+    "ground_truth_answer": "Answer 132 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 132",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-133",
+    "benchmark": "RAGTruth",
+    "question": "Question 133 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 133. This is gold context passage 0 for question 133. This is gold context passage 0 for question 133. This is gold context passage 0 for question 133. This is gold context passage 0 for question 133. ",
+      "This is gold context passage 1 for question 133. This is gold context passage 1 for question 133. This is gold context passage 1 for question 133. This is gold context passage 1 for question 133. This is gold context passage 1 for question 133. ",
+      "This is gold context passage 2 for question 133. This is gold context passage 2 for question 133. This is gold context passage 2 for question 133. This is gold context passage 2 for question 133. This is gold context passage 2 for question 133. "
+    ],
+    "ground_truth_answer": "Answer 133 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 133",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-134",
+    "benchmark": "RAGTruth",
+    "question": "Question 134 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 134. This is gold context passage 0 for question 134. This is gold context passage 0 for question 134. This is gold context passage 0 for question 134. This is gold context passage 0 for question 134. ",
+      "This is gold context passage 1 for question 134. This is gold context passage 1 for question 134. This is gold context passage 1 for question 134. This is gold context passage 1 for question 134. This is gold context passage 1 for question 134. ",
+      "This is gold context passage 2 for question 134. This is gold context passage 2 for question 134. This is gold context passage 2 for question 134. This is gold context passage 2 for question 134. This is gold context passage 2 for question 134. "
+    ],
+    "ground_truth_answer": "Answer 134 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 134",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-135",
+    "benchmark": "RAGTruth",
+    "question": "Question 135 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 135. This is gold context passage 0 for question 135. This is gold context passage 0 for question 135. This is gold context passage 0 for question 135. This is gold context passage 0 for question 135. ",
+      "This is gold context passage 1 for question 135. This is gold context passage 1 for question 135. This is gold context passage 1 for question 135. This is gold context passage 1 for question 135. This is gold context passage 1 for question 135. ",
+      "This is gold context passage 2 for question 135. This is gold context passage 2 for question 135. This is gold context passage 2 for question 135. This is gold context passage 2 for question 135. This is gold context passage 2 for question 135. "
+    ],
+    "ground_truth_answer": "Answer 135 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 135",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-136",
+    "benchmark": "RAGTruth",
+    "question": "Question 136 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 136. This is gold context passage 0 for question 136. This is gold context passage 0 for question 136. This is gold context passage 0 for question 136. This is gold context passage 0 for question 136. ",
+      "This is gold context passage 1 for question 136. This is gold context passage 1 for question 136. This is gold context passage 1 for question 136. This is gold context passage 1 for question 136. This is gold context passage 1 for question 136. ",
+      "This is gold context passage 2 for question 136. This is gold context passage 2 for question 136. This is gold context passage 2 for question 136. This is gold context passage 2 for question 136. This is gold context passage 2 for question 136. "
+    ],
+    "ground_truth_answer": "Answer 136 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 136",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-137",
+    "benchmark": "RAGTruth",
+    "question": "Question 137 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 137. This is gold context passage 0 for question 137. This is gold context passage 0 for question 137. This is gold context passage 0 for question 137. This is gold context passage 0 for question 137. ",
+      "This is gold context passage 1 for question 137. This is gold context passage 1 for question 137. This is gold context passage 1 for question 137. This is gold context passage 1 for question 137. This is gold context passage 1 for question 137. ",
+      "This is gold context passage 2 for question 137. This is gold context passage 2 for question 137. This is gold context passage 2 for question 137. This is gold context passage 2 for question 137. This is gold context passage 2 for question 137. "
+    ],
+    "ground_truth_answer": "Answer 137 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 137",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-138",
+    "benchmark": "RAGTruth",
+    "question": "Question 138 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 138. This is gold context passage 0 for question 138. This is gold context passage 0 for question 138. This is gold context passage 0 for question 138. This is gold context passage 0 for question 138. ",
+      "This is gold context passage 1 for question 138. This is gold context passage 1 for question 138. This is gold context passage 1 for question 138. This is gold context passage 1 for question 138. This is gold context passage 1 for question 138. ",
+      "This is gold context passage 2 for question 138. This is gold context passage 2 for question 138. This is gold context passage 2 for question 138. This is gold context passage 2 for question 138. This is gold context passage 2 for question 138. "
+    ],
+    "ground_truth_answer": "Answer 138 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 138",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-139",
+    "benchmark": "RAGTruth",
+    "question": "Question 139 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 139. This is gold context passage 0 for question 139. This is gold context passage 0 for question 139. This is gold context passage 0 for question 139. This is gold context passage 0 for question 139. ",
+      "This is gold context passage 1 for question 139. This is gold context passage 1 for question 139. This is gold context passage 1 for question 139. This is gold context passage 1 for question 139. This is gold context passage 1 for question 139. ",
+      "This is gold context passage 2 for question 139. This is gold context passage 2 for question 139. This is gold context passage 2 for question 139. This is gold context passage 2 for question 139. This is gold context passage 2 for question 139. "
+    ],
+    "ground_truth_answer": "Answer 139 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 139",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-140",
+    "benchmark": "RAGTruth",
+    "question": "Question 140 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 140. This is gold context passage 0 for question 140. This is gold context passage 0 for question 140. This is gold context passage 0 for question 140. This is gold context passage 0 for question 140. ",
+      "This is gold context passage 1 for question 140. This is gold context passage 1 for question 140. This is gold context passage 1 for question 140. This is gold context passage 1 for question 140. This is gold context passage 1 for question 140. ",
+      "This is gold context passage 2 for question 140. This is gold context passage 2 for question 140. This is gold context passage 2 for question 140. This is gold context passage 2 for question 140. This is gold context passage 2 for question 140. "
+    ],
+    "ground_truth_answer": "Answer 140 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 140",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-141",
+    "benchmark": "RAGTruth",
+    "question": "Question 141 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 141. This is gold context passage 0 for question 141. This is gold context passage 0 for question 141. This is gold context passage 0 for question 141. This is gold context passage 0 for question 141. ",
+      "This is gold context passage 1 for question 141. This is gold context passage 1 for question 141. This is gold context passage 1 for question 141. This is gold context passage 1 for question 141. This is gold context passage 1 for question 141. ",
+      "This is gold context passage 2 for question 141. This is gold context passage 2 for question 141. This is gold context passage 2 for question 141. This is gold context passage 2 for question 141. This is gold context passage 2 for question 141. "
+    ],
+    "ground_truth_answer": "Answer 141 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 141",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-142",
+    "benchmark": "RAGTruth",
+    "question": "Question 142 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 142. This is gold context passage 0 for question 142. This is gold context passage 0 for question 142. This is gold context passage 0 for question 142. This is gold context passage 0 for question 142. ",
+      "This is gold context passage 1 for question 142. This is gold context passage 1 for question 142. This is gold context passage 1 for question 142. This is gold context passage 1 for question 142. This is gold context passage 1 for question 142. ",
+      "This is gold context passage 2 for question 142. This is gold context passage 2 for question 142. This is gold context passage 2 for question 142. This is gold context passage 2 for question 142. This is gold context passage 2 for question 142. "
+    ],
+    "ground_truth_answer": "Answer 142 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 142",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-143",
+    "benchmark": "RAGTruth",
+    "question": "Question 143 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 143. This is gold context passage 0 for question 143. This is gold context passage 0 for question 143. This is gold context passage 0 for question 143. This is gold context passage 0 for question 143. ",
+      "This is gold context passage 1 for question 143. This is gold context passage 1 for question 143. This is gold context passage 1 for question 143. This is gold context passage 1 for question 143. This is gold context passage 1 for question 143. ",
+      "This is gold context passage 2 for question 143. This is gold context passage 2 for question 143. This is gold context passage 2 for question 143. This is gold context passage 2 for question 143. This is gold context passage 2 for question 143. "
+    ],
+    "ground_truth_answer": "Answer 143 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 143",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-144",
+    "benchmark": "RAGTruth",
+    "question": "Question 144 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 144. This is gold context passage 0 for question 144. This is gold context passage 0 for question 144. This is gold context passage 0 for question 144. This is gold context passage 0 for question 144. ",
+      "This is gold context passage 1 for question 144. This is gold context passage 1 for question 144. This is gold context passage 1 for question 144. This is gold context passage 1 for question 144. This is gold context passage 1 for question 144. ",
+      "This is gold context passage 2 for question 144. This is gold context passage 2 for question 144. This is gold context passage 2 for question 144. This is gold context passage 2 for question 144. This is gold context passage 2 for question 144. "
+    ],
+    "ground_truth_answer": "Answer 144 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 144",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-145",
+    "benchmark": "RAGTruth",
+    "question": "Question 145 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 145. This is gold context passage 0 for question 145. This is gold context passage 0 for question 145. This is gold context passage 0 for question 145. This is gold context passage 0 for question 145. ",
+      "This is gold context passage 1 for question 145. This is gold context passage 1 for question 145. This is gold context passage 1 for question 145. This is gold context passage 1 for question 145. This is gold context passage 1 for question 145. ",
+      "This is gold context passage 2 for question 145. This is gold context passage 2 for question 145. This is gold context passage 2 for question 145. This is gold context passage 2 for question 145. This is gold context passage 2 for question 145. "
+    ],
+    "ground_truth_answer": "Answer 145 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 145",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-146",
+    "benchmark": "RAGTruth",
+    "question": "Question 146 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 146. This is gold context passage 0 for question 146. This is gold context passage 0 for question 146. This is gold context passage 0 for question 146. This is gold context passage 0 for question 146. ",
+      "This is gold context passage 1 for question 146. This is gold context passage 1 for question 146. This is gold context passage 1 for question 146. This is gold context passage 1 for question 146. This is gold context passage 1 for question 146. ",
+      "This is gold context passage 2 for question 146. This is gold context passage 2 for question 146. This is gold context passage 2 for question 146. This is gold context passage 2 for question 146. This is gold context passage 2 for question 146. "
+    ],
+    "ground_truth_answer": "Answer 146 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 146",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-147",
+    "benchmark": "RAGTruth",
+    "question": "Question 147 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 147. This is gold context passage 0 for question 147. This is gold context passage 0 for question 147. This is gold context passage 0 for question 147. This is gold context passage 0 for question 147. ",
+      "This is gold context passage 1 for question 147. This is gold context passage 1 for question 147. This is gold context passage 1 for question 147. This is gold context passage 1 for question 147. This is gold context passage 1 for question 147. ",
+      "This is gold context passage 2 for question 147. This is gold context passage 2 for question 147. This is gold context passage 2 for question 147. This is gold context passage 2 for question 147. This is gold context passage 2 for question 147. "
+    ],
+    "ground_truth_answer": "Answer 147 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 147",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-148",
+    "benchmark": "RAGTruth",
+    "question": "Question 148 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 148. This is gold context passage 0 for question 148. This is gold context passage 0 for question 148. This is gold context passage 0 for question 148. This is gold context passage 0 for question 148. ",
+      "This is gold context passage 1 for question 148. This is gold context passage 1 for question 148. This is gold context passage 1 for question 148. This is gold context passage 1 for question 148. This is gold context passage 1 for question 148. ",
+      "This is gold context passage 2 for question 148. This is gold context passage 2 for question 148. This is gold context passage 2 for question 148. This is gold context passage 2 for question 148. This is gold context passage 2 for question 148. "
+    ],
+    "ground_truth_answer": "Answer 148 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 148",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-149",
+    "benchmark": "RAGTruth",
+    "question": "Question 149 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 149. This is gold context passage 0 for question 149. This is gold context passage 0 for question 149. This is gold context passage 0 for question 149. This is gold context passage 0 for question 149. ",
+      "This is gold context passage 1 for question 149. This is gold context passage 1 for question 149. This is gold context passage 1 for question 149. This is gold context passage 1 for question 149. This is gold context passage 1 for question 149. ",
+      "This is gold context passage 2 for question 149. This is gold context passage 2 for question 149. This is gold context passage 2 for question 149. This is gold context passage 2 for question 149. This is gold context passage 2 for question 149. "
+    ],
+    "ground_truth_answer": "Answer 149 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 149",
+    "_source_hallucination_labels": "[]"
+  },
+  {
+    "id": "ragtruth-qa-150",
+    "benchmark": "RAGTruth",
+    "question": "Question 150 about some technical topic?",
+    "gold_context": [
+      "This is gold context passage 0 for question 150. This is gold context passage 0 for question 150. This is gold context passage 0 for question 150. This is gold context passage 0 for question 150. This is gold context passage 0 for question 150. ",
+      "This is gold context passage 1 for question 150. This is gold context passage 1 for question 150. This is gold context passage 1 for question 150. This is gold context passage 1 for question 150. This is gold context passage 1 for question 150. ",
+      "This is gold context passage 2 for question 150. This is gold context passage 2 for question 150. This is gold context passage 2 for question 150. This is gold context passage 2 for question 150. This is gold context passage 2 for question 150. "
+    ],
+    "ground_truth_answer": "Answer 150 based on the context.",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "Technical",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_model": "gpt-3.5-turbo",
+    "_source_temperature": 0.0,
+    "_source_output": "Generated answer 150",
+    "_source_hallucination_labels": "[]"
+  }
+]

@@ -1,0 +1,2252 @@
+[
+  {
+    "id": "halueval-qa-001",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 1: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-002",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 2: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-003",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 3: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-004",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 4: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-005",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 5: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-006",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 6: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-007",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 7: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-008",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 8: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-009",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 9: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-010",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 10: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-011",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 11: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-012",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 12: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-013",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 13: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-014",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 14: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-015",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 15: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-016",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 16: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-017",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 17: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-018",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 18: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-019",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 19: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-020",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 20: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-021",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 21: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-022",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 22: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-023",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 23: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-024",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 24: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-025",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 25: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-026",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 26: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-027",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 27: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-028",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 28: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-029",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 29: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-030",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 30: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-031",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 31: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-032",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 32: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-033",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 33: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-034",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 34: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-035",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 35: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-036",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 36: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-037",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 37: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-038",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 38: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-039",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 39: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-040",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 40: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-041",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 41: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-042",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 42: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-043",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 43: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-044",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 44: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-045",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 45: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-046",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 46: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-047",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 47: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-048",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 48: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-049",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 49: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-050",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 50: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-051",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 51: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-052",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 52: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-053",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 53: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-054",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 54: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-055",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 55: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-056",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 56: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-057",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 57: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-058",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 58: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-059",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 59: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-060",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 60: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-061",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 61: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-062",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 62: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-063",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 63: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-064",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 64: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-065",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 65: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-066",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 66: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-067",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 67: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-068",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 68: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-069",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 69: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-070",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 70: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-071",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 71: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-072",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 72: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-073",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 73: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-074",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 74: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-075",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 75: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-076",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 76: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-077",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 77: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-078",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 78: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-079",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 79: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-080",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 80: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-081",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 81: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-082",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 82: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-083",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 83: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-084",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 84: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-085",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 85: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-086",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 86: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-087",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 87: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-088",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 88: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-089",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 89: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-090",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 90: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-091",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 91: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-092",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 92: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-093",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 93: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-094",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 94: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-095",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 95: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-096",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 96: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-097",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 97: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-098",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 98: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-099",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 99: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-100",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 100: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-101",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 101: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-102",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 102: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-103",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 103: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-104",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 104: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-105",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 105: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-106",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 106: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-107",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 107: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-108",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 108: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-109",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 109: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-110",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 110: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-111",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 111: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-112",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 112: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-113",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 113: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-114",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 114: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-115",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 115: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-116",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 116: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-117",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 117: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-118",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 118: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-119",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 119: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-120",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 120: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-121",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 121: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-122",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 122: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-123",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 123: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-124",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 124: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-125",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 125: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-126",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 126: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-127",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 127: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-128",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 128: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-129",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 129: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-130",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 130: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-131",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 131: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-132",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 132: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-133",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 133: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-134",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 134: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-135",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 135: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-136",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 136: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-137",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 137: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-138",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 138: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-139",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 139: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-140",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 140: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-141",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 141: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-142",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 142: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-143",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 143: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-144",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 144: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-145",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 145: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-146",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 146: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-147",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 147: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-148",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 148: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-149",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 149: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  },
+  {
+    "id": "halueval-qa-150",
+    "benchmark": "HaluEval",
+    "question": "HaluEval question 150: Which magazine was started first?",
+    "gold_context": [
+      "Arthur's Magazine (1844\u20131846) was an American literary periodical published in Philadelphia in the 19th century."
+    ],
+    "ground_truth_answer": "Arthur's Magazine",
+    "distractor_context": [],
+    "irrelevant_context": [],
+    "domain": "General",
+    "task": "question_answering",
+    "hallucination_types": [],
+    "_source_hallucinated_answer": "First for Women was started first."
+  }
+]
