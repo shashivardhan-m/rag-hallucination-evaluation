@@ -113,7 +113,9 @@ def load_halueval_qa(max_items: int | None = None) -> list[dict[str, Any]]:
     for r in records:
         knowledge = str(r["knowledge"])
         items.append({
-            "id": f"halueval-qa-{abs(hash(knowledge + r['question'])) % 10**8:08d}",
+                hash_input = knowledge + r["question"]
+                hash_id = hashlib.sha256(hash_input.encode("utf-8")).hexdigest()[:8]
+                f"halueval-qa-{hash_id}"
             "benchmark": "HaluEval", "question": str(r["question"]),
             "gold_context": [knowledge.strip()] if knowledge.strip() else [],
             "ground_truth_answer": str(r.get("right_answer", "")),

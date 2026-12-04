@@ -15,13 +15,13 @@ Large Language Models (LLMs) store world knowledge parametrically in their weigh
 
 The framework introduces:
 1. **Empirical Judge Validation**: Ground-truth validation of automated Natural Language Inference (NLI) claim verification (`cross-encoder/nli-deberta-v3-small`) against $N = 100$ hand-labeled human annotations, reporting Accuracy, F1, and **Cohen's Kappa ($\kappa$)**.
-2. **Evaluation at Scale**: Standardized evaluation on simulation-generated data ($N = 60$ questions, temperature $= 0.0$, deterministic Llama-3-8B via Groq simulation backend) with question-clustered bootstrap 95% confidence intervals and McNemar paired tests against baseline. For real-model experiments on sourced RAGTruth and HaluEval benchmarks, see the `real_benchmark_summary.json` report.
+2. **Evaluation at Scale**: Standardized evaluation on simulation-generated data ($N = 60$ questions, temperature $= 0.0$, deterministic Llama-3-8B via Groq simulation backend) with question-clustered bootstrap 95% confidence intervals and McNemar paired tests against baseline. For real-model experiments on sourced RAGTruth and HaluEval benchmarks, see the `real_benchmark_summary.json` report, which documents 60-question evaluation across 6 retrieval configurations with bootstrap CIs, McNemar paired tests, and Holm-Bonferroni FWER correction.
 3. **Rigorous Clustered Statistics**: Question-clustered non-parametric bootstrap resampling ($B = 2,000$) treating questions as independent units, **McNemar's paired hypothesis testing** for binary outcomes, and **Holm-Bonferroni step-down correction** to control Family-Wise Error Rate (FWER).
 4. **Transparent Open Science**: Persistent disk-caching of all LLM and judge calls, one-command reproduction (`make reproduce`), and exported raw JSONL trial logs.
 
 ---
 
-## 2. Empirical Benchmark Findings (Simulation Backend)
+## 2. Empirical Benchmark Findings (Simulation Backend, N = 60) (Simulation Backend)
 
 ### A. System Configuration Performance ($N = 300$ Questions)
 

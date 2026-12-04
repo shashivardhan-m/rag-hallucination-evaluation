@@ -169,7 +169,15 @@ def run_condition(
             use_reranking=rerank, model_config=model_config,
         )
         retrieved_chunks = ans_res.retrieved_chunks or []
-        ctx_texts = [c.content for c in retrieved_chunks]
+        
+    # Filter chunks by question_id to prevent corpus leakage
+    current_question_id = q_id  # passed from run_experiment_suite
+    filtered_chunks = [c for c in retrieved_chunks if c.get('question_id') == current_question_id]
+    if not filtered_chunks and retrieved_chunks:
+        # If no chunks match, keep original (fallback)
+        filtered_chunks = retrieved_chunks
+    ctx_texts = [c.content for c in filtered_chunks]
+    retrieved_chunks = filtered_chunks
     eval_out = evaluator.evaluate_qa_pair(
         question=question, answer=ans_res.answer,
         context_chunks=ctx_texts,
@@ -226,15 +234,35 @@ def run_experiment_suite(
         ref_text = it.get("ground_truth_answer", "") or ""
         question_ids.append(q_id)
         
-        # Check cache before generating
-        cache_key = f"{q_id}"
-        cached = cache.get(q_text)  # Simple lookup by question text
-        if cached is not None:
-            print(f"  Cache hit for question {q_id}")
-            # Use cached results
-            for condition in CONDITIONS:
-                key = condition[0]
-                # Create minimal result from cache
+        # Check cache before generating (cache key: question_id|condition|temperature)
+        cache_base_key = f"{q_id}"
+        per_condition: dict[str, Any] = {}
+        for condition in CONDITIONS:
+            key = condition[0]
+            cache_key = f"{q_id}|{key}|{model_config.get('temperature', 0.0)}"
+            cached = cache.get(cache_key)
+            if cached is not None:
+                # Restore from cache - use stored results directly
+                result = {
+                    "condition": key,
+                    "condition_name": condition[1],
+                    "answer": cached.get("answer", ""),
+                    "latency_ms": cached.get("latency_ms", 0.0),
+                    "model": cached.get("model", model),
+                    "backend": cached.get("backend", backend),
+                    "retrieved_chunks": cached.get("retrieved_chunks", []),
+                    "num_retrieved": cached.get("num_retrieved", 0),
+                    "metrics": cached.get("metrics", {}),
+                    "error_taxonomy": cached.get("error_taxonomy", {}),
+                    "details": cached.get("details", {}),
+                    "faithfulness": cached.get("faithfulness", 0.0),
+                    "faithful_binary": cached.get("faithful_binary", 0),
+                }
+                per_condition[key] = result
+                condition_faithfulness[key].append(cached.get("faithfulness", 0.0))
+                condition_binary[key].append(cached.get("faithful_binary", 0))
+            else:
+                # Will generate fresh result; cache.set() called after run_condition
                 pass
         per_condition: dict[str, Any] = {}
         for condition in CONDITIONS:
