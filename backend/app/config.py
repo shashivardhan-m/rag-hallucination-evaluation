@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     # Models
     EMBEDDING_MODEL: str = "BAAI/bge-base-en-v1.5"
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    NLI_MODEL: str = "cross-encoder/nli-deberta-v3-small"
 
     # Storage paths
     FAISS_INDEX_PATH: str = "data/faiss_index"
@@ -36,7 +37,27 @@ class Settings(BaseSettings):
     DEFAULT_CHUNK_SIZE: int = 512
     DEFAULT_CHUNK_OVERLAP: int = 128
     DEFAULT_TOP_K: int = 5
+    DEFAULT_BM25_WEIGHT: float = 0.35
     MAX_FILE_SIZE_MB: int = 50
+
+    # Evaluation thresholds (calibrated on validation data; never tune on held-out test results)
+    # Binary faithfulness cutoff used for McNemar paired outcomes and judge validation
+    FAITHFULNESS_THRESHOLD: float = 0.70
+    # Minimum NLI softmax probability for entailment / contradiction classification
+    NLI_ENTAILMENT_THRESHOLD: float = 0.45
+    NLI_CONTRADICTION_THRESHOLD: float = 0.45
+    # Cosine similarity proxy thresholds when ground-truth relevant passage IDs are unavailable
+    RETRIEVAL_SIMILARITY_PROXY_THRESHOLD: float = 0.40
+    RANK_SIMILARITY_PROXY_THRESHOLD: float = 0.35
+    # Context precision below which an unsupported answer is classified as refusal_failure
+    REFUSAL_CONTEXT_PRECISION_THRESHOLD: float = 0.20
+    # Word-overlap threshold for heuristic fallback when NLI is unavailable or reference-checking
+    LEXICAL_OVERLAP_FALLBACK_THRESHOLD: float = 0.65
+    # Evidence answerability thresholds for distinguishing appropriate vs. unnecessary abstentions
+    ANSWERABILITY_SIMILARITY_THRESHOLD: float = 0.50
+    ANSWERABILITY_KEYWORD_OVERLAP_THRESHOLD: float = 0.25
+    ANSWERABILITY_HIGH_SIMILARITY_THRESHOLD: float = 0.65
+    ANSWERABILITY_STRONG_KEYWORD_THRESHOLD: float = 0.50
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -23,15 +23,20 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r backend/requirements.txt
 
-    - name: Run Pytest Test Suite
+    - name: Verify Backend Imports & FastAPI App Startup
       run: |
         cd backend
-        python -m pytest tests/ -v
+        python -c "from app.main import app; from app.config import get_settings; print('App title:', app.title)"
+
+    - name: Run Pytest Unit & Mocked Real-Inference Integration Suite
+      run: |
+        cd backend
+        python -m pytest tests/ -v -m "not paid_api"
 
     - name: Validate NLI Judge (Cohen's Kappa)
       run: |
         python backend/scripts/validate_judge.py
 
-    - name: Run Large-Scale Benchmark Suite
+    - name: Run Simulation Benchmark Suite (Offline/Non-Real-LLM)
       run: |
         python backend/scripts/run_benchmark.py

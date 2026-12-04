@@ -44,12 +44,28 @@ class RAGPipeline:
         if not model_config:
             return self.llm_client
 
-        backend = model_config.get("backend") or self.llm_client.backend
-        model = model_config.get("model") or self.llm_client.model
-        api_key = model_config.get("api_key") or self.llm_client.api_key
-        base_url = model_config.get("base_url") or self.llm_client.base_url
+        backend = (model_config.get("backend") or self.llm_client.backend).lower().strip()
+        same_backend = backend == self.llm_client.backend
+        model = model_config.get("model") or (self.llm_client.model if same_backend else None)
+        api_key = (
+            model_config.get("api_key")
+            if "api_key" in model_config
+            else (self.llm_client.api_key if same_backend else None)
+        )
+        base_url = (
+            model_config.get("base_url")
+            if "base_url" in model_config
+            else (self.llm_client.base_url if same_backend else None)
+        )
+        strict_real_inference = model_config.get("strict_real_inference")
 
-        return LLMClient(backend=backend, model=model, api_key=api_key, base_url=base_url)
+        return LLMClient(
+            backend=backend,
+            model=model,
+            api_key=api_key,
+            base_url=base_url,
+            strict_real_inference=strict_real_inference,
+        )
 
     def answer_standard(
         self,
@@ -75,6 +91,7 @@ class RAGPipeline:
             model=client.model,
             backend=client.backend,
             retrieved_chunks=None,
+            token_usage=getattr(client, "last_token_usage", None),
         )
 
     def answer_with_rag(
@@ -132,6 +149,7 @@ class RAGPipeline:
             model=client.model,
             backend=client.backend,
             retrieved_chunks=chunks,
+            token_usage=getattr(client, "last_token_usage", None),
         )
 
 

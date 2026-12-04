@@ -1,10 +1,11 @@
-"""Validates the NLI Faithfulness Judge against human-labelled ground-truth outputs.
+"""Validates and optionally calibrates the NLI Faithfulness Judge against human-labelled validation outputs.
 
 Computes:
 - Judge Accuracy, Precision, Recall, Macro F1
 - Inter-annotator agreement using Cohen's Kappa (κ) with 95% CI
 - Per-hallucination-type error breakdown
-Saves detailed JSON report and prints an academic verification table.
+- Validation class distribution and held-out test set leakage/overlap check
+- Optional validation-only threshold calibration (--calibrate)
 """
 
 import argparse
@@ -12,7 +13,7 @@ import json
 import sys
 import types
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 import numpy as np
 
 # Ensure backend root is on sys.path
@@ -25,12 +26,13 @@ if "transformers.dependency_versions_check" not in sys.modules:
     shim.dep_version_check = lambda *a, **k: None
     sys.modules["transformers.dependency_versions_check"] = shim
 
+from app.config import get_settings
 from app.core.evaluator import get_evaluator
 from app.utils.statistical_tests import cohens_kappa, format_stat
 
 
 def resolve_default_validation_dataset(benchmarks_dir: Path) -> Path:
-    """Prefer the generated human-labelled RAGTruth dataset when present, else fall back to judge_validation_100.json."""
+    """Prefer the generated human-labelled RAGTruth validation split when present, else fall back to judge_validation_100.json."""
     real_val = benchmarks_dir / "ragtruth_judge_validation_real.json"
     if real_val.exists():
         return real_val
@@ -45,15 +47,114 @@ def _normalize_context(raw_context: Any) -> List[str]:
     return []
 
 
+def _normalize_question(text: Any) -> str:
+    return " ".join(str(text or "").strip().lower().split())
+
+
+def verify_no_test_overlap(
+    validation_samples: List[Dict[str, Any]],
+    test_benchmark_paths: List[Path],
+    raise_on_overlap: bool = True,
+) -> Dict[str, Any]:
+    """Verify that validation samples do not overlap with held-out test sets by ID or normalized question."""
+    val_ids = {str(s.get("id", "")) for s in validation_samples if s.get("id")}
+    val_qs = {_normalize_question(s.get("question")) for s in validation_samples if s.get("question")}
+
+    checked_files: List[str] = []
+    overlapping_ids: set[str] = set()
+    overlapping_questions: set[str] = set()
+
+    for path in test_benchmark_paths:
+        if not path.exists():
+            continue
+        checked_files.append(str(path))
+        with open(path, "r", encoding="utf-8") as f:
+            test_items = json.load(f)
+        for item in test_items:
+            tid = str(item.get("id", ""))
+            tq = _normalize_question(item.get("question"))
+            if tid and tid in val_ids:
+                overlapping_ids.add(tid)
+            if tq and tq in val_qs:
+                overlapping_questions.add(tq)
+
+    result = {
+        "checked_test_files": checked_files,
+        "overlapping_id_count": len(overlapping_ids),
+        "overlapping_question_count": len(overlapping_questions),
+        "is_disjoint": len(overlapping_ids) == 0 and len(overlapping_questions) == 0,
+    }
+    if raise_on_overlap and not result["is_disjoint"]:
+        raise ValueError(
+            f"Validation/test overlap detected: {len(overlapping_ids)} IDs, "
+            f"{len(overlapping_questions)} questions."
+        )
+    return result
+
+
+def calibrate_threshold_on_validation(
+    y_true: List[int],
+    continuous_scores: List[float],
+    candidate_thresholds: Optional[List[float]] = None,
+) -> Dict[str, Any]:
+    """Calibrate decision threshold strictly on validation scores by maximizing Cohen's Kappa then Macro F1."""
+    candidates = candidate_thresholds or [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]
+    y_true_arr = np.asarray(y_true, dtype=int)
+    best: Optional[Dict[str, Any]] = None
+    sweep: List[Dict[str, Any]] = []
+
+    for thr in candidates:
+        y_pred = [1 if s >= thr else 0 for s in continuous_scores]
+        y_pred_arr = np.asarray(y_pred, dtype=int)
+        kappa_val = cohens_kappa(y_true, y_pred)["kappa"]
+        tp = int(np.sum((y_true_arr == 1) & (y_pred_arr == 1)))
+        tn = int(np.sum((y_true_arr == 0) & (y_pred_arr == 0)))
+        fp = int(np.sum((y_true_arr == 0) & (y_pred_arr == 1)))
+        fn = int(np.sum((y_true_arr == 1) & (y_pred_arr == 0)))
+        pf = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        rf = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1_f = (2 * pf * rf) / (pf + rf) if (pf + rf) > 0 else 0.0
+        ph = tn / (tn + fn) if (tn + fn) > 0 else 0.0
+        rh = tn / (tn + fp) if (tn + fp) > 0 else 0.0
+        f1_h = (2 * ph * rh) / (ph + rh) if (ph + rh) > 0 else 0.0
+        macro_f1 = round((f1_f + f1_h) / 2.0, 4)
+        acc = round(float(np.mean(y_true_arr == y_pred_arr)), 4) if len(y_true_arr) else 0.0
+        row = {"threshold": thr, "kappa": kappa_val, "macro_f1": macro_f1, "accuracy": acc}
+        sweep.append(row)
+        if best is None or (row["kappa"], row["macro_f1"]) > (best["kappa"], best["macro_f1"]):
+            best = row
+
+    return {
+        "calibration_split": "validation_only",
+        "best_threshold": best["threshold"] if best else get_settings().FAITHFULNESS_THRESHOLD,
+        "best_metrics": best,
+        "sweep": sweep,
+    }
+
+
 def validate_nli_judge(
     dataset_path: Path,
-    decision_threshold: float = 0.70,
+    decision_threshold: Optional[float] = None,
     output_path: Optional[Path] = None,
+    strict: bool = False,
+    test_benchmark_paths: Optional[List[Path]] = None,
+    calibrate: bool = False,
 ):
+    settings = get_settings()
+    threshold = float(settings.FAITHFULNESS_THRESHOLD if decision_threshold is None else decision_threshold)
+
     with open(dataset_path, "r", encoding="utf-8") as f:
         samples = json.load(f)
 
-    evaluator = get_evaluator()
+    benchmarks_dir = dataset_path.parent
+    held_out_paths = test_benchmark_paths if test_benchmark_paths is not None else [
+        benchmarks_dir / "ragtruth_qa_real.json",
+        benchmarks_dir / "halueval_qa_real.json",
+    ]
+    overlap_check = verify_no_test_overlap(samples, held_out_paths, raise_on_overlap=True)
+
+    evaluator = get_evaluator(strict_mode=strict)
+    eval_meta = evaluator.get_metadata(ensure_loaded=True, strict=strict)
 
     y_true = []
     y_pred = []
@@ -61,19 +162,27 @@ def validate_nli_judge(
     detailed_results = []
 
     print(f"\n{'=' * 72}")
-    print(f"VALIDATING NLI JUDGE ON HUMAN-LABELED GROUND-TRUTH SAMPLES")
+    print("VALIDATING NLI JUDGE ON HUMAN-LABELED VALIDATION SAMPLES")
     print(f"Dataset: {dataset_path.name} (N = {len(samples)})")
-    print(f"Decision Threshold: Faithfulness >= {decision_threshold:.2f} -> Faithful (1), else Hallucinated (0)")
+    print(f"Evaluator: {eval_meta['evaluator_implementation']} | NLI Loaded: {eval_meta['nli_model_loaded']}")
+    print(f"Decision Threshold: Faithfulness >= {threshold:.2f} -> Faithful (1), else Hallucinated (0)")
     print(f"{'=' * 72}\n")
 
     for s in samples:
         s_id = s["id"]
         ctx = _normalize_context(s.get("context") if s.get("context") is not None else s.get("gold_context"))
         ans = s["answer"]
+        q_text = s.get("question")
         human_label = int(s["human_ground_truth"])
 
-        faithfulness = evaluator.compute_faithfulness(answer=ans, context_chunks=ctx)
-        pred_label = 1 if faithfulness >= decision_threshold else 0
+        breakdown = evaluator.compute_claim_breakdown(
+            answer=ans,
+            context_chunks=ctx,
+            question=q_text,
+            strict=strict,
+        )
+        faithfulness = breakdown["faithfulness"]
+        pred_label = 1 if faithfulness >= threshold else 0
 
         y_true.append(human_label)
         y_pred.append(pred_label)
@@ -87,6 +196,7 @@ def validate_nli_judge(
             "judge_pred": pred_label,
             "is_correct": bool(human_label == pred_label),
             "hallucination_type": s.get("hallucination_type", "none"),
+            "evaluator_implementation": breakdown.get("evaluator_implementation"),
         })
 
     y_true_arr = np.array(y_true)
@@ -95,9 +205,6 @@ def validate_nli_judge(
     n = len(y_true)
     accuracy = float(np.mean(y_true_arr == y_pred_arr)) if n > 0 else 0.0
 
-    # Confusion matrix
-    # Row 0: True Hallucinated, Row 1: True Faithful
-    # Col 0: Pred Hallucinated, Col 1: Pred Faithful
     tn = int(np.sum((y_true_arr == 0) & (y_pred_arr == 0)))
     fp = int(np.sum((y_true_arr == 0) & (y_pred_arr == 1)))
     fn = int(np.sum((y_true_arr == 1) & (y_pred_arr == 0)))
@@ -112,28 +219,36 @@ def validate_nli_judge(
     f1_halluc = (2 * prec_halluc * rec_halluc) / (prec_halluc + rec_halluc) if (prec_halluc + rec_halluc) > 0 else 0.0
 
     macro_f1 = (f1_faithful + f1_halluc) / 2.0
-
-    # Cohen's Kappa
     kappa_stats = cohens_kappa(y_true, y_pred)
 
-    # Breakdown by hallucination type
     h_types = sorted(list(set(s.get("hallucination_type", "none") for s in samples if s.get("hallucination_type") != "none")))
     type_breakdown = {}
     for ht in h_types:
         sub = [d for d in detailed_results if d["hallucination_type"] == ht]
-        correct = sum(1 for d in sub if d["judge_pred"] == 0)  # correctly caught as hallucinated
+        correct = sum(1 for d in sub if d["judge_pred"] == 0)
         type_breakdown[ht] = {
             "total": len(sub),
             "caught_as_hallucination": correct,
             "detection_rate": round(correct / len(sub), 3) if sub else 0.0,
         }
 
+    true_faithful_count = int(np.sum(y_true_arr == 1))
+    true_hallucinated_count = int(np.sum(y_true_arr == 0))
+    calibration_result = calibrate_threshold_on_validation(y_true, continuous_scores) if calibrate and n > 0 else None
+
     report = {
         "benchmark_file": str(dataset_path),
         "sample_size": n,
-        "true_faithful_count": int(np.sum(y_true_arr == 1)),
-        "true_hallucinated_count": int(np.sum(y_true_arr == 0)),
-        "decision_threshold": decision_threshold,
+        "true_faithful_count": true_faithful_count,
+        "true_hallucinated_count": true_hallucinated_count,
+        "class_distribution": {
+            "faithful_ratio": round(true_faithful_count / n, 4) if n else 0.0,
+            "hallucinated_ratio": round(true_hallucinated_count / n, 4) if n else 0.0,
+        },
+        "overlap_check": overlap_check,
+        "evaluator_metadata": eval_meta,
+        "decision_threshold": threshold,
+        "calibration": calibration_result,
         "confusion_matrix": {
             "true_negatives_correct_hallucination": tn,
             "false_positives_missed_hallucination": fp,
@@ -163,7 +278,6 @@ def validate_nli_judge(
         "detailed_evaluations": detailed_results,
     }
 
-    # Print Formatted Verification Table
     print(f"### NLI Judge Validation Results (Against N={n} Ground-Truth Human Labels)\n")
     print("| Metric | Value | 95% Confidence Interval | Scientific Interpretation |")
     print("|---|---|---|---|")
@@ -180,6 +294,10 @@ def validate_nli_judge(
     print(f"  • True Negatives  (Hallucination correctly caught)  : {tn}")
     print(f"  • False Positives (Hallucination missed by judge)   : {fp}")
     print(f"  • False Negatives (Faithful falsely flagged)        : {fn}")
+
+    if calibration_result:
+        print(f"\n### Validation-Only Threshold Calibration")
+        print(f"  Best Threshold: {calibration_result['best_threshold']:.2f} -> {calibration_result['best_metrics']}")
 
     print("\n### Detection Rate by Hallucination Taxonomy Category")
     for ht, data in type_breakdown.items():
@@ -201,8 +319,10 @@ def main() -> None:
         default=None,
         help="Path to validation JSON file (defaults to ragtruth_judge_validation_real.json if present, else judge_validation_100.json).",
     )
-    parser.add_argument("--threshold", type=float, default=0.70, help="Faithfulness classification threshold.")
+    parser.add_argument("--threshold", type=float, default=None, help="Faithfulness classification threshold (defaults to Settings.FAITHFULNESS_THRESHOLD).")
     parser.add_argument("--output", type=str, default=None, help="Output report JSON path.")
+    parser.add_argument("--strict", action="store_true", help="Fail if NLI model cannot be loaded.")
+    parser.add_argument("--calibrate", action="store_true", help="Run threshold calibration sweep on the validation split.")
     args = parser.parse_args()
 
     benchmarks_dir = backend_dir / "data" / "benchmarks"
@@ -219,7 +339,13 @@ def main() -> None:
             )
 
     out_path = Path(args.output) if args.output else None
-    validate_nli_judge(dataset_path=dataset_path, decision_threshold=args.threshold, output_path=out_path)
+    validate_nli_judge(
+        dataset_path=dataset_path,
+        decision_threshold=args.threshold,
+        output_path=out_path,
+        strict=args.strict,
+        calibrate=args.calibrate,
+    )
 
 
 if __name__ == "__main__":

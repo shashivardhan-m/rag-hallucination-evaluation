@@ -1,19 +1,41 @@
-.PHONY: test validate benchmark reproduce clean
+.PHONY: test validate benchmark-simulation benchmark-real reproduce-simulation reproduce-real clean help
 
 PYTHON ?= python3
+REAL_BACKEND ?= groq
+REAL_MODEL ?= llama3-8b-8192
+REAL_MAX_ITEMS ?= 60
+
+help:
+	@echo "Available targets:"
+	@echo "  test                  - Run full backend pytest suite (no external API keys required)"
+	@echo "  validate              - Validate NLI judge against human-labelled validation set"
+	@echo "  benchmark-simulation  - Run simulation/synthetic benchmark (run_benchmark.py; NOT real LLM inference)"
+	@echo "  benchmark-real        - Run strict real-model experiment (requires REAL_BACKEND credentials/model)"
+	@echo "  reproduce-simulation  - Run validate + simulation benchmark (explicitly simulation-only)"
+	@echo "  reproduce-real        - Run validate + strict real-model experiment"
+	@echo "  clean                 - Remove cache and pytest artifacts"
 
 test:
-	cd backend && $(PYTHON) -m pytest tests/ -v
+	cd backend && $(PYTHON) -m pytest tests/ -v -m "not paid_api"
 
 validate:
 	$(PYTHON) backend/scripts/validate_judge.py
 
-benchmark:
+benchmark-simulation:
 	$(PYTHON) backend/scripts/run_benchmark.py
 
-reproduce: validate benchmark
+benchmark-real:
+	$(PYTHON) backend/scripts/run_real_experiment.py --backend $(REAL_BACKEND) --model $(REAL_MODEL) --max-items $(REAL_MAX_ITEMS) --strict
+
+reproduce-simulation: validate benchmark-simulation
 	@echo "=========================================================="
-	@echo "All benchmark and judge validation results reproduced!"
+	@echo "Simulation benchmark and judge validation completed."
+	@echo "NOTE: This target executed synthetic/simulation data only, NOT real-model LLM inference."
+	@echo "=========================================================="
+
+reproduce-real: validate benchmark-real
+	@echo "=========================================================="
+	@echo "Real-model experiment and judge validation completed!"
 	@echo "Reports saved to backend/data/benchmarks/ & backend/data/experiments/"
 	@echo "=========================================================="
 

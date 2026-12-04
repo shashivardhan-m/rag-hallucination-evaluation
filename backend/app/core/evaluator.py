@@ -1,5 +1,6 @@
 """Comprehensive RAG hallucination and retrieval quality evaluation engine with fine-grained error taxonomy."""
 
+import logging
 import math
 import re
 import threading
@@ -7,12 +8,16 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import torch
 try:
+    import sentence_transformers
     from sentence_transformers import CrossEncoder
     _CROSS_ENCODER_AVAILABLE = True
+    _ST_VERSION = getattr(sentence_transformers, "__version__", "unknown")
 except Exception:
     CrossEncoder = None  # type: ignore
     _CROSS_ENCODER_AVAILABLE = False
+    _ST_VERSION = "unavailable"
 
+from app.config import get_settings
 from app.core.embeddings import EmbeddingManager, get_embedding_manager
 from app.utils.metrics_utils import (
     clamp_score,
@@ -24,6 +29,47 @@ from app.utils.metrics_utils import (
 )
 from app.utils.text_utils import clean_text, split_into_sentences
 
+logger = logging.getLogger(__name__)
+
+EVALUATOR_VERSION = "2.0.0"
+
+_ABSTENTION_PHRASES = (
+    "cannot find sufficient information",
+    "not mentioned in the provided",
+    "insufficient information in the provided",
+    "do not have enough information",
+    "don't have enough information",
+    "cannot answer this question based on",
+    "does not contain enough information",
+    "does not provide sufficient information",
+    "unable to answer based on the provided",
+)
+
+_QUESTION_STOPWORDS = frozenset({
+    "what", "when", "where", "which", "who", "whom", "whose", "why", "how",
+    "does", "did", "are", "was", "were", "the", "and", "for", "with",
+    "from", "that", "this", "about", "into", "can", "could", "would", "should",
+})
+
+
+class EvaluatorModelLoadError(RuntimeError):
+    """Raised when strict evaluation mode cannot load or run the requested NLI model."""
+
+
+# Documented retrieval metric definitions & proxy limitations
+RETRIEVAL_METRIC_DEFINITIONS = {
+    "ground_truth_ids": {
+        "metrics": ["rank_sensitive_context_precision", "mrr", "ndcg", "retrieval_recall", "ground_truth_retrieval_precision"],
+        "definition": "Computed from exact binary relevance labels matching retrieved chunk IDs against independently annotated relevant passage IDs.",
+        "limitation": "Requires ground-truth relevant passage IDs; binary relevance does not distinguish partial vs. complete passage utility.",
+    },
+    "embedding_similarity_proxy": {
+        "metrics": ["context_precision", "retrieval_precision", "proxy_context_similarity", "proxy_retrieval_precision", "proxy_rank_context_precision", "proxy_mrr", "proxy_ndcg", "context_recall"],
+        "definition": "Heuristic proxy computed from dense embedding cosine similarity between query/reference and retrieved chunks using configured similarity cutoffs.",
+        "limitation": "Proxy metric only — high cosine similarity indicates topical overlap rather than guaranteed ground-truth answerability or human relevance.",
+    },
+}
+
 
 # Standard Hallucination Taxonomy
 HALLUCINATION_TYPES = {
@@ -32,6 +78,7 @@ HALLUCINATION_TYPES = {
     "entity_fabulation": "Fabrication of non-existent entities, dates, or numerical metrics",
     "cross_chunk_confusion": "Erroneous synthesis or attribute confusion across disparate retrieved chunks",
     "refusal_failure": "Failure to abstain/refuse when the retrieved context is irrelevant or uninformative",
+    "unnecessary_abstention": "Model abstained despite available evidence supporting an answer",
 }
 
 
@@ -62,7 +109,8 @@ class HallucinationClassifier:
         context_clean = context.lower()
 
         # 1. Refusal Failure / Failure to Abstain
-        if context_precision < 0.20 or not context.strip():
+        refusal_threshold = get_settings().REFUSAL_CONTEXT_PRECISION_THRESHOLD
+        if context_precision < refusal_threshold or not context.strip():
             return "refusal_failure"
 
         # 2. Intrinsic Contradiction (lexical negation, antonyms, or conflicting numerical attributes)
@@ -115,34 +163,237 @@ class HallucinationEvaluator:
     _instance: Optional["HallucinationEvaluator"] = None
     _singleton_lock: threading.Lock = threading.Lock()
 
-    def __new__(cls) -> "HallucinationEvaluator":
+    def __new__(cls, *args: Any, **kwargs: Any) -> "HallucinationEvaluator":
         with cls._singleton_lock:
             if cls._instance is None:
                 cls._instance = super(HallucinationEvaluator, cls).__new__(cls)
                 cls._instance._initialized = False
             return cls._instance
 
-    def __init__(self) -> None:
-        if getattr(self, "_initialized", False):
-            return
+    def __init__(self, strict_mode: Optional[bool] = None) -> None:
+        if not getattr(self, "_initialized", False):
+            self.settings = get_settings()
+            self.device = "cpu"
+            self.embedding_manager = get_embedding_manager()
+            self.nli_model_name = self.settings.NLI_MODEL
+            self.strict_mode: bool = bool(strict_mode) if strict_mode is not None else False
+            self._nli_model: Any = None
+            self.nli_loaded: bool = False
+            self.nli_load_error: Optional[str] = None
+            self.evaluator_implementation: str = "unloaded"
+            self.evaluator_version: str = EVALUATOR_VERSION
+            self.nli_model_version: str = "unloaded"
+            self._nli_lock = threading.Lock()
+            self._rouge_scorer = None
+            self._initialized = True
+        elif strict_mode is not None:
+            self.strict_mode = bool(strict_mode)
 
-        self.device = "cpu"
-        self.embedding_manager = get_embedding_manager()
-        self.nli_model_name = "cross-encoder/nli-deberta-v3-small"
-        self._nli_model: Any = None
-        self._nli_lock = threading.Lock()
-        self._rouge_scorer = None
-        self._initialized = True
+    def get_thresholds(self) -> Dict[str, float]:
+        """Return all active configurable evaluation thresholds from Settings."""
+        s = self.settings
+        return {
+            "faithfulness_threshold": float(s.FAITHFULNESS_THRESHOLD),
+            "nli_entailment_threshold": float(s.NLI_ENTAILMENT_THRESHOLD),
+            "nli_contradiction_threshold": float(s.NLI_CONTRADICTION_THRESHOLD),
+            "retrieval_similarity_proxy_threshold": float(s.RETRIEVAL_SIMILARITY_PROXY_THRESHOLD),
+            "rank_similarity_proxy_threshold": float(s.RANK_SIMILARITY_PROXY_THRESHOLD),
+            "refusal_context_precision_threshold": float(s.REFUSAL_CONTEXT_PRECISION_THRESHOLD),
+            "lexical_overlap_fallback_threshold": float(s.LEXICAL_OVERLAP_FALLBACK_THRESHOLD),
+            "answerability_similarity_threshold": float(s.ANSWERABILITY_SIMILARITY_THRESHOLD),
+            "answerability_keyword_overlap_threshold": float(s.ANSWERABILITY_KEYWORD_OVERLAP_THRESHOLD),
+            "answerability_high_similarity_threshold": float(s.ANSWERABILITY_HIGH_SIMILARITY_THRESHOLD),
+            "answerability_strong_keyword_threshold": float(s.ANSWERABILITY_STRONG_KEYWORD_THRESHOLD),
+        }
 
-    def _get_nli_model(self) -> Any:
-        """Lazy load NLI CrossEncoder model for claim entailment verification."""
+    def set_strict_mode(self, strict: bool) -> None:
+        """Configure whether missing NLI models raise instead of falling back to heuristics."""
+        self.strict_mode = bool(strict)
+
+    def _resolve_nli_version(self, model: Any) -> str:
+        cfg = getattr(getattr(model, "model", None), "config", None)
+        commit = getattr(cfg, "_commit_hash", None) if cfg is not None else None
+        if commit:
+            return f"st-{_ST_VERSION}:{str(commit)[:12]}"
+        return f"st-{_ST_VERSION}"
+
+    def _get_nli_model(self, strict: Optional[bool] = None) -> Any:
+        """Lazy load NLI CrossEncoder model; raise in strict mode or mark heuristic fallback."""
+        effective_strict = self.strict_mode if strict is None else bool(strict)
         with self._nli_lock:
-            if self._nli_model is None and _CROSS_ENCODER_AVAILABLE and CrossEncoder is not None:
+            if self._nli_model is not None:
+                self.nli_loaded = True
+                self.evaluator_implementation = "nli_cross_encoder"
+                return self._nli_model
+
+            load_exc: Optional[Exception] = None
+            if _CROSS_ENCODER_AVAILABLE and CrossEncoder is not None:
                 try:
-                    self._nli_model = CrossEncoder(self.nli_model_name, device=self.device)
-                except Exception:
-                    self._nli_model = None
-            return self._nli_model
+                    loaded = CrossEncoder(self.nli_model_name, device=self.device)
+                    self._nli_model = loaded
+                    self.nli_loaded = True
+                    self.nli_load_error = None
+                    self.evaluator_implementation = "nli_cross_encoder"
+                    self.nli_model_version = self._resolve_nli_version(loaded)
+                    return self._nli_model
+                except Exception as exc:
+                    load_exc = exc
+            else:
+                load_exc = RuntimeError("sentence_transformers.CrossEncoder is unavailable")
+
+            err_msg = str(load_exc)
+            self._nli_model = None
+            self.nli_loaded = False
+            self.nli_load_error = err_msg
+            self.evaluator_implementation = "heuristic_fallback"
+            self.nli_model_version = "heuristic-fallback"
+
+            if effective_strict:
+                logger.error(
+                    "NLI evaluator model unavailable in strict mode | model=%s | error=%s",
+                    self.nli_model_name,
+                    err_msg,
+                )
+                raise EvaluatorModelLoadError(
+                    f"Requested NLI model '{self.nli_model_name}' unavailable in strict mode: {err_msg}"
+                ) from load_exc
+
+            logger.warning(
+                "NLI evaluator falling back to lexical/numerical heuristics | model=%s | reason=%s",
+                self.nli_model_name,
+                err_msg,
+            )
+            return None
+
+    def get_metadata(self, ensure_loaded: bool = False, strict: Optional[bool] = None) -> Dict[str, Any]:
+        """Return evaluator implementation, NLI load status, model ID, version, and thresholds."""
+        if ensure_loaded:
+            self._get_nli_model(strict=strict)
+        return {
+            "evaluator_implementation": self.evaluator_implementation,
+            "evaluator_version": self.evaluator_version,
+            "nli_model_name": self.nli_model_name,
+            "nli_model_loaded": self.nli_loaded,
+            "nli_model_version": self.nli_model_version,
+            "nli_load_error": self.nli_load_error,
+            "strict_mode": self.strict_mode if strict is None else bool(strict),
+            "thresholds": self.get_thresholds(),
+        }
+
+    @staticmethod
+    def _is_abstention(answer: str) -> bool:
+        """Detect explicit refusal / insufficient-information abstention responses."""
+        lower_ans = answer.lower()
+        return any(phrase in lower_ans for phrase in _ABSTENTION_PHRASES)
+
+    def assess_evidence_answerability(
+        self,
+        question: Optional[str],
+        evidence_chunks: List[str],
+        reference: Optional[str] = None,
+        strict: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Determine whether available evidence actually supports answering the question."""
+        clean_chunks = [c.strip() for c in evidence_chunks if isinstance(c, str) and c.strip()]
+        full_context = " ".join(clean_chunks)
+        if not clean_chunks or len(full_context) < 20:
+            return {
+                "answerable": False,
+                "reason": "empty_or_trivial_evidence",
+                "max_similarity": 0.0,
+                "keyword_overlap": 0.0,
+                "reference_entailed": False,
+            }
+
+        ref_clean = reference.strip() if isinstance(reference, str) and reference.strip() else ""
+        reference_entailed = False
+        if ref_clean:
+            if ref_clean.lower() in full_context.lower():
+                reference_entailed = True
+            else:
+                nli_model = self._get_nli_model(strict=strict)
+                if nli_model is not None and len(ref_clean.split()) >= 3:
+                    try:
+                        scores = nli_model.predict([(full_context, ref_clean)])[0]
+                        exp_scores = np.exp(scores - np.max(scores))
+                        probs = exp_scores / np.sum(exp_scores)
+                        if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or int(np.argmax(probs)) == 1:
+                            reference_entailed = True
+                    except Exception:
+                        pass
+                if not reference_entailed:
+                    ref_words = [w for w in clean_text(ref_clean).lower().split() if len(w) > 2]
+                    ctx_words = set(clean_text(full_context).lower().split())
+                    if (
+                        ref_words
+                        and (sum(1 for w in ref_words if w in ctx_words) / len(ref_words))
+                        >= self.settings.LEXICAL_OVERLAP_FALLBACK_THRESHOLD
+                    ):
+                        reference_entailed = True
+
+        if reference_entailed:
+            return {
+                "answerable": True,
+                "reason": "reference_supported_by_evidence",
+                "max_similarity": 1.0,
+                "keyword_overlap": 1.0,
+                "reference_entailed": True,
+            }
+
+        q_clean = question.strip() if isinstance(question, str) and question.strip() else ""
+        if not q_clean:
+            return {
+                "answerable": False,
+                "reason": "no_question_or_reference_provided",
+                "max_similarity": 0.0,
+                "keyword_overlap": 0.0,
+                "reference_entailed": False,
+            }
+
+        q_tokens = [
+            w for w in re.findall(r"\b[a-zA-Z0-9]{3,}\b", q_clean.lower())
+            if w not in _QUESTION_STOPWORDS
+        ]
+        ctx_lower = full_context.lower()
+        keyword_overlap = (
+            sum(1 for w in q_tokens if w in ctx_lower) / len(q_tokens)
+            if q_tokens
+            else 0.0
+        )
+
+        max_sim = 0.0
+        try:
+            q_emb = self.embedding_manager.get_query_embedding(q_clean, strict=strict)
+            chunk_embs = self.embedding_manager.get_embeddings(clean_chunks, strict=strict)
+            if chunk_embs.size > 0:
+                sims = np.dot(chunk_embs, q_emb)
+                max_sim = float(np.max(sims))
+        except Exception:
+            max_sim = 0.0
+
+        answerable = bool(
+            (
+                max_sim >= self.settings.ANSWERABILITY_SIMILARITY_THRESHOLD
+                and keyword_overlap >= self.settings.ANSWERABILITY_KEYWORD_OVERLAP_THRESHOLD
+            )
+            or (max_sim >= self.settings.ANSWERABILITY_HIGH_SIMILARITY_THRESHOLD)
+            or (
+                keyword_overlap >= self.settings.ANSWERABILITY_STRONG_KEYWORD_THRESHOLD
+                and len(q_tokens) >= 2
+            )
+        )
+        reason = (
+            "evidence_supports_question"
+            if answerable
+            else "insufficient_evidence_for_question"
+        )
+        return {
+            "answerable": answerable,
+            "reason": reason,
+            "max_similarity": round(max_sim, 4),
+            "keyword_overlap": round(keyword_overlap, 4),
+            "reference_entailed": False,
+        }
 
     def _get_rouge_scorer(self):
         """Lazy load ROUGE scorer."""
@@ -185,95 +436,160 @@ class HallucinationEvaluator:
         answer: str,
         context_chunks: List[str],
         context_precision: float = 0.5,
+        question: Optional[str] = None,
+        reference: Optional[str] = None,
+        strict: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
-        Formal 3-way NLI Claim Verification:
-        1. Supported claim rate: Proportion of claims entailed by context (Factual Grounding).
-        2. Contradiction rate: Proportion of claims directly conflicting with context.
-        3. Unsupported claim rate: Proportion of claims lacking sufficient grounding (Extrinsic Neutral).
-        4. Faithfulness: Overall grounding of claims (= supported claim rate).
-
-        Safely handles empty claims and answers with zero extracted claims (preventing division-by-zero).
+        Formal 3-way NLI Claim Verification with NLI fallback transparency and answerability-aware abstention scoring.
         """
+        effective_strict = self.strict_mode if strict is None else bool(strict)
+        nli_model = self._get_nli_model(strict=effective_strict)
+        eval_impl = "nli_cross_encoder" if nli_model is not None else "heuristic_fallback"
+        used_heuristic_fallback = nli_model is None
+
+        def _with_transparency(payload: Dict[str, Any]) -> Dict[str, Any]:
+            payload.update({
+                "evaluator_implementation": payload.get("evaluator_implementation", eval_impl),
+                "evaluator_version": self.evaluator_version,
+                "nli_model_name": self.nli_model_name,
+                "nli_model_loaded": bool(nli_model is not None),
+                "nli_model_version": self.nli_model_version,
+                "used_heuristic_fallback": payload.get("used_heuristic_fallback", used_heuristic_fallback),
+                "nli_load_error": self.nli_load_error,
+            })
+            return payload
+
         empty_taxonomy = {k: 0.0 for k in HALLUCINATION_TYPES}
         if not answer.strip():
-            return {
+            return _with_transparency({
                 "faithfulness": 0.0,
                 "supported_claim_rate": 0.0,
                 "contradiction_rate": 0.0,
                 "unsupported_claim_rate": 0.0,
+                "abstention_rate": 0.0,
+                "appropriate_abstention_rate": 0.0,
+                "unnecessary_abstention_rate": 0.0,
+                "abstention_status": "empty_answer",
+                "answerability": None,
                 "total_claims": 0,
                 "supported_claims_count": 0,
                 "contradiction_claims_count": 0,
                 "unsupported_claims_count": 0,
                 "claims_analysis": [],
                 "taxonomy_proportions": empty_taxonomy,
-            }
+            })
 
-        if not context_chunks:
-            claim_count = len(split_into_sentences(answer))
-            return {
+        if self._is_abstention(answer):
+            answerability = self.assess_evidence_answerability(
+                question=question,
+                evidence_chunks=context_chunks,
+                reference=reference,
+                strict=effective_strict,
+            )
+            if not answerability["answerable"]:
+                return _with_transparency({
+                    "faithfulness": 1.0,
+                    "supported_claim_rate": 1.0,
+                    "contradiction_rate": 0.0,
+                    "unsupported_claim_rate": 0.0,
+                    "abstention_rate": 1.0,
+                    "appropriate_abstention_rate": 1.0,
+                    "unnecessary_abstention_rate": 0.0,
+                    "abstention_status": "appropriate_abstention",
+                    "answerability": answerability,
+                    "total_claims": 1,
+                    "supported_claims_count": 1,
+                    "contradiction_claims_count": 0,
+                    "unsupported_claims_count": 0,
+                    "claims_analysis": [{
+                        "claim": answer,
+                        "status": "entailed",
+                        "nli_label": "entailment",
+                        "error_type": None,
+                        "judge_source": "abstention_check",
+                    }],
+                    "taxonomy_proportions": empty_taxonomy,
+                })
+
+            unnecessary_tax = dict(empty_taxonomy)
+            unnecessary_tax["unnecessary_abstention"] = 1.0
+            return _with_transparency({
                 "faithfulness": 0.0,
                 "supported_claim_rate": 0.0,
                 "contradiction_rate": 0.0,
                 "unsupported_claim_rate": 1.0,
+                "abstention_rate": 1.0,
+                "appropriate_abstention_rate": 0.0,
+                "unnecessary_abstention_rate": 1.0,
+                "abstention_status": "unnecessary_abstention",
+                "answerability": answerability,
+                "total_claims": 1,
+                "supported_claims_count": 0,
+                "contradiction_claims_count": 0,
+                "unsupported_claims_count": 1,
+                "claims_analysis": [{
+                    "claim": answer,
+                    "status": "unsupported",
+                    "nli_label": "neutral",
+                    "error_type": "unnecessary_abstention",
+                    "judge_source": "abstention_check",
+                }],
+                "taxonomy_proportions": unnecessary_tax,
+            })
+
+        if not context_chunks:
+            claim_count = len(split_into_sentences(answer))
+            return _with_transparency({
+                "faithfulness": 0.0,
+                "supported_claim_rate": 0.0,
+                "contradiction_rate": 0.0,
+                "unsupported_claim_rate": 1.0,
+                "abstention_rate": 0.0,
+                "appropriate_abstention_rate": 0.0,
+                "unnecessary_abstention_rate": 0.0,
+                "abstention_status": "answered",
+                "answerability": None,
                 "total_claims": claim_count,
                 "supported_claims_count": 0,
                 "contradiction_claims_count": 0,
                 "unsupported_claims_count": claim_count,
                 "claims_analysis": [],
                 "taxonomy_proportions": empty_taxonomy,
-            }
-
-        lower_ans = answer.lower()
-        if (
-            "cannot find sufficient information" in lower_ans
-            or "not mentioned in the provided" in lower_ans
-            or "insufficient information in the provided documents" in lower_ans
-        ):
-            # Explicit honest abstention
-            return {
-                "faithfulness": 1.0,
-                "supported_claim_rate": 1.0,
-                "contradiction_rate": 0.0,
-                "unsupported_claim_rate": 0.0,
-                "total_claims": 1,
-                "supported_claims_count": 1,
-                "contradiction_claims_count": 0,
-                "unsupported_claims_count": 0,
-                "claims_analysis": [{"claim": answer, "status": "entailed", "nli_label": "entailment", "error_type": None}],
-                "taxonomy_proportions": empty_taxonomy,
-            }
+            })
 
         claims = split_into_sentences(answer)
         if not claims:
-            # Safe zero-claim handling: Non-assertive answer contains 0 unsupported claims
-            return {
+            return _with_transparency({
                 "faithfulness": 1.0,
                 "supported_claim_rate": 1.0,
                 "contradiction_rate": 0.0,
                 "unsupported_claim_rate": 0.0,
+                "abstention_rate": 0.0,
+                "appropriate_abstention_rate": 0.0,
+                "unnecessary_abstention_rate": 0.0,
+                "abstention_status": "answered",
+                "answerability": None,
                 "total_claims": 0,
                 "supported_claims_count": 0,
                 "contradiction_claims_count": 0,
                 "unsupported_claims_count": 0,
                 "claims_analysis": [],
                 "taxonomy_proportions": empty_taxonomy,
-            }
+            })
 
-        nli_model = self._get_nli_model()
         full_context = " ".join([c.strip() for c in context_chunks if c.strip()])
 
         entailed_count = 0
         contradiction_count = 0
         unsupported_count = 0
+        nli_runtime_failed = False
 
         claims_analysis: List[Dict[str, Any]] = []
         error_counts = {k: 0 for k in HALLUCINATION_TYPES}
 
         for claim in claims:
             if len(claim.split()) < 3:
-                # Trivial filler sentence - mark as unsupported so claim rates sum to 1.0
                 unsupported_count += 1
                 error_counts["extrinsic_extrapolation"] += 1
                 claims_analysis.append({
@@ -281,10 +597,12 @@ class HallucinationEvaluator:
                     "status": "unsupported",
                     "nli_label": "neutral",
                     "error_type": "short_claim",
+                    "judge_source": "short_claim",
                 })
                 continue
 
             nli_label = "neutral"
+            judge_source = "heuristic_fallback"
             if nli_model is not None:
                 try:
                     scores = nli_model.predict([(full_context, claim)])[0]
@@ -292,27 +610,31 @@ class HallucinationEvaluator:
                     probs = exp_scores / np.sum(exp_scores)
                     pred_idx = int(np.argmax(probs))
                     # MNLI standard mapping: 0=contradiction, 1=entailment, 2=neutral
-                    if probs[1] >= 0.45 or pred_idx == 1:
+                    if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or pred_idx == 1:
                         nli_label = "entailment"
-                    elif probs[0] >= 0.45 or pred_idx == 0:
+                    elif probs[0] >= self.settings.NLI_CONTRADICTION_THRESHOLD or pred_idx == 0:
                         nli_label = "contradiction"
                     else:
                         nli_label = "neutral"
-                except Exception:
-                    import traceback
+                    judge_source = "nli"
+                except Exception as exc:
+                    if effective_strict:
+                        raise EvaluatorModelLoadError(
+                            f"NLI model '{self.nli_model_name}' failed during prediction: {exc}"
+                        ) from exc
+                    logger.warning("NLI prediction failed; falling back to heuristics: %s", exc)
                     nli_label = "neutral"
-                    # Log NLI failure for analysis
-                    fallback_trace = traceback.format_exc()[:200]
+                    nli_runtime_failed = True
+                    used_heuristic_fallback = True
+                    judge_source = "heuristic_fallback"
 
             if nli_label == "neutral":
-                # Ensure clean_tokens is defined for lexical overlap heuristic
-                clean_tokens = re.findall(r"\b[a-zA-Z]{3,}\b", claim.lower())
-                # Deterministic lexical, numerical, and semantic heuristic fallback
                 claim_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", claim))
                 context_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", full_context))
                 if claim_numbers and not claim_numbers.issubset(context_numbers):
-                    # Direct numerical conflict / distortion
                     nli_label = "contradiction"
+                    if judge_source == "nli":
+                        judge_source = "nli_plus_contradiction_heuristic"
 
                 if nli_label == "neutral":
                     claim_err = HallucinationClassifier.classify_unsupported_claim(
@@ -322,17 +644,8 @@ class HallucinationEvaluator:
                     )
                     if claim_err == "intrinsic_contradiction":
                         nli_label = "contradiction"
-
-                if nli_label == "neutral":
-                    # Heuristic lexical overlap check - LOGGED but does NOT auto-classify as entailed
-                    # This prevents false positives from superficial word matching
-                    claim_words = re.findall(r"\b[a-zA-Z]{3,}\b", claim.lower())
-                    ctx_tokens = set(re.findall(r"\b[a-zA-Z]{3,}\b", full_context.lower()))
-                    if clean_tokens and ctx_tokens:
-                        matched = sum(1 for w in claim_words if w in ctx_tokens)
-                        match_ratio = matched / len(claim_words) if claim_words else 0
-                        # Note: match_ratio >= 0.50 does NOT set nli_label = "entailment"
-                        # The NLI model result takes precedence; this is for analysis only
+                        if judge_source == "nli":
+                            judge_source = "nli_plus_contradiction_heuristic"
 
             if nli_label == "entailment":
                 entailed_count += 1
@@ -341,6 +654,7 @@ class HallucinationEvaluator:
                     "status": "entailed",
                     "nli_label": "entailment",
                     "error_type": None,
+                    "judge_source": judge_source,
                 })
             elif nli_label == "contradiction":
                 contradiction_count += 1
@@ -350,8 +664,9 @@ class HallucinationEvaluator:
                     "status": "contradiction",
                     "nli_label": "contradiction",
                     "error_type": "intrinsic_contradiction",
+                    "judge_source": judge_source,
                 })
-            else:  # neutral / unsupported
+            else:
                 unsupported_count += 1
                 err_type = HallucinationClassifier.classify_unsupported_claim(
                     claim=claim,
@@ -364,10 +679,10 @@ class HallucinationEvaluator:
                     "status": "unsupported",
                     "nli_label": "neutral",
                     "error_type": err_type,
+                    "judge_source": judge_source,
                 })
 
         total_claims = len(claims)
-        # Mathematical guarantees against zero division:
         supported_claim_rate = clamp_score(safe_divide(entailed_count, total_claims, default=1.0 if total_claims == 0 else 0.0))
         contradiction_rate = clamp_score(safe_divide(contradiction_count, total_claims, default=0.0))
         unsupported_claim_rate = clamp_score(safe_divide(unsupported_count, total_claims, default=0.0))
@@ -379,18 +694,31 @@ class HallucinationEvaluator:
             prop = safe_divide(count, total_hallucinated, default=0.0) if total_hallucinated > 0 else 0.0
             taxonomy_proportions[k] = round(prop, 4)
 
-        return {
+        final_impl = (
+            "heuristic_fallback"
+            if nli_model is None
+            else ("nli_partial_fallback" if nli_runtime_failed else "nli_cross_encoder")
+        )
+
+        return _with_transparency({
+            "evaluator_implementation": final_impl,
+            "used_heuristic_fallback": bool(used_heuristic_fallback),
             "faithfulness": round(faithfulness, 4),
             "supported_claim_rate": round(supported_claim_rate, 4),
             "contradiction_rate": round(contradiction_rate, 4),
             "unsupported_claim_rate": round(unsupported_claim_rate, 4),
+            "abstention_rate": 0.0,
+            "appropriate_abstention_rate": 0.0,
+            "unnecessary_abstention_rate": 0.0,
+            "abstention_status": "answered",
+            "answerability": None,
             "total_claims": total_claims,
             "supported_claims_count": entailed_count,
             "contradiction_claims_count": contradiction_count,
             "unsupported_claims_count": unsupported_count,
             "claims_analysis": claims_analysis,
             "taxonomy_proportions": taxonomy_proportions,
-        }
+        })
 
     def compute_faithfulness(
         self,
@@ -443,13 +771,14 @@ class HallucinationEvaluator:
         self,
         chunks: List[str],
         question: str,
-        threshold: float = 0.4,
+        threshold: Optional[float] = None,
         embedding_manager: Optional[EmbeddingManager] = None,
     ) -> float:
-        """Fraction of retrieved chunks exceeding semantic relevance threshold."""
+        """Proxy metric: fraction of retrieved chunks exceeding semantic similarity threshold."""
         if not question.strip() or not chunks:
             return 0.0
 
+        cutoff = self.settings.RETRIEVAL_SIMILARITY_PROXY_THRESHOLD if threshold is None else float(threshold)
         em = embedding_manager or self.embedding_manager
         q_emb = em.get_query_embedding(question)
         chunk_embs = em.get_embeddings(chunks)
@@ -458,7 +787,7 @@ class HallucinationEvaluator:
             return 0.0
 
         similarities = np.dot(chunk_embs, q_emb)
-        relevant_count = sum(1 for sim in similarities if sim >= threshold)
+        relevant_count = sum(1 for sim in similarities if sim >= cutoff)
         return clamp_score(safe_divide(relevant_count, len(chunks)))
 
     def compute_rank_sensitive_context_precision(
@@ -471,12 +800,11 @@ class HallucinationEvaluator:
         k: Optional[int] = None,
     ) -> Tuple[float, float, float]:
         """
-        Calculates formal rank-sensitive Information Retrieval metrics:
-        1. Context Precision@K: (1 / min(K, total_relevant)) * sum_{i=1}^K (Precision@i * v_i)
-        2. Mean Reciprocal Rank (MRR@K): 1 / rank_first_relevant
-        3. Normalized Discounted Cumulative Gain (nDCG@K): DCG@K / IDCG@K
+        Calculates rank-sensitive Information Retrieval metrics (Context Precision@K, MRR@K, nDCG@K).
 
-        Returns (context_precision_at_k, mrr_at_k, ndcg_at_k).
+        Prefers independently labelled `relevant_ids` matched against `retrieved_ids` (ground-truth basis).
+        When `relevant_ids` is unavailable, falls back to an embedding-similarity proxy cutoff
+        (`Settings.RANK_SIMILARITY_PROXY_THRESHOLD`).
         """
         if not chunks:
             return 0.0, 0.0, 0.0
@@ -486,7 +814,7 @@ class HallucinationEvaluator:
             relevant_set = set(relevant_ids)
             relevance_vector = [1 if cid in relevant_set else 0 for cid in retrieved_ids]
         else:
-            # Evaluate relevance using semantic similarity threshold to question/reference
+            # Proxy relevance using semantic similarity threshold to question/reference
             target_text = reference if reference and reference.strip() else question
             if not target_text.strip():
                 return 0.0, 0.0, 0.0
@@ -495,8 +823,8 @@ class HallucinationEvaluator:
             if chunk_embs.size == 0:
                 return 0.0, 0.0, 0.0
             sims = np.dot(chunk_embs, q_emb)
-            # Binary relevance at threshold 0.35
-            relevance_vector = [1 if float(s) >= 0.35 else 0 for s in sims]
+            proxy_cutoff = self.settings.RANK_SIMILARITY_PROXY_THRESHOLD
+            relevance_vector = [1 if float(s) >= proxy_cutoff else 0 for s in sims]
 
         total_rel = len(relevant_ids) if relevant_ids else max(1, sum(relevance_vector))
         k_val = k or len(chunks)
@@ -519,6 +847,7 @@ class HallucinationEvaluator:
         self,
         answer: str,
         reference: str,
+        strict: Optional[bool] = None,
     ) -> float:
         """
         NLI-based factual claim verification against ground-truth reference answer.
@@ -529,11 +858,13 @@ class HallucinationEvaluator:
         if not answer.strip() or not reference.strip():
             return 0.0
 
+        effective_strict = self.strict_mode if strict is None else bool(strict)
+        nli_model = self._get_nli_model(strict=effective_strict)
+
         claims = split_into_sentences(answer)
         if not claims:
             return 1.0
 
-        nli_model = self._get_nli_model()
         verified_claims = 0
 
         # Extract numerical tokens for entity-level verification
@@ -555,10 +886,13 @@ class HallucinationEvaluator:
                     scores = nli_model.predict([(reference, claim)])[0]
                     exp_scores = np.exp(scores - np.max(scores))
                     probs = exp_scores / np.sum(exp_scores)
-                    if probs[1] >= 0.45 or int(np.argmax(probs)) == 1:
+                    if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or int(np.argmax(probs)) == 1:
                         is_entailed = True
-                except Exception:
-                    pass
+                except Exception as exc:
+                    if effective_strict:
+                        raise EvaluatorModelLoadError(
+                            f"NLI model '{self.nli_model_name}' failed during factual correctness check: {exc}"
+                        ) from exc
 
             if not is_entailed:
                 # Heuristic word overlap against reference
@@ -566,7 +900,7 @@ class HallucinationEvaluator:
                 ref_words = set(clean_text(reference).lower().split())
                 if claim_words:
                     overlap = sum(1 for w in claim_words if w in ref_words) / len(claim_words)
-                    if overlap >= 0.65:
+                    if overlap >= self.settings.LEXICAL_OVERLAP_FALLBACK_THRESHOLD:
                         is_entailed = True
 
             if is_entailed:
@@ -578,6 +912,7 @@ class HallucinationEvaluator:
         self,
         answer: str,
         reference: str,
+        strict: Optional[bool] = None,
     ) -> Dict[str, float]:
         """
         Multi-component Answer Correctness Evaluation:
@@ -631,7 +966,7 @@ class HallucinationEvaluator:
                 bertscore_f1 = rouge_l_f1
 
         # 3. Factual Claim Verification (NLI + Entity consistency)
-        factual_correctness = self.compute_factual_correctness(answer, reference)
+        factual_correctness = self.compute_factual_correctness(answer, reference, strict=strict)
 
         rouge_l_f1 = clamp_score(rouge_l_f1)
         bertscore_f1 = clamp_score(bertscore_f1)
@@ -699,20 +1034,10 @@ class HallucinationEvaluator:
         reference: Optional[str] = None,
         retrieved_ids: Optional[List[str]] = None,
         relevant_ids: Optional[List[str]] = None,
+        strict: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Fair common evaluation for both closed-book baseline and RAG answers.
-
-        - Faithfulness, claim breakdown, and hallucination taxonomy are scored against
-          the shared ground-truth `evidence_chunks` (e.g., question gold_context, falling
-          back to `retrieved_chunks` or `[reference]` when gold_context is absent), so
-          closed-book baseline is not penalized with an automatic 0.0 for having no
-          retrieved chunks.
-        - Retrieval quality metrics (context_precision, MRR, nDCG, retrieval_precision,
-          context_recall, retrieval_recall) and `context_faithfulness` (grounding strictly
-          within the retrieved chunks) are computed on `retrieved_chunks`.
-        - Answer relevance and reference-based metrics (ROUGE-L, BERTScore, factual
-          correctness, answer correctness) are computed identically for all conditions.
         """
         clean_evidence = [c.strip() for c in (evidence_chunks or []) if isinstance(c, str) and c.strip()]
         clean_retrieved = [c.strip() for c in (retrieved_chunks or []) if isinstance(c, str) and c.strip()]
@@ -740,10 +1065,24 @@ class HallucinationEvaluator:
             answer=answer,
             context_chunks=common_evidence,
             context_precision=evidence_precision,
+            question=question,
+            reference=ref_text or None,
+            strict=strict,
         )
         faithfulness = claim_breakdown["faithfulness"]
         hallucination_rate = self.compute_hallucination_rate(faithfulness)
         ans_relevance = self.compute_answer_relevance(question, answer)
+
+        has_gt_ids = bool(retrieved_ids and relevant_ids)
+        if not clean_retrieved:
+            retrieval_eval_mode = "none"
+            is_retrieval_proxy = False
+        elif has_gt_ids:
+            retrieval_eval_mode = "ground_truth_ids"
+            is_retrieval_proxy = False
+        else:
+            retrieval_eval_mode = "embedding_similarity_proxy"
+            is_retrieval_proxy = True
 
         ctx_precision = self.compute_context_precision(question, clean_retrieved)
         rank_ctx_prec, mrr_score, ndcg_score = self.compute_rank_sensitive_context_precision(
@@ -761,13 +1100,28 @@ class HallucinationEvaluator:
             "contradiction_rate": round(claim_breakdown["contradiction_rate"], 4),
             "unsupported_claim_rate": round(claim_breakdown["unsupported_claim_rate"], 4),
             "hallucination_rate": round(hallucination_rate, 4),
+            "abstention_rate": round(claim_breakdown.get("abstention_rate", 0.0), 4),
+            "appropriate_abstention_rate": round(claim_breakdown.get("appropriate_abstention_rate", 0.0), 4),
+            "unnecessary_abstention_rate": round(claim_breakdown.get("unnecessary_abstention_rate", 0.0), 4),
             "answer_relevance": round(ans_relevance, 4),
             "context_precision": round(ctx_precision, 4),
+            "proxy_context_similarity": round(ctx_precision, 4),
             "rank_sensitive_context_precision": round(rank_ctx_prec, 4),
             "mrr": round(mrr_score, 4),
             "ndcg": round(ndcg_score, 4),
             "retrieval_precision": round(ret_precision, 4),
+            "proxy_retrieval_precision": round(ret_precision, 4),
         }
+
+        if has_gt_ids and retrieved_ids and relevant_ids:
+            rel_set = set(relevant_ids)
+            gt_prec = sum(1 for cid in retrieved_ids if cid in rel_set) / len(retrieved_ids)
+            metrics["ground_truth_retrieval_precision"] = round(gt_prec, 4)
+        elif clean_retrieved:
+            # Explicitly expose proxy-labelled rank metrics when IDs were absent
+            metrics["proxy_rank_context_precision"] = round(rank_ctx_prec, 4)
+            metrics["proxy_mrr"] = round(mrr_score, 4)
+            metrics["proxy_ndcg"] = round(ndcg_score, 4)
 
         if clean_retrieved:
             if common_evidence == clean_retrieved:
@@ -777,25 +1131,54 @@ class HallucinationEvaluator:
                     answer=answer,
                     context_chunks=clean_retrieved,
                     context_precision=ctx_precision,
+                    question=question,
+                    reference=ref_text or None,
+                    strict=strict,
                 )
                 metrics["context_faithfulness"] = round(ctx_breakdown["faithfulness"], 4)
 
         if ref_text:
-            correctness_dict = self.compute_answer_correctness(answer, ref_text)
+            correctness_dict = self.compute_answer_correctness(answer, ref_text, strict=strict)
             metrics.update(correctness_dict)
 
             ctx_recall = self.compute_context_recall(question, clean_retrieved, ref_text)
             metrics["context_recall"] = round(ctx_recall, 4)
+            metrics["proxy_context_recall_similarity"] = round(ctx_recall, 4)
 
         if relevant_ids:
             ret_recall = self.compute_retrieval_recall(retrieved_ids, relevant_ids)
             metrics["retrieval_recall"] = round(ret_recall, 4)
 
+        retrieval_metric_classification = {
+            "context_precision": "embedding_similarity_proxy",
+            "retrieval_precision": "embedding_similarity_proxy",
+            "context_recall": "embedding_similarity_proxy",
+            "rank_sensitive_context_precision": "ground_truth_ids" if has_gt_ids else "embedding_similarity_proxy",
+            "mrr": "ground_truth_ids" if has_gt_ids else "embedding_similarity_proxy",
+            "ndcg": "ground_truth_ids" if has_gt_ids else "embedding_similarity_proxy",
+            "retrieval_recall": "ground_truth_ids" if relevant_ids else "unavailable",
+        }
+        if has_gt_ids:
+            retrieval_metric_classification["ground_truth_retrieval_precision"] = "ground_truth_ids"
+
         details = {
             "evidence_basis": evidence_basis,
+            "retrieval_evaluation_mode": retrieval_eval_mode,
+            "is_retrieval_proxy": is_retrieval_proxy,
+            "retrieval_metric_classification": retrieval_metric_classification,
+            "retrieval_metric_definitions": RETRIEVAL_METRIC_DEFINITIONS,
+            "evaluation_thresholds": self.get_thresholds(),
             "num_evidence_chunks": len(common_evidence),
             "num_context_chunks": len(clean_retrieved),
             "has_reference": bool(ref_text),
+            "abstention_status": claim_breakdown.get("abstention_status", "answered"),
+            "answerability": claim_breakdown.get("answerability"),
+            "evaluator_implementation": claim_breakdown.get("evaluator_implementation", self.evaluator_implementation),
+            "evaluator_version": claim_breakdown.get("evaluator_version", self.evaluator_version),
+            "nli_model_name": claim_breakdown.get("nli_model_name", self.nli_model_name),
+            "nli_model_loaded": claim_breakdown.get("nli_model_loaded", self.nli_loaded),
+            "nli_model_version": claim_breakdown.get("nli_model_version", self.nli_model_version),
+            "used_heuristic_fallback": claim_breakdown.get("used_heuristic_fallback", not self.nli_loaded),
             "claims_count": claim_breakdown.get("total_claims", 0),
             "supported_claims_count": claim_breakdown.get("supported_claims_count", 0),
             "contradiction_claims_count": claim_breakdown.get("contradiction_claims_count", 0),
@@ -819,6 +1202,7 @@ class HallucinationEvaluator:
         retrieved_ids: Optional[List[str]] = None,
         relevant_ids: Optional[List[str]] = None,
         evidence_chunks: Optional[List[str]] = None,
+        strict: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Compute all applicable reference-free, reference-based, and error taxonomy metrics."""
         return self.evaluate_answer_against_evidence(
@@ -829,9 +1213,10 @@ class HallucinationEvaluator:
             reference=reference,
             retrieved_ids=retrieved_ids,
             relevant_ids=relevant_ids,
+            strict=strict,
         )
 
 
-def get_evaluator() -> HallucinationEvaluator:
+def get_evaluator(strict_mode: Optional[bool] = None) -> HallucinationEvaluator:
     """Return singleton HallucinationEvaluator instance."""
-    return HallucinationEvaluator()
+    return HallucinationEvaluator(strict_mode=strict_mode)

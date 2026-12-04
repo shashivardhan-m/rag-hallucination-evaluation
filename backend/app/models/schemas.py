@@ -107,6 +107,7 @@ class AnswerResult(BaseModel):
     model: str
     backend: str
     retrieved_chunks: Optional[List[RetrievedChunk]] = None
+    token_usage: Optional[Dict[str, int]] = None
 
 
 class QARequest(BaseModel):

@@ -27,9 +27,12 @@ import numpy as np
 backend_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(backend_root))
 
+from app.config import get_settings
 from app.core.embeddings import get_embedding_manager
 from app.core.evaluator import get_evaluator
+from app.core.llm_client import LLMProviderError
 from app.core.rag_pipeline import get_rag_pipeline
+from app.core.reranker import get_reranker
 from app.core.vector_store import get_vector_store
 from app.utils.statistical_tests import (
     holm_bonferroni_correction,
@@ -40,7 +43,8 @@ from app.utils.statistical_tests import (
 EXPERIMENTS_DIR = backend_root / "data" / "experiments"
 BENCHMARK_DIR = backend_root / "data" / "benchmarks"
 
-FAITHFUL_THRESHOLD = 0.70
+FAITHFUL_THRESHOLD = get_settings().FAITHFULNESS_THRESHOLD
+_SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
 
 CONDITIONS: list[tuple[str, str, int, str, bool]] = [
     ("unaugmented_baseline", "Unaugmented Baseline (Closed-Book)", 0, "semantic", False),
@@ -50,6 +54,21 @@ CONDITIONS: list[tuple[str, str, int, str, bool]] = [
     ("hybrid_rag_k5", "Hybrid RAG (Dense+BM25, K=5)", 5, "hybrid", False),
     ("hybrid_reranker_k5", "Hybrid RAG + Cross-Encoder (K=5)", 5, "hybrid", True),
 ]
+
+
+def _sha256_json(payload: Any) -> str:
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _file_sha256(path: Path) -> str:
+    if not path.exists():
+        return "missing"
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class DiskCache:
@@ -65,25 +84,73 @@ class DiskCache:
     @staticmethod
     def make_key(
         question_id: str,
-        condition_key: str,
+        question: str,
+        benchmark: str,
+        dataset_version: str,
+        dataset_split: str,
+        gold_context: List[str],
+        reference: str,
+        condition: tuple[str, str, int, str, bool],
         backend: str,
         model: str,
         temperature: float,
-        question: str,
+        max_tokens: int,
+        strict_mode: bool,
+        embedding_metadata: Dict[str, Any],
+        reranker_metadata: Dict[str, Any],
+        evaluator_metadata: Dict[str, Any],
+        faithful_threshold: float,
     ) -> str:
-        payload = json.dumps(
-            {
-                "question_id": question_id,
-                "condition": condition_key,
+        cond_key, _cond_name, top_k, retrieval_mode, use_reranking = condition
+        bm25_w = get_settings().DEFAULT_BM25_WEIGHT if retrieval_mode == "hybrid" else 0.0
+        payload = {
+            "question_id": question_id,
+            "question": question,
+            "benchmark": benchmark,
+            "dataset_version": dataset_version,
+            "dataset_split": dataset_split,
+            "gold_context": gold_context,
+            "reference": reference,
+            "condition": cond_key,
+            "retrieval_config": {
+                "top_k": top_k,
+                "retrieval_mode": retrieval_mode,
+                "use_reranking": use_reranking,
+                "bm25_weight": bm25_w,
+                "question_isolation": True,
+            },
+            "llm_config": {
                 "backend": backend,
                 "model": model,
                 "temperature": float(temperature),
-                "question": question,
+                "max_tokens": int(max_tokens),
+                "strict_real_inference": bool(strict_mode),
             },
-            sort_keys=True,
-            ensure_ascii=False,
-        )
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            "embedding_config": {
+                "model_name": embedding_metadata.get("model_name"),
+                "version": embedding_metadata.get("version"),
+                "implementation": embedding_metadata.get("implementation"),
+                "is_fallback": embedding_metadata.get("is_fallback"),
+            },
+            "reranker_config": {
+                "model_name": reranker_metadata.get("model_name"),
+                "version": reranker_metadata.get("version"),
+                "implementation": reranker_metadata.get("implementation"),
+                "is_fallback": reranker_metadata.get("is_fallback"),
+            }
+            if use_reranking
+            else None,
+            "evaluation_config": {
+                "evaluator_implementation": evaluator_metadata.get("evaluator_implementation"),
+                "evaluator_version": evaluator_metadata.get("evaluator_version"),
+                "nli_model_name": evaluator_metadata.get("nli_model_name"),
+                "nli_model_version": evaluator_metadata.get("nli_model_version"),
+                "nli_model_loaded": evaluator_metadata.get("nli_model_loaded"),
+                "thresholds": evaluator_metadata.get("thresholds"),
+                "faithful_threshold": faithful_threshold,
+            },
+        }
+        return _sha256_json(payload)
 
     def _load(self) -> None:
         if not self.cache_file.exists():
@@ -149,11 +216,13 @@ def load_benchmark_items(
     return items
 
 
-def initialize_knowledge_base(items: list[dict[str, Any]]) -> None:
+def initialize_knowledge_base(items: list[dict[str, Any]], strict: bool = False) -> Dict[str, Any]:
     """Index benchmark gold-context passages into the vector store with question_id metadata."""
     vector_store = get_vector_store()
     vector_store.clear()
-    embedding_manager = get_embedding_manager()
+    embedding_manager = get_embedding_manager(strict_mode=strict)
+    embedding_metadata = embedding_manager.get_metadata(ensure_loaded=True, strict=strict)
+
     chunks: list[dict[str, Any]] = []
     for item_idx, it in enumerate(items):
         q_id = str(it.get("id") or f"q-{item_idx}")
@@ -174,11 +243,15 @@ def initialize_knowledge_base(items: list[dict[str, Any]]) -> None:
             })
     if not chunks:
         print("WARNING: no context chunks to index; RAG conditions will retrieve nothing.")
-        return
+        return embedding_metadata
     texts = [c["content"] for c in chunks]
-    embeddings = embedding_manager.get_embeddings(texts)
+    embeddings = embedding_manager.get_embeddings(texts, strict=strict)
     vector_store.add_chunks(chunks, embeddings, document_id="benchmark_corpus")
-    print(f"Indexed {len(chunks)} benchmark context passages into vector store.")
+    print(
+        f"Indexed {len(chunks)} benchmark context passages using "
+        f"{embedding_metadata['model_name']} ({embedding_metadata['implementation']})."
+    )
+    return embedding_metadata
 
 
 def run_condition(
@@ -190,22 +263,34 @@ def run_condition(
     reference: str,
     gold_context: Optional[List[str]],
     model_config: dict[str, Any],
+    strict: bool = False,
+    embedding_metadata: Optional[Dict[str, Any]] = None,
+    reranker_metadata: Optional[Dict[str, Any]] = None,
+    evaluator_metadata: Optional[Dict[str, Any]] = None,
+    faithful_threshold: Optional[float] = None,
 ) -> dict[str, Any]:
-    """Run a single retrieval condition for one question."""
+    """Run a single retrieval condition for one question and record full experiment metadata."""
     key, name, top_k, mode, rerank = condition
     gold_passages = _flatten_passages(gold_context)
+    relevant_ids = [f"{question_id}_gold_{idx}" for idx in range(len(gold_passages))]
     ref_clean = reference if reference and reference.strip() else None
+    f_threshold = float(get_settings().FAITHFULNESS_THRESHOLD if faithful_threshold is None else faithful_threshold)
+    bm25_w = float(get_settings().DEFAULT_BM25_WEIGHT) if mode == "hybrid" else 0.0
 
     if key == "unaugmented_baseline":
         ans_res = rag_pipeline.answer_standard(question, model_config=model_config)
         retrieved_chunks: list[Any] = []
         ctx_texts: list[str] = []
+        retrieved_ids: list[str] = []
         eval_out = evaluator.evaluate_answer_against_evidence(
             question=question,
             answer=ans_res.answer,
             evidence_chunks=gold_passages,
             retrieved_chunks=[],
             reference=ref_clean,
+            retrieved_ids=None,
+            relevant_ids=relevant_ids or None,
+            strict=strict,
         )
     else:
         ans_res = rag_pipeline.answer_with_rag(
@@ -218,25 +303,56 @@ def run_condition(
         )
         retrieved_chunks = list(ans_res.retrieved_chunks or [])
         ctx_texts = [c.content for c in retrieved_chunks]
+        retrieved_ids = [c.chunk_id for c in retrieved_chunks]
         eval_out = evaluator.evaluate_answer_against_evidence(
             question=question,
             answer=ans_res.answer,
             evidence_chunks=gold_passages if gold_passages else ctx_texts,
             retrieved_chunks=ctx_texts,
             reference=ref_clean,
+            retrieved_ids=retrieved_ids or None,
+            relevant_ids=relevant_ids or None,
+            strict=strict,
         )
 
     metrics = eval_out.get("metrics", {})
     f_score = float(metrics.get("faithfulness", 0.0))
-    b_flag = 1 if f_score >= FAITHFUL_THRESHOLD else 0
+    b_flag = 1 if f_score >= f_threshold else 0
+    details = eval_out.get("details", {})
+
+    emb_meta = embedding_metadata or {}
+    rr_meta = reranker_metadata or {}
+    ev_meta = evaluator_metadata or evaluator.get_metadata()
 
     return {
         "condition": key,
         "condition_name": name,
         "answer": ans_res.answer,
         "latency_ms": ans_res.latency_ms,
+        "token_usage": ans_res.token_usage,
         "model": ans_res.model,
         "backend": ans_res.backend,
+        "temperature": float(model_config.get("temperature", 0.0)),
+        "max_tokens": int(model_config.get("max_tokens", 256)),
+        "retrieval_parameters": {
+            "top_k": top_k,
+            "mode": mode,
+            "use_reranking": rerank,
+            "bm25_weight": bm25_w,
+            "question_isolation": True,
+        },
+        "embedding_model": emb_meta.get("model_name"),
+        "reranker_model": rr_meta.get("model_name") if rerank else None,
+        "evaluation_model": ev_meta.get("nli_model_name"),
+        "evaluation_version": ev_meta.get("evaluator_version"),
+        "evaluation_thresholds": details.get("evaluation_thresholds", ev_meta.get("thresholds", {})),
+        "fallback_status": {
+            "llm_is_simulation": ans_res.backend.lower() in _SIMULATION_BACKENDS,
+            "embedding_is_fallback": bool(emb_meta.get("is_fallback", False)),
+            "reranker_is_fallback": bool(rr_meta.get("is_fallback", False)) if rerank else False,
+            "evaluator_used_fallback": bool(details.get("used_heuristic_fallback", False)),
+        },
+        "errors": None,
         "retrieved_chunks": [
             {
                 "chunk_id": c.chunk_id,
@@ -253,7 +369,7 @@ def run_condition(
         "num_retrieved": len(retrieved_chunks),
         "metrics": metrics,
         "error_taxonomy": eval_out.get("error_taxonomy", {}),
-        "details": eval_out.get("details", {}),
+        "details": details,
         "faithfulness": f_score,
         "faithful_binary": b_flag,
     }
@@ -269,190 +385,356 @@ def run_experiment_suite(
     n_bootstraps: int = 2000,
     use_cache: bool = True,
     max_tokens: int = 256,
+    strict: Optional[bool] = None,
 ) -> dict[str, Any]:
     """Execute the full closed-book vs RAG evaluation on real benchmark data."""
+    settings = get_settings()
+    f_threshold = float(settings.FAITHFULNESS_THRESHOLD)
+    backend_norm = backend.lower().strip()
+    is_sim_backend = backend_norm in _SIMULATION_BACKENDS
+    effective_strict = (not is_sim_backend) if strict is None else bool(strict)
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    cache_file = output_dir.parent / "cache" / "llm_cache.jsonl"
-    cache = DiskCache(cache_file) if use_cache else None
-
-    items = load_benchmark_items(ragtruth_path, halueval_path, max_items=max_items)
-    if not items:
-        raise ValueError("No benchmark items loaded. Run prepare_real_benchmarks.py first.")
-
-    initialize_knowledge_base(items)
-
-    print("\n" + "=" * 75)
-    print(f"REAL-MODEL RAG HALLUCINATION EVALUATION (N = {len(items)} questions)")
-    print(f"Backend: {backend} | Model: {model} | Temperature: 0.0 (deterministic)")
-    print(f"Conditions: {[c[1] for c in CONDITIONS]}")
-    print(f"Caching: {cache_file.name if cache is not None else 'disabled'}")
-    print("=" * 75 + "\n")
-
-    rag_pipeline = get_rag_pipeline()
-    evaluator = get_evaluator()
-    model_config = {"backend": backend, "model": model, "temperature": 0.0, "max_tokens": max_tokens}
-
-    condition_keys = [c[0] for c in CONDITIONS]
-    condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
-    condition_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
-    question_ids: list[str] = []
-
+    out_summary_file = output_dir / "real_benchmark_summary.json"
     raw_file = output_dir / "real_benchmark_raw.jsonl"
-    with open(raw_file, "w", encoding="utf-8") as raw_handle:
-        for idx, it in enumerate(items):
-            q_id = str(it.get("id") or f"q-{idx}")
-            q_text = str(it.get("question", ""))
-            ref_text = str(it.get("ground_truth_answer", "") or "")
-            gold_ctx = _flatten_passages(it.get("gold_context", []))
-            question_ids.append(q_id)
 
-            per_condition: dict[str, Any] = {}
-            for condition in CONDITIONS:
-                key = condition[0]
-                cache_key = DiskCache.make_key(
-                    question_id=q_id,
-                    condition_key=key,
-                    backend=backend,
-                    model=model,
-                    temperature=float(model_config.get("temperature", 0.0)),
-                    question=q_text,
-                )
-                cached = cache.get(cache_key) if cache is not None else None
-                if cached is not None:
-                    result = dict(cached)
-                    result["cached"] = True
-                else:
-                    result = run_condition(
-                        rag_pipeline=rag_pipeline,
-                        evaluator=evaluator,
-                        condition=condition,
-                        question_id=q_id,
-                        question=q_text,
-                        reference=ref_text,
-                        gold_context=gold_ctx,
-                        model_config=model_config,
-                    )
-                    result["cached"] = False
-                    if cache is not None:
-                        cache.set(cache_key, result)
+    experiment_config_hash = "uninitialized"
+    controlled_settings: Dict[str, Any] = {
+        "llm_backend": backend_norm,
+        "llm_model": model,
+        "temperature": 0.0,
+        "max_tokens": max_tokens,
+        "strict_mode": effective_strict,
+        "faithful_threshold": f_threshold,
+    }
+    processed_count = 0
 
-                f_score = float(result.get("faithfulness", 0.0))
-                b_flag = int(result.get("faithful_binary", 1 if f_score >= FAITHFUL_THRESHOLD else 0))
-                condition_faithfulness[key].append(f_score)
-                condition_binary[key].append(b_flag)
-                per_condition[key] = result
-
-            raw_handle.write(
-                json.dumps(
-                    {
-                        "question_id": q_id,
-                        "question": q_text,
-                        "reference": ref_text,
-                        "gold_context": gold_ctx,
-                        "benchmark": it.get("benchmark", ""),
-                        "task": it.get("task", ""),
-                        "conditions": per_condition,
-                    },
-                    ensure_ascii=False,
-                )
-                + "\n"
+    try:
+        if effective_strict and is_sim_backend:
+            raise LLMProviderError(
+                "Simulation backend cannot be used when strict real-inference mode is active.",
+                provider=backend_norm,
+                model=model,
+                error_status="simulation_disallowed",
             )
-            if (idx + 1) % 25 == 0:
-                print(f"  Processed {idx + 1}/{len(items)} questions...")
 
-    print(f"Logged {len(items)} raw evaluation trials to: {raw_file}")
+        cache_file = output_dir.parent / "cache" / "llm_cache.jsonl"
+        cache = DiskCache(cache_file) if use_cache else None
 
-    # Statistical analysis
-    baseline_bin = condition_binary["unaugmented_baseline"]
-    mcnemar_p_values: list[float] = []
-    comparison_names: list[str] = []
-    results_summary: list[dict[str, Any]] = []
+        items = load_benchmark_items(ragtruth_path, halueval_path, max_items=max_items)
+        if not items:
+            raise ValueError("No benchmark items loaded. Run prepare_real_benchmarks.py first.")
 
-    for key in condition_keys:
-        f_scores = condition_faithfulness[key]
-        b_scores = condition_binary[key]
-        boot_res = question_clustered_bootstrap(question_ids, f_scores, n_bootstraps=n_bootstraps)
-        if key == "unaugmented_baseline":
-            mcn_res = {
-                "p_value": 1.0,
-                "statistic": 0.0,
-                "significant_at_05": False,
-                "contingency_table": {},
-            }
-        else:
-            mcn_res = mcnemar_test(b_scores, baseline_bin, b_scores)
-            mcnemar_p_values.append(mcn_res["p_value"])
-            comparison_names.append(key)
-
-        faith_mean = float(np.mean(f_scores)) if f_scores else 0.0
-        halluc_rate = 1.0 - faith_mean
-        results_summary.append({
-            "condition": key,
-            "condition_name": next((c[1] for c in CONDITIONS if c[0] == key), key),
-            "faithfulness_mean": round(faith_mean, 4),
-            "hallucination_rate": round(halluc_rate, 4),
-            "bootstrap_95ci": [boot_res["ci_lower"], boot_res["ci_upper"]],
-            "formatted_ci": boot_res["formatted_percent_95ci"],
-            "standard_error": boot_res["standard_error"],
-            "n_questions": boot_res["n_questions"],
-            "mcnemar_p_value": mcn_res.get("p_value", 1.0),
-            "mcnemar_significant": mcn_res.get("significant_at_05", False),
-            "mcnemar_contingency_table": mcn_res.get("contingency_table", {}),
+        dataset_version = _sha256_json({
+            "ragtruth_sha256": _file_sha256(ragtruth_path),
+            "halueval_sha256": _file_sha256(halueval_path),
+            "max_items": max_items,
         })
 
-    # Holm-Bonferroni FWER adjustment
-    adjusted_p = holm_bonferroni_correction(mcnemar_p_values)
-    for adj, c_name in zip(adjusted_p, comparison_names):
-        for item in results_summary:
-            if item["condition"] == c_name:
-                item["holm_adjusted_p_value"] = adj["adjusted_p_value"]
-                item["holm_significant"] = adj["significant"]
+        embedding_metadata = initialize_knowledge_base(items, strict=effective_strict)
 
-    # Print academic table
-    print("\n### Real-Model RAG Hallucination Benchmark: Empirical Findings\n")
-    print(
-        "| System Configuration | Faithfulness (Mean) | Clustered Bootstrap 95% CI | "
-        "Hallucination Rate | McNemar p vs. Baseline | Holm Adj. p |"
-    )
-    print("|---|---|---|---|---|---|")
-    for r in results_summary:
-        f_str = f"{r['faithfulness_mean'] * 100:.1f}%"
-        h_str = f"{r['hallucination_rate'] * 100:.1f}%"
-        ci_str = r["formatted_ci"]
-        if "holm_adjusted_p_value" in r:
-            raw_p = f"{r['mcnemar_p_value']:.4f}"
-            adj_p = (
-                f"**{r['holm_adjusted_p_value']:.4f}** (Sig)"
-                if r["holm_significant"]
-                else f"{r['holm_adjusted_p_value']:.4f}"
-            )
-        else:
-            raw_p = "Ref"
-            adj_p = "Ref"
-        print(f"| {r['condition_name']} | {f_str} | {ci_str} | {h_str} | {raw_p} | {adj_p} |")
+        reranker = get_reranker(strict_mode=effective_strict)
+        reranker_metadata = reranker.get_metadata(ensure_loaded=True, strict=effective_strict)
 
-    summary = {
-        "benchmark_files": [str(ragtruth_path), str(halueval_path)],
-        "total_questions_evaluated": len(items),
-        "controlled_settings": {
-            "llm_backend": backend,
+        evaluator = get_evaluator(strict_mode=effective_strict)
+        evaluator_metadata = evaluator.get_metadata(ensure_loaded=True, strict=effective_strict)
+
+        rag_pipeline = get_rag_pipeline()
+        model_config = {
+            "backend": backend_norm,
+            "model": model,
+            "temperature": 0.0,
+            "max_tokens": max_tokens,
+            "strict_real_inference": effective_strict,
+        }
+
+        experiment_config = {
+            "dataset_name": "RAGTruth+HaluEval",
+            "dataset_version": dataset_version,
+            "total_questions": len(items),
+            "strict_mode": effective_strict,
+            "llm": {
+                "backend": backend_norm,
+                "model": model,
+                "temperature": 0.0,
+                "max_tokens": max_tokens,
+            },
+            "embeddings": embedding_metadata,
+            "reranker": reranker_metadata,
+            "evaluator": evaluator_metadata,
+            "faithful_threshold": f_threshold,
+            "conditions": [
+                {
+                    "key": c[0],
+                    "top_k": c[2],
+                    "retrieval_mode": c[3],
+                    "use_reranking": c[4],
+                    "bm25_weight": settings.DEFAULT_BM25_WEIGHT if c[3] == "hybrid" else 0.0,
+                    "question_isolation": True,
+                }
+                for c in CONDITIONS
+            ],
+        }
+        experiment_config_hash = _sha256_json(experiment_config)
+
+        controlled_settings = {
+            "llm_provider": backend_norm,
+            "llm_backend": backend_norm,
             "llm_model": model,
             "temperature": 0.0,
-            "embedding_model": "BAAI/bge-base-en-v1.5 (or deterministic fallback)",
-            "faithful_threshold": FAITHFUL_THRESHOLD,
-        },
-        "statistical_methods": {
-            "resampling": f"Question-level clustered bootstrap (B={n_bootstraps} resamples)",
-            "paired_hypothesis_test": "McNemar paired binary test vs. closed-book baseline",
-            "fwer_control": "Holm-Bonferroni step-down correction",
-        },
-        "condition_results": results_summary,
-    }
-    out_summary_file = output_dir / "real_benchmark_summary.json"
-    with open(out_summary_file, "w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2, ensure_ascii=False)
-    print(f"\nReproducible experiment report saved to: {out_summary_file}")
-    return summary
+            "max_tokens": max_tokens,
+            "strict_mode": effective_strict,
+            "embedding_model": embedding_metadata["model_name"],
+            "embedding_implementation": embedding_metadata["implementation"],
+            "embedding_version": embedding_metadata["version"],
+            "embedding_is_fallback": embedding_metadata["is_fallback"],
+            "reranker_model": reranker_metadata["model_name"],
+            "reranker_implementation": reranker_metadata["implementation"],
+            "reranker_version": reranker_metadata["version"],
+            "reranker_is_fallback": reranker_metadata["is_fallback"],
+            "evaluator_implementation": evaluator_metadata["evaluator_implementation"],
+            "evaluator_version": evaluator_metadata["evaluator_version"],
+            "nli_model_name": evaluator_metadata["nli_model_name"],
+            "nli_model_version": evaluator_metadata["nli_model_version"],
+            "nli_model_loaded": evaluator_metadata["nli_model_loaded"],
+            "evaluation_thresholds": evaluator_metadata["thresholds"],
+            "faithful_threshold": f_threshold,
+        }
+
+        print("\n" + "=" * 75)
+        print(f"REAL-MODEL RAG HALLUCINATION EVALUATION (N = {len(items)} questions)")
+        print(f"Backend: {backend_norm} | Model: {model} | Strict: {effective_strict} | Temp: 0.0 | MaxTokens: {max_tokens}")
+        print(f"Embeddings: {embedding_metadata['model_name']} ({embedding_metadata['implementation']})")
+        print(f"Reranker: {reranker_metadata['model_name']} ({reranker_metadata['implementation']})")
+        print(f"Evaluator: {evaluator_metadata['evaluator_implementation']} (nli_loaded={evaluator_metadata['nli_model_loaded']})")
+        print(f"ConfigHash: {experiment_config_hash[:16]}... | Caching: {cache_file.name if cache is not None else 'disabled'}")
+        print("=" * 75 + "\n")
+
+        condition_keys = [c[0] for c in CONDITIONS]
+        condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
+        condition_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_appropriate_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_unnecessary_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
+        question_ids: list[str] = []
+
+        with open(raw_file, "w", encoding="utf-8") as raw_handle:
+            for idx, it in enumerate(items):
+                q_id = str(it.get("id") or f"q-{idx}")
+                q_text = str(it.get("question", ""))
+                ref_text = str(it.get("ground_truth_answer", "") or "")
+                bench_name = str(it.get("benchmark", ""))
+                dataset_split = str(it.get("split", "held_out_test"))
+                gold_ctx = _flatten_passages(it.get("gold_context", []))
+                question_ids.append(q_id)
+
+                per_condition: dict[str, Any] = {}
+                for condition in CONDITIONS:
+                    key = condition[0]
+                    cache_key = DiskCache.make_key(
+                        question_id=q_id,
+                        question=q_text,
+                        benchmark=bench_name,
+                        dataset_version=dataset_version,
+                        dataset_split=dataset_split,
+                        gold_context=gold_ctx,
+                        reference=ref_text,
+                        condition=condition,
+                        backend=backend_norm,
+                        model=model,
+                        temperature=float(model_config["temperature"]),
+                        max_tokens=max_tokens,
+                        strict_mode=effective_strict,
+                        embedding_metadata=embedding_metadata,
+                        reranker_metadata=reranker_metadata,
+                        evaluator_metadata=evaluator_metadata,
+                        faithful_threshold=f_threshold,
+                    )
+                    cached = cache.get(cache_key) if cache is not None else None
+                    if cached is not None:
+                        result = dict(cached)
+                        result["cached"] = True
+                        result["cache_key"] = cache_key
+                    else:
+                        result = run_condition(
+                            rag_pipeline=rag_pipeline,
+                            evaluator=evaluator,
+                            condition=condition,
+                            question_id=q_id,
+                            question=q_text,
+                            reference=ref_text,
+                            gold_context=gold_ctx,
+                            model_config=model_config,
+                            strict=effective_strict,
+                            embedding_metadata=embedding_metadata,
+                            reranker_metadata=reranker_metadata,
+                            evaluator_metadata=evaluator_metadata,
+                            faithful_threshold=f_threshold,
+                        )
+                        result["cached"] = False
+                        result["cache_key"] = cache_key
+                        if cache is not None:
+                            cache.set(cache_key, result)
+
+                    f_score = float(result.get("faithfulness", 0.0))
+                    b_flag = int(result.get("faithful_binary", 1 if f_score >= f_threshold else 0))
+                    m_dict = result.get("metrics", {})
+                    condition_faithfulness[key].append(f_score)
+                    condition_binary[key].append(b_flag)
+                    condition_abstention[key].append(float(m_dict.get("abstention_rate", 0.0)))
+                    condition_appropriate_abstention[key].append(float(m_dict.get("appropriate_abstention_rate", 0.0)))
+                    condition_unnecessary_abstention[key].append(float(m_dict.get("unnecessary_abstention_rate", 0.0)))
+                    per_condition[key] = result
+
+                raw_handle.write(
+                    json.dumps(
+                        {
+                            "config_hash": experiment_config_hash,
+                            "dataset_name": bench_name,
+                            "dataset_version": dataset_version,
+                            "dataset_split": dataset_split,
+                            "question_id": q_id,
+                            "question": q_text,
+                            "reference": ref_text,
+                            "gold_context": gold_ctx,
+                            "benchmark": bench_name,
+                            "task": it.get("task", ""),
+                            "conditions": per_condition,
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+                processed_count += 1
+                if (idx + 1) % 25 == 0:
+                    print(f"  Processed {idx + 1}/{len(items)} questions...")
+
+        print(f"Logged {len(items)} raw evaluation trials to: {raw_file}")
+
+        baseline_bin = condition_binary["unaugmented_baseline"]
+        mcnemar_p_values: list[float] = []
+        comparison_names: list[str] = []
+        results_summary: list[dict[str, Any]] = []
+
+        for key in condition_keys:
+            f_scores = condition_faithfulness[key]
+            b_scores = condition_binary[key]
+            abs_scores = condition_abstention[key]
+            app_abs_scores = condition_appropriate_abstention[key]
+            unn_abs_scores = condition_unnecessary_abstention[key]
+
+            boot_res = question_clustered_bootstrap(question_ids, f_scores, n_bootstraps=n_bootstraps)
+            if key == "unaugmented_baseline":
+                mcn_res = {
+                    "p_value": 1.0,
+                    "statistic": 0.0,
+                    "significant_at_05": False,
+                    "contingency_table": {},
+                }
+            else:
+                mcn_res = mcnemar_test(b_scores, baseline_bin, b_scores)
+                mcnemar_p_values.append(mcn_res["p_value"])
+                comparison_names.append(key)
+
+            faith_mean = float(np.mean(f_scores)) if f_scores else 0.0
+            halluc_rate = 1.0 - faith_mean
+            abstention_rate = float(np.mean(abs_scores)) if abs_scores else 0.0
+            appropriate_abstention_rate = float(np.mean(app_abs_scores)) if app_abs_scores else 0.0
+            unnecessary_abstention_rate = float(np.mean(unn_abs_scores)) if unn_abs_scores else 0.0
+
+            results_summary.append({
+                "condition": key,
+                "condition_name": next((c[1] for c in CONDITIONS if c[0] == key), key),
+                "faithfulness_mean": round(faith_mean, 4),
+                "hallucination_rate": round(halluc_rate, 4),
+                "abstention_rate": round(abstention_rate, 4),
+                "appropriate_abstention_rate": round(appropriate_abstention_rate, 4),
+                "unnecessary_abstention_rate": round(unnecessary_abstention_rate, 4),
+                "bootstrap_95ci": [boot_res["ci_lower"], boot_res["ci_upper"]],
+                "formatted_ci": boot_res["formatted_percent_95ci"],
+                "standard_error": boot_res["standard_error"],
+                "n_questions": boot_res["n_questions"],
+                "mcnemar_p_value": mcn_res.get("p_value", 1.0),
+                "mcnemar_significant": mcn_res.get("significant_at_05", False),
+                "mcnemar_contingency_table": mcn_res.get("contingency_table", {}),
+            })
+
+        adjusted_p = holm_bonferroni_correction(mcnemar_p_values)
+        for adj, c_name in zip(adjusted_p, comparison_names):
+            for item in results_summary:
+                if item["condition"] == c_name:
+                    item["holm_adjusted_p_value"] = adj["adjusted_p_value"]
+                    item["holm_significant"] = adj["significant"]
+
+        print("\n### Real-Model RAG Hallucination Benchmark: Empirical Findings\n")
+        print(
+            "| System Configuration | Faithfulness (Mean) | Clustered Bootstrap 95% CI | "
+            "Hallucination Rate | Abstention Rate | Appropriate Abstention | McNemar p vs. Baseline | Holm Adj. p |"
+        )
+        print("|---|---|---|---|---|---|---|---|")
+        for r in results_summary:
+            f_str = f"{r['faithfulness_mean'] * 100:.1f}%"
+            h_str = f"{r['hallucination_rate'] * 100:.1f}%"
+            a_str = f"{r['abstention_rate'] * 100:.1f}%"
+            aa_str = f"{r['appropriate_abstention_rate'] * 100:.1f}%"
+            ci_str = r["formatted_ci"]
+            if "holm_adjusted_p_value" in r:
+                raw_p = f"{r['mcnemar_p_value']:.4f}"
+                adj_p = (
+                    f"**{r['holm_adjusted_p_value']:.4f}** (Sig)"
+                    if r["holm_significant"]
+                    else f"{r['holm_adjusted_p_value']:.4f}"
+                )
+            else:
+                raw_p = "Ref"
+                adj_p = "Ref"
+            print(f"| {r['condition_name']} | {f_str} | {ci_str} | {h_str} | {a_str} | {aa_str} | {raw_p} | {adj_p} |")
+
+        summary = {
+            "status": "completed",
+            "errors": [],
+            "fallback_status": {
+                "llm_is_simulation": is_sim_backend,
+                "embedding_is_fallback": bool(embedding_metadata.get("is_fallback", False)),
+                "reranker_is_fallback": bool(reranker_metadata.get("is_fallback", False)),
+                "evaluator_used_fallback": not bool(evaluator_metadata.get("nli_model_loaded", False)),
+            },
+            "config_hash": experiment_config_hash,
+            "dataset_name": "RAGTruth+HaluEval",
+            "dataset_version": dataset_version,
+            "dataset_splits": sorted(list({str(it.get("split", "held_out_test")) for it in items})),
+            "experiment_config": experiment_config,
+            "benchmark_files": [str(ragtruth_path), str(halueval_path)],
+            "total_questions_evaluated": len(items),
+            "controlled_settings": controlled_settings,
+            "statistical_methods": {
+                "resampling": f"Question-level clustered bootstrap (B={n_bootstraps} resamples)",
+                "paired_hypothesis_test": "McNemar paired binary test vs. closed-book baseline",
+                "fwer_control": "Holm-Bonferroni step-down correction",
+            },
+            "condition_results": results_summary,
+        }
+        with open(out_summary_file, "w", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2, ensure_ascii=False)
+        print(f"\nReproducible experiment report saved to: {out_summary_file}")
+        return summary
+
+    except Exception as exc:
+        failure_summary = {
+            "status": "failed",
+            "error": str(exc),
+            "error_type": type(exc).__name__,
+            "errors": [{"error_type": type(exc).__name__, "message": str(exc)}],
+            "config_hash": experiment_config_hash,
+            "benchmark_files": [str(ragtruth_path), str(halueval_path)],
+            "completed_questions": processed_count,
+            "controlled_settings": controlled_settings,
+        }
+        with open(out_summary_file, "w", encoding="utf-8") as f:
+            json.dump(failure_summary, f, indent=2, ensure_ascii=False)
+        print(f"\nEXPERIMENT FAILED ({type(exc).__name__}): {exc}")
+        print(f"Failure summary recorded to: {out_summary_file}")
+        raise
 
 
 def _resolve_backend_path(raw_path: str) -> Path:
@@ -484,6 +766,19 @@ def main() -> None:
     parser.add_argument("--n-bootstraps", type=int, default=2000)
     parser.add_argument("--max-tokens", type=int, default=256, help="Maximum generated tokens per response")
     parser.add_argument("--no-cache", action="store_true", help="Disable persistent disk cache")
+    parser.add_argument(
+        "--strict",
+        dest="strict",
+        action="store_true",
+        default=None,
+        help="Require strict real models for LLM, embeddings, reranker, and NLI evaluator.",
+    )
+    parser.add_argument(
+        "--allow-fallbacks",
+        dest="strict",
+        action="store_false",
+        help="Allow simulation or fallback components when models/credentials are unavailable.",
+    )
     args = parser.parse_args()
 
     ragtruth_p = _resolve_backend_path(args.ragtruth)
@@ -500,6 +795,7 @@ def main() -> None:
         n_bootstraps=args.n_bootstraps,
         use_cache=not args.no_cache,
         max_tokens=args.max_tokens,
+        strict=args.strict,
     )
 
 

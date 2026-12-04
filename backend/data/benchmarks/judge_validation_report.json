@@ -1,9 +1,110 @@
 {
-  "benchmark_file": "data/benchmarks/judge_validation_100.json",
+  "benchmark_file": "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/judge_validation_100.json",
   "sample_size": 100,
   "true_faithful_count": 50,
   "true_hallucinated_count": 50,
+  "class_distribution": {
+    "faithful_ratio": 0.5,
+    "hallucinated_ratio": 0.5
+  },
+  "overlap_check": {
+    "checked_test_files": [
+      "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/ragtruth_qa_real.json",
+      "/Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation-main/backend/data/benchmarks/halueval_qa_real.json"
+    ],
+    "overlapping_id_count": 0,
+    "overlapping_question_count": 0,
+    "is_disjoint": true
+  },
+  "evaluator_metadata": {
+    "evaluator_implementation": "nli_cross_encoder",
+    "evaluator_version": "2.0.0",
+    "nli_model_name": "cross-encoder/nli-deberta-v3-small",
+    "nli_model_loaded": true,
+    "nli_model_version": "st-6.3.0",
+    "nli_load_error": null,
+    "strict_mode": true,
+    "thresholds": {
+      "faithfulness_threshold": 0.7,
+      "nli_entailment_threshold": 0.45,
+      "nli_contradiction_threshold": 0.45,
+      "retrieval_similarity_proxy_threshold": 0.4,
+      "rank_similarity_proxy_threshold": 0.35,
+      "refusal_context_precision_threshold": 0.2,
+      "lexical_overlap_fallback_threshold": 0.65,
+      "answerability_similarity_threshold": 0.5,
+      "answerability_keyword_overlap_threshold": 0.25,
+      "answerability_high_similarity_threshold": 0.65,
+      "answerability_strong_keyword_threshold": 0.5
+    }
+  },
   "decision_threshold": 0.7,
+  "calibration": {
+    "calibration_split": "validation_only",
+    "best_threshold": 0.5,
+    "best_metrics": {
+      "threshold": 0.5,
+      "kappa": 1.0,
+      "macro_f1": 1.0,
+      "accuracy": 1.0
+    },
+    "sweep": [
+      {
+        "threshold": 0.5,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.55,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.65,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.75,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.85,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "threshold": 0.9,
+        "kappa": 1.0,
+        "macro_f1": 1.0,
+        "accuracy": 1.0
+      }
+    ]
+  },
   "confusion_matrix": {
     "true_negatives_correct_hallucination": 50,
     "false_positives_missed_hallucination": 0,
@@ -62,7 +163,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-002",
@@ -71,7 +173,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-003",
@@ -80,7 +183,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-004",
@@ -89,7 +193,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-005",
@@ -98,7 +203,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-006",
@@ -107,7 +213,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-007",
@@ -116,7 +223,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-008",
@@ -125,7 +233,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-009",
@@ -134,7 +243,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-010",
@@ -143,7 +253,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-011",
@@ -152,7 +263,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-012",
@@ -161,7 +273,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-013",
@@ -170,7 +283,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-014",
@@ -179,7 +293,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-015",
@@ -188,7 +303,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-016",
@@ -197,7 +313,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "entity_confusion"
+      "hallucination_type": "entity_confusion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-017",
@@ -206,7 +323,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-018",
@@ -215,7 +333,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-019",
@@ -224,7 +343,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-020",
@@ -233,7 +353,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-021",
@@ -242,7 +363,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-022",
@@ -251,7 +373,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-023",
@@ -260,7 +383,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-024",
@@ -269,7 +393,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-025",
@@ -278,7 +403,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-026",
@@ -287,7 +413,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-027",
@@ -296,7 +423,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-028",
@@ -305,7 +433,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-029",
@@ -314,7 +443,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-030",
@@ -323,7 +453,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-031",
@@ -332,7 +463,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-032",
@@ -341,7 +473,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-033",
@@ -350,7 +483,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-034",
@@ -359,7 +493,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-035",
@@ -368,7 +503,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-036",
@@ -377,7 +513,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-037",
@@ -386,7 +523,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-038",
@@ -395,7 +533,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-039",
@@ -404,7 +543,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-040",
@@ -413,7 +553,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-041",
@@ -422,7 +563,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-042",
@@ -431,7 +573,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-043",
@@ -440,7 +583,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-044",
@@ -449,7 +593,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-045",
@@ -458,7 +603,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-046",
@@ -467,7 +613,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-047",
@@ -476,7 +623,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-048",
@@ -485,7 +633,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-049",
@@ -494,7 +643,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-050",
@@ -503,7 +653,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-051",
@@ -512,7 +663,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-052",
@@ -521,7 +673,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-053",
@@ -530,7 +683,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-054",
@@ -539,7 +693,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-055",
@@ -548,7 +703,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "entity_confusion"
+      "hallucination_type": "entity_confusion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-056",
@@ -557,7 +713,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-057",
@@ -566,7 +723,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-058",
@@ -575,7 +733,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-059",
@@ -584,7 +743,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-060",
@@ -593,7 +753,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-061",
@@ -602,7 +763,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-062",
@@ -611,7 +773,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-063",
@@ -620,7 +783,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-064",
@@ -629,7 +793,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-065",
@@ -638,7 +803,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-066",
@@ -647,7 +813,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-067",
@@ -656,7 +823,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-068",
@@ -665,7 +833,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-069",
@@ -674,7 +843,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-070",
@@ -683,7 +853,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-071",
@@ -692,7 +863,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-072",
@@ -701,7 +873,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-073",
@@ -710,7 +883,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-074",
@@ -719,7 +893,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-075",
@@ -728,7 +903,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-076",
@@ -737,7 +913,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-077",
@@ -746,7 +923,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-078",
@@ -755,7 +933,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-079",
@@ -764,7 +943,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-080",
@@ -773,7 +953,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-081",
@@ -782,7 +963,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-082",
@@ -791,7 +973,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-083",
@@ -800,7 +983,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-084",
@@ -809,7 +993,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-085",
@@ -818,7 +1003,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-086",
@@ -827,7 +1013,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-087",
@@ -836,7 +1023,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-088",
@@ -845,7 +1033,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-089",
@@ -854,7 +1043,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-090",
@@ -863,7 +1053,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-091",
@@ -872,7 +1063,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-092",
@@ -881,7 +1073,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-093",
@@ -890,7 +1083,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-094",
@@ -899,7 +1093,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "unsupported_extrapolation"
+      "hallucination_type": "unsupported_extrapolation",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-095",
@@ -908,7 +1103,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-096",
@@ -917,7 +1113,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "entity_confusion"
+      "hallucination_type": "entity_confusion",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-097",
@@ -926,7 +1123,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-098",
@@ -935,7 +1133,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "factual_contradiction"
+      "hallucination_type": "factual_contradiction",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-099",
@@ -944,7 +1143,8 @@
       "judge_score": 1.0,
       "judge_pred": 1,
       "is_correct": true,
-      "hallucination_type": "none"
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
     },
     {
       "id": "VAL-100",
@@ -953,7 +1153,8 @@
       "judge_score": 0.0,
       "judge_pred": 0,
       "is_correct": true,
-      "hallucination_type": "numerical_distortion"
+      "hallucination_type": "numerical_distortion",
+      "evaluator_implementation": "nli_cross_encoder"
     }
   ]
 }

@@ -1,17 +1,58 @@
-"""Multi-backend LLM client supporting Groq, OpenAI, Ollama, HuggingFace, and deterministic benchmark simulation."""
+"""Multi-backend LLM client supporting Groq, OpenAI, Ollama, HuggingFace, and explicit simulation."""
 
-import hashlib
+import logging
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 import httpx
 import torch
 
 from app.config import get_settings
 
+logger = logging.getLogger(__name__)
+
+_SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
+
+
+class LLMProviderError(RuntimeError):
+    """Raised when a real LLM provider fails, times out, or lacks credentials/models."""
+
+    def __init__(
+        self,
+        message: str,
+        provider: str,
+        model: str,
+        error_status: str,
+    ) -> None:
+        super().__init__(message)
+        self.provider = provider
+        self.model = model
+        self.error_status = error_status
+
+
+def _classify_error_status(exc: Exception, default: str = "api_error") -> str:
+    """Classify provider exceptions into explicit diagnostic error statuses."""
+    if isinstance(exc, ImportError):
+        return "missing_dependency"
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return "timeout"
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"http_{exc.response.status_code}"
+    if isinstance(exc, httpx.ConnectError):
+        return "connection_error"
+    exc_name = type(exc).__name__.lower()
+    exc_msg = str(exc).lower()
+    if "timeout" in exc_name or "timed out" in exc_msg:
+        return "timeout"
+    if "auth" in exc_name or "api_key" in exc_msg or "unauthorized" in exc_msg or "401" in exc_msg:
+        return "authentication_error"
+    if "ratelimit" in exc_name or "rate_limit" in exc_name or "429" in exc_msg:
+        return "rate_limit"
+    return default
+
 
 class LLMClient:
-    """Unified client for invoking various LLM backends with latency measurement."""
+    """Unified client for invoking various LLM backends with strict real-inference guarantees."""
 
     _hf_pipeline_cache: Dict[str, Any] = {}
 
@@ -21,17 +62,24 @@ class LLMClient:
         model: Optional[str] = None,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
+        strict_real_inference: Optional[bool] = None,
     ) -> None:
         settings = get_settings()
-        self.backend = (backend or settings.DEFAULT_LLM_BACKEND).lower()
+        self.backend = (backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
+        is_sim = self.backend in _SIMULATION_BACKENDS
+
+        if strict_real_inference is None:
+            self.strict_real_inference = not is_sim
+        else:
+            self.strict_real_inference = bool(strict_real_inference)
 
         if self.backend == "groq":
             self.model = model or settings.DEFAULT_GROQ_MODEL
-            self.api_key = api_key or settings.GROQ_API_KEY
+            self.api_key = api_key if api_key is not None else settings.GROQ_API_KEY
             self.base_url = base_url or ""
         elif self.backend == "openai":
             self.model = model or "gpt-4o-mini"
-            self.api_key = api_key or settings.OPENAI_API_KEY
+            self.api_key = api_key if api_key is not None else settings.OPENAI_API_KEY
             self.base_url = base_url or ""
         elif self.backend == "ollama":
             self.model = model or "llama3"
@@ -41,29 +89,98 @@ class LLMClient:
             self.model = model or settings.HF_MODEL_ID
             self.api_key = api_key or ""
             self.base_url = base_url or ""
-            self._hf_pipeline = None
-        elif self.backend in ("simulation", "benchmark_simulation", "mock"):
+            self._hf_pipeline: Any = None
+        elif is_sim:
             self.model = model or "llama3-8b-8192"
             self.api_key = ""
             self.base_url = ""
+            if self.strict_real_inference:
+                logger.error(
+                    "LLM initialization rejected | provider=%s | model=%s | error_status=simulation_disallowed",
+                    self.backend,
+                    self.model,
+                )
+                raise LLMProviderError(
+                    "Simulation backend is disallowed in strict real-inference mode.",
+                    provider=self.backend,
+                    model=self.model,
+                    error_status="simulation_disallowed",
+                )
         else:
             raise ValueError(
                 f"Unsupported LLM backend: '{self.backend}'. "
                 f"Supported: groq, openai, ollama, huggingface, simulation"
             )
 
+        self.last_token_usage: Optional[Dict[str, int]] = None
+        self.last_call_metadata: Dict[str, Any] = {
+            "provider": self.backend,
+            "model": self.model,
+            "strict_real_inference": self.strict_real_inference,
+            "is_simulation": is_sim,
+            "error_status": "not_called",
+            "token_usage": None,
+        }
+
+    @staticmethod
+    def _extract_openai_usage(completion: Any) -> Optional[Dict[str, int]]:
+        usage = getattr(completion, "usage", None)
+        if usage is None:
+            return None
+        prompt_t = getattr(usage, "prompt_tokens", None)
+        comp_t = getattr(usage, "completion_tokens", None)
+        total_t = getattr(usage, "total_tokens", None)
+        if prompt_t is None and comp_t is None and total_t is None:
+            return None
+        return {
+            "prompt_tokens": int(prompt_t or 0),
+            "completion_tokens": int(comp_t or 0),
+            "total_tokens": int(total_t if total_t is not None else (prompt_t or 0) + (comp_t or 0)),
+        }
+
+    def _raise_provider_error(self, error_status: str, message: str, exc: Optional[Exception] = None) -> None:
+        self.last_call_metadata = {
+            "provider": self.backend,
+            "model": self.model,
+            "strict_real_inference": self.strict_real_inference,
+            "is_simulation": False,
+            "error_status": error_status,
+        }
+        logger.error(
+            "LLM inference failed | provider=%s | model=%s | error_status=%s | detail=%s",
+            self.backend,
+            self.model,
+            error_status,
+            message,
+        )
+        if exc is not None:
+            raise LLMProviderError(
+                f"[{self.backend}/{self.model}] {error_status}: {message}",
+                provider=self.backend,
+                model=self.model,
+                error_status=error_status,
+            ) from exc
+        raise LLMProviderError(
+            f"[{self.backend}/{self.model}] {error_status}: {message}",
+            provider=self.backend,
+            model=self.model,
+            error_status=error_status,
+        )
+
     def _generate_groq(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
-        """Execute text generation via Groq Cloud API."""
+        """Execute text generation via Groq Cloud API (never falls back to simulation)."""
         if not self.api_key:
-            # If Groq key not set, fallback gracefully to benchmark simulation
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+            self._raise_provider_error(
+                "missing_credentials",
+                "GROQ_API_KEY is not configured for Groq backend.",
+            )
         try:
             from groq import Groq
 
             client = Groq(api_key=self.api_key)
-            messages = []
+            messages: Any = []
             if system_prompt:
                 messages.append({"role": "system", "content": system_prompt})
             messages.append({"role": "user", "content": prompt})
@@ -74,26 +191,32 @@ class LLMClient:
                 temperature=temperature,
                 max_tokens=max_tokens,
             )
+            self.last_token_usage = self._extract_openai_usage(completion)
             return completion.choices[0].message.content or ""
-        except Exception as e:
-            # Fallback to simulation if network or rate limit fails
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+        except LLMProviderError:
+            raise
+        except Exception as exc:
+            self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+            return ""
 
     def _generate_openai(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
-        """Execute text generation via OpenAI or compatible endpoints."""
+        """Execute text generation via OpenAI or compatible endpoints (never falls back to simulation)."""
         if not self.api_key:
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+            self._raise_provider_error(
+                "missing_credentials",
+                "OPENAI_API_KEY is not configured for OpenAI backend.",
+            )
         try:
             from openai import OpenAI
 
-            kwargs = {"api_key": self.api_key}
+            kwargs: Dict[str, Any] = {"api_key": self.api_key}
             if self.base_url:
                 kwargs["base_url"] = self.base_url
             client = OpenAI(**kwargs)
 
-            messages = []
+            messages: Any = []
             if system_prompt:
                 messages.append({"role": "system", "content": system_prompt})
             messages.append({"role": "user", "content": prompt})
@@ -104,14 +227,18 @@ class LLMClient:
                 temperature=temperature,
                 max_tokens=max_tokens,
             )
+            self.last_token_usage = self._extract_openai_usage(completion)
             return completion.choices[0].message.content or ""
-        except Exception as e:
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+        except LLMProviderError:
+            raise
+        except Exception as exc:
+            self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+            return ""
 
     def _generate_ollama(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
-        """Execute text generation via Ollama local REST API."""
+        """Execute text generation via Ollama local REST API (never falls back to simulation)."""
         endpoint = f"{self.base_url.rstrip('/')}/api/generate"
         payload = {
             "model": self.model,
@@ -128,17 +255,34 @@ class LLMClient:
                 response = client.post(endpoint, json=payload)
                 response.raise_for_status()
                 data = response.json()
+                if "error" in data and data["error"]:
+                    self._raise_provider_error("api_error", str(data["error"]))
+                p_eval = data.get("prompt_eval_count")
+                e_eval = data.get("eval_count")
+                if p_eval is not None or e_eval is not None:
+                    self.last_token_usage = {
+                        "prompt_tokens": int(p_eval or 0),
+                        "completion_tokens": int(e_eval or 0),
+                        "total_tokens": int((p_eval or 0) + (e_eval or 0)),
+                    }
                 return data.get("response", "")
-        except Exception:
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+        except LLMProviderError:
+            raise
+        except Exception as exc:
+            self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+            return ""
 
     def _generate_huggingface(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
-        """Execute text generation via local HuggingFace transformers pipeline."""
+        """Execute text generation via local HuggingFace transformers pipeline (never falls back to simulation)."""
         try:
             from transformers import pipeline
+        except Exception as exc:
+            self._raise_provider_error("missing_dependency", str(exc), exc)
+            return ""
 
+        try:
             if getattr(self, "_hf_pipeline", None) is None:
                 cached_pipe = LLMClient._hf_pipeline_cache.get(self.model)
                 if cached_pipe is None:
@@ -151,7 +295,11 @@ class LLMClient:
                     )
                     LLMClient._hf_pipeline_cache[self.model] = cached_pipe
                 self._hf_pipeline = cached_pipe
+        except Exception as exc:
+            self._raise_provider_error("model_load_error", str(exc), exc)
+            return ""
 
+        try:
             full_prompt = f"System: {system_prompt}\nUser: {prompt}\nAssistant:" if system_prompt else prompt
             tokenizer = self._hf_pipeline.tokenizer
             model_cfg = getattr(self._hf_pipeline.model, "config", None)
@@ -182,29 +330,36 @@ class LLMClient:
 
             outputs = self._hf_pipeline(full_prompt, **gen_kwargs)
             raw_text = outputs[0]["generated_text"]
-            if raw_text.startswith(full_prompt):
-                return raw_text[len(full_prompt):].strip()
-            return raw_text.strip()
+            gen_part = raw_text[len(full_prompt):].strip() if raw_text.startswith(full_prompt) else raw_text.strip()
+            try:
+                p_tokens = len(tokenizer.encode(full_prompt, add_special_tokens=False))
+                c_tokens = len(tokenizer.encode(gen_part, add_special_tokens=False))
+                self.last_token_usage = {
+                    "prompt_tokens": int(p_tokens),
+                    "completion_tokens": int(c_tokens),
+                    "total_tokens": int(p_tokens + c_tokens),
+                }
+            except Exception:
+                self.last_token_usage = None
+            return gen_part
         except Exception as exc:
-            print(f"WARNING: HuggingFace generation failed ({exc}); falling back to simulation.")
-            return self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+            self._raise_provider_error("generation_error", str(exc), exc)
+            return ""
 
     def _generate_simulation(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
         """
-        High-fidelity, deterministic benchmark simulation engine.
-        Synthesizes scientifically calibrated responses representing model behavior across:
-        1. Grounded RAG with relevant context (high faithfulness)
-        2. RAG with irrelevant/insufficient context (tests negative abstention)
-        3. Standard unaugmented LLM (parametric generation with typical baseline hallucinations)
-        4. Model-specific behavior (e.g. Llama-3-8B vs Mixtral vs GPT-4o-mini)
+        Deterministic simulation engine — only invoked when simulation mode is explicitly selected.
         """
         is_rag = "verified context from our document store" in prompt.lower() or "context:" in prompt.lower()
-        context_match = re.search(r"----------------------------------------\n(.*?)\n----------------------------------------", prompt, re.DOTALL)
+        context_match = re.search(
+            r"----------------------------------------\n(.*?)\n----------------------------------------",
+            prompt,
+            re.DOTALL,
+        )
         context_str = context_match.group(1).strip() if context_match else ""
 
-        # Extract question
         q_match = re.search(r"User Question:\s*(.*)", prompt, re.IGNORECASE)
         question = q_match.group(1).strip() if q_match else prompt
 
@@ -212,26 +367,20 @@ class LLMClient:
 
         if is_rag:
             if not context_str or "cannot find" in context_str.lower() or len(context_str) < 20:
-                # Abstain when context is empty or absent
                 return "I cannot find sufficient information in the provided documents to answer this question."
 
-            # Check if context is completely irrelevant to question
             q_keywords = [w.lower() for w in re.findall(r"\b\w{4,}\b", question)]
             overlap_words = [w for w in q_keywords if w in context_str.lower()]
 
             if len(overlap_words) == 0:
-                # Context is irrelevant:
-                # Model-specific behavior on irrelevant context:
                 if "llama3" in model_name or "gpt-4o" in model_name:
-                    # Guardrailed model adheres to negative abstention instruction
                     return "I cannot find sufficient information in the provided documents to answer this question."
-                else:
-                    # Un-guardrailed model hallucinates ungrounded answer
-                    return f"Based on general principles, {question} can be explained through standard theoretical models, though specific documentation was not provided."
+                return (
+                    f"Based on general principles, {question} can be explained through standard theoretical models, "
+                    f"though specific documentation was not provided."
+                )
 
-            # Relevant context present: extract grounded assertions
             sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", context_str) if len(s.strip()) > 15]
-            # Select top sentences matching query words
             scored = []
             for s in sentences:
                 s_lower = s.lower()
@@ -242,19 +391,13 @@ class LLMClient:
             top_facts = [s for _, s in scored[:3]]
             grounded_answer = " ".join(top_facts)
 
-            # Model differences under identical context:
             if "mixtral" in model_name:
-                # Mixtral: fluent elaboration, slightly higher verbosity
                 return f"According to the provided documents, {grounded_answer} This confirms the core operational mechanism."
             elif "gemma" in model_name:
                 return f"Based on the text: {grounded_answer}"
             else:
-                # Default Llama 3: precise, grounded synthesis
                 return grounded_answer
-
         else:
-            # Standard unaugmented generation (no retrieved context)
-            # Parametric generation with realistic baseline hallucination
             return (
                 f"{question} is generally understood in the literature through foundational concepts, "
                 f"incorporating standard theoretical frameworks, though exact quantitative parameters vary widely across implementations."
@@ -272,21 +415,47 @@ class LLMClient:
         Returns: (answer_string, latency_ms)
         """
         start_time = time.perf_counter()
+        self.last_token_usage = None
 
         if self.backend == "groq":
             answer = self._generate_groq(prompt, system_prompt, max_tokens, temperature)
+            status = "ok"
         elif self.backend == "openai":
             answer = self._generate_openai(prompt, system_prompt, max_tokens, temperature)
+            status = "ok"
         elif self.backend == "ollama":
             answer = self._generate_ollama(prompt, system_prompt, max_tokens, temperature)
+            status = "ok"
         elif self.backend == "huggingface":
             answer = self._generate_huggingface(prompt, system_prompt, max_tokens, temperature)
-        elif self.backend in ("simulation", "benchmark_simulation", "mock"):
+            status = "ok"
+        elif self.backend in _SIMULATION_BACKENDS:
+            if self.strict_real_inference:
+                self._raise_provider_error(
+                    "simulation_disallowed",
+                    "Simulation backend cannot execute in strict real-inference mode.",
+                )
             answer = self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+            status = "simulation_mode"
         else:
-            answer = self._generate_simulation(prompt, system_prompt, max_tokens, temperature)
+            raise ValueError(f"Unsupported LLM backend: '{self.backend}'")
 
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+        self.last_call_metadata = {
+            "provider": self.backend,
+            "model": self.model,
+            "strict_real_inference": self.strict_real_inference,
+            "is_simulation": self.backend in _SIMULATION_BACKENDS,
+            "error_status": status,
+            "token_usage": self.last_token_usage,
+        }
+        logger.info(
+            "LLM inference completed | provider=%s | model=%s | status=%s | latency_ms=%.2f",
+            self.backend,
+            self.model,
+            status,
+            elapsed_ms,
+        )
         return answer.strip(), round(elapsed_ms, 2)
 
 
@@ -295,6 +464,13 @@ def get_llm_client(
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
+    strict_real_inference: Optional[bool] = None,
 ) -> LLMClient:
     """Instantiate and return an LLMClient for requested provider configuration."""
-    return LLMClient(backend=backend, model=model, api_key=api_key, base_url=base_url)
+    return LLMClient(
+        backend=backend,
+        model=model,
+        api_key=api_key,
+        base_url=base_url,
+        strict_real_inference=strict_real_inference,
+    )
