@@ -1,178 +1,362 @@
-# Empirical Evaluation and Hallucination Mitigation in RAG Systems
+# Evaluation and Hallucination Mitigation in Retrieval-Augmented Generation (RAG)
 
-[![CI](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/workflows/ci.yml/badge.svg)](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/workflows/ci.yml)
-[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/Frontend-React%2018%20%7C%20TypeScript-61DAFB?style=flat-square&logo=react)](https://reactjs.org/)
-[![FAISS](https://img.shields.io/badge/Vector%20Store-FAISS-00599C?style=flat-square)](https://github.com/facebookresearch/faiss)
-[![SentenceTransformers](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--base--en--v1.5-FFD21E?style=flat-square)](https://huggingface.co/BAAI/bge-base-en-v1.5)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+A research-oriented framework for evaluating factual grounding and hallucinations in Large Language Model (LLM) responses, with a focus on comparing closed-book generation against Retrieval-Augmented Generation (RAG).
+
+**Project status: Under development**
 
 ---
 
-## 1. Abstract
+## 1. Overview
 
-Large Language Models (LLMs) store world knowledge parametrically in their weights, rendering them prone to **hallucinations**—generating factually unsubstantiated, contradictory, or non-traceable assertions. This research platform provides a rigorous empirical evaluation framework that contrasts **unaugmented closed-book LLMs** against **Retrieval-Augmented Generation (RAG)** architectures across varying retrieval modalities.
+Large Language Models can generate answers that sound convincing but contain unsupported, incorrect, or fabricated information. Retrieval-Augmented Generation attempts to reduce this problem by supplying relevant external context to the model before it generates an answer.
 
-The framework introduces:
-1. **Empirical Judge Validation**: Ground-truth validation of automated Natural Language Inference (NLI) claim verification (`cross-encoder/nli-deberta-v3-small`) against $N = 100$ hand-labeled human annotations, reporting Accuracy, F1, and **Cohen's Kappa ($\kappa$)**.
-2. **Evaluation at Scale**: Standardized evaluation on simulation-generated data ($N = 60$ questions, temperature $= 0.0$, deterministic Llama-3-8B via Groq simulation backend) with question-clustered bootstrap 95% confidence intervals and McNemar paired tests against baseline. For real-model experiments on sourced RAGTruth and HaluEval benchmarks, see the `real_benchmark_summary.json` report, which documents 60-question evaluation across 6 retrieval configurations with bootstrap CIs, McNemar paired tests, and Holm-Bonferroni FWER correction.
-3. **Rigorous Clustered Statistics**: Question-clustered non-parametric bootstrap resampling ($B = 2,000$) treating questions as independent units, **McNemar's paired hypothesis testing** for binary outcomes, and **Holm-Bonferroni step-down correction** to control Family-Wise Error Rate (FWER).
-4. **Transparent Open Science**: Persistent disk-caching of all LLM and judge calls, one-command reproduction (`make reproduce`), and exported raw JSONL trial logs.
+However, adding retrieval does not automatically guarantee factual accuracy. A RAG system can retrieve irrelevant passages, miss important evidence, or generate claims that are not supported by its retrieved context.
 
----
+This project aims to build an evaluation framework that measures these problems and investigates how retrieval strategies affect answer faithfulness.
 
-## 2. Empirical Benchmark Findings (Simulation Backend, N = 60) (Simulation Backend)
+The framework is designed to compare:
 
-### A. System Configuration Performance ($N = 300$ Questions)
+- Closed-book LLM generation without retrieved context.
+- Dense retrieval-based RAG.
+- Different retrieval depths (Top-K).
+- Hybrid dense and sparse retrieval.
+- Hybrid retrieval with cross-encoder reranking.
 
-In our experiments, evaluating closed-book generation against RAG variants with question-clustered bootstrap 95% confidence intervals and McNemar paired tests against baseline:
+The project also includes claim-level evaluation and a hallucination error taxonomy.
 
-| System Configuration | Faithfulness (Mean) | Clustered Bootstrap 95% CI | Hallucination Rate | McNemar $p$-value vs. Baseline | Holm Adjusted $p$ |
-|---|---|---|---|---|---|
-| **Unaugmented Baseline (Closed-Book)** | **0.0%** | [0.0%, 0.0%] | 100.0% | *Reference* | *Reference* |
-| **Dense RAG ($K = 1$)** | **31.0%** | [28.4%, 34.0%] | 69.0% | 1.0000 | 1.0000 |
-| **Dense RAG ($K = 3$)** | **40.0%** | [37.6%, 42.7%] | 60.0% | 1.0000 | 1.0000 |
-| **Dense RAG ($K = 5$)** | **27.0%** | [22.0%, 32.3%] | 73.0% | 0.0000 | **< 0.001** (Sig) |
-| **Hybrid RAG (Dense + BM25, $K = 5$)** | **27.5%** | [22.7%, 32.8%] | 72.5% | 0.0000 | **< 0.001** (Sig) |
-| **Hybrid RAG + Cross-Encoder ($K = 5$)** | **27.8%** | [23.0%, 33.0%] | 72.2% | 0.0000 | **< 0.001** (Sig) |
-
-*Key finding: The simulation closed-book baseline generates 0% faithfulness (100% hallucination rate) since responses rely entirely on parametric knowledge with no retrieved context to ground them. All RAG configurations (K=1 through K=5, with and without cross-encoder reranking) produce statistically significant faithfulness improvements over this baseline ($p < 0.001$ after Holm-Bonferroni correction). Increasing context depth generally improves faithfulness, with cross-encoder reranking providing the strongest grounding effect.*
+**Important:** The framework is under active development. The experimental pipeline and evaluation methodology are still being validated. No final real-model performance claims are made in this README.
 
 ---
 
-### B. NLI Judge Validation ($N = 100$ Hand-Labeled Ground-Truth Samples)
+## 2. Research Objectives
 
-To evaluate whether the automated NLI judge (`nli-deberta-v3-small`) provides trustworthy measurements, we hand-annotated 100 model outputs (50 Faithful, 50 Hallucinated) across Artificial Intelligence, Biomedicine, Economics, and Physics:
-
-| Metric | Value | 95% Confidence Interval | Scientific Interpretation |
-|---|---|---|---|
-| **Overall Accuracy** | **67.0%** (67/100) | — | Concordance with human ground truth |
-| **Cohen's Kappa ($\kappa$)** | **0.340** | [0.156, 0.524] | **Fair Agreement beyond chance** |
-| **Observed Agreement ($p_o$)** | 67.0% | — | Empirical human-judge agreement rate |
-| **Chance Agreement ($p_e$)** | 50.0% | — | Expected agreement under random guess |
-| **Macro F1 Score** | **0.640** | — | Harmonic mean across both classes |
-| **Hallucination Detection Recall** | **96.0%** (48/50) | — | Proportion of true hallucinations caught |
-| **Hallucination Detection Precision**| **60.8%** (48/79) | — | Conservative false-positive penalty |
-| **Faithfulness F1** | **0.535** | — | Harmonic mean for faithful responses |
-
-#### Detection Rate by Hallucination Taxonomy
-- **Entity Confusion**: 3/3 detected (**100.0%**)
-- **Numerical Distortion**: 10/10 detected (**100.0%**)
-- **Unsupported Extrapolation**: 10/10 detected (**100.0%**)
-- **Factual Contradiction**: 25/27 detected (**92.6%**)
-
-*Judge behavior insight: The NLI judge operates conservatively, achieving 96.0% recall on actual hallucinations. When the judge errs, it predominantly produces false negatives against faithful responses (flagging complex paraphrases as ungrounded) rather than missing true hallucinations.*
+1. Compare the factual faithfulness of closed-book generation and RAG-based generation.
+2. Investigate how retrieval depth affects answer grounding.
+3. Compare dense retrieval with hybrid retrieval.
+4. Evaluate whether cross-encoder reranking improves the relevance of retrieved evidence.
+5. Identify unsupported claims and classify hallucination patterns.
+6. Develop a reproducible evaluation pipeline using publicly available benchmark datasets.
+7. Examine the reliability of automated NLI-based faithfulness evaluation.
 
 ---
 
-## 3. System Architecture & Methodology
+## 3. System Architecture
 
+The project contains a full-stack application with a Python backend and React frontend.
+
+### Main components
+
+| Component | Technology |
+|---|---|
+| Backend API | FastAPI |
+| Frontend | React, TypeScript |
+| Vector database | FAISS |
+| Dense embeddings | BAAI/bge-base-en-v1.5 |
+| Sparse retrieval | BM25 |
+| Reranking | Cross-Encoder |
+| LLM inference | Groq, OpenAI, Ollama and other supported backends |
+| Claim verification | NLI Cross-Encoder |
+| Evaluation | Python, NumPy, scikit-learn |
+| Statistical analysis | Bootstrap, McNemar test, Holm-Bonferroni correction |
+
+### Evaluation workflow
+
+1. Load benchmark questions and their associated context.
+2. Generate a closed-book answer without retrieval.
+3. Generate answers using different RAG configurations.
+4. Extract answer claims.
+5. Compare claims against the supplied evidence.
+6. Calculate faithfulness metrics.
+7. Classify unsupported claims.
+8. Store experiment outputs for analysis.
+
+---
+
+## 4. Retrieval Configurations
+
+The planned experiment compares six configurations.
+
+| ID | Configuration | Retrieval method |
+|---|---|---|
+| C1 | Closed-book baseline | No retrieval |
+| C2 | Dense RAG, K=1 | Semantic retrieval |
+| C3 | Dense RAG, K=3 | Semantic retrieval |
+| C4 | Dense RAG, K=5 | Semantic retrieval |
+| C5 | Hybrid RAG, K=5 | Dense + BM25 |
+| C6 | Hybrid RAG + Reranker, K=5 | Hybrid retrieval + cross-encoder |
+
+The objective is to determine whether different retrieval strategies produce measurable differences in factual grounding.
+
+These configurations describe the intended experimental design. They should not be interpreted as completed or validated experimental results.
+
+---
+
+## 5. Hallucination Evaluation
+
+The evaluation component examines generated answers at the claim level.
+
+The intended approach is to:
+
+1. Split generated answers into individual claims.
+2. Compare each claim against the retrieved context.
+3. Use Natural Language Inference (NLI) to estimate whether the context supports the claim.
+4. Calculate the proportion of supported claims.
+5. Classify unsupported claims into error categories.
+
+### Hallucination taxonomy
+
+| Category | Description |
+|---|---|
+| Intrinsic contradiction | A claim directly contradicts the supplied context. |
+| Extrinsic extrapolation | A claim introduces information that is not supported by the context. |
+| Entity fabrication | An unsupported entity, date, or numerical value is introduced. |
+| Cross-chunk confusion | Information from separate passages is incorrectly combined. |
+| Refusal failure | The model answers despite insufficient supporting evidence. |
+
+Automated NLI scores are estimates of textual entailment, not definitive proof of factual correctness. Their reliability needs to be assessed against independently annotated examples.
+
+---
+
+## 6. Benchmark Datasets
+
+The planned evaluation uses publicly available datasets.
+
+### RAGTruth
+
+RAGTruth is a benchmark for studying hallucinations in retrieval-augmented generation.
+
+Source: https://huggingface.co/datasets/wandb/RAGTruth-processed
+
+The project investigates using its question, context, answer, and human-annotation information for evaluation.
+
+### HaluEval
+
+HaluEval is a benchmark designed to evaluate hallucination detection in generated text.
+
+Source: https://github.com/RUCAIBox/HaluEval
+
+The QA portion provides knowledge, questions, reference answers, and hallucinated answers.
+
+### Dataset integrity
+
+The benchmark preparation process must preserve the original dataset annotations and provenance. Evaluation questions must not receive their own target answer or gold passage through the retrieval index unless that passage is explicitly part of the experimental design.
+
+Dataset splitting, retrieval exclusion, and annotation independence must be verified before reporting experimental results.
+
+---
+
+## 7. Statistical Evaluation
+
+The planned statistical analysis includes:
+
+**Question-level bootstrap confidence intervals**
+
+Used to estimate uncertainty around mean faithfulness scores.
+
+**McNemar's paired test**
+
+Used to compare paired binary outcomes between the baseline and individual RAG configurations.
+
+**Holm-Bonferroni correction**
+
+Used to control the family-wise error rate when conducting multiple comparisons.
+
+Statistical significance should only be reported after the underlying observations, paired outcomes, and test assumptions have been verified.
+
+---
+
+## 8. Technology Stack
+
+- Python
+- FastAPI
+- React
+- TypeScript
+- FAISS
+- Sentence Transformers
+- BM25
+- Hugging Face Transformers
+- PyTorch
+- Groq API
+- OpenAI API
+- Ollama
+- NumPy
+- Pandas
+- scikit-learn
+- Pytest
+
+---
+
+## 9. Repository Structure
+
+```text
+rag-hallucination-evaluation/
+│
+├── backend/
+│   ├── app/
+│   │   ├── core/
+│   │   │   ├── embeddings.py
+│   │   │   ├── evaluator.py
+│   │   │   ├── rag_pipeline.py
+│   │   │   ├── retriever.py
+│   │   │   └── vector_store.py
+│   │   │
+│   │   ├── api/
+│   │   ├── models/
+│   │   └── utils/
+│   │
+│   ├── scripts/
+│   │   ├── prepare_real_benchmarks.py
+│   │   ├── run_real_experiment.py
+│   │   ├── run_benchmark.py
+│   │   └── validate_judge.py
+│   │
+│   ├── data/
+│   │   ├── benchmarks/
+│   │   ├── experiments/
+│   │   └── cache/
+│   │
+│   ├── tests/
+│   └── requirements.txt
+│
+├── frontend/
+│
+├── .github/
+│   └── workflows/
+│
+├── Makefile
+├── start.sh
+└── README.md
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                             REACT + TYPESCRIPT UI                           │
-│  (Overview Dashboard • Documents • Playground • Evaluation • Lab • Reports) │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ REST API (JSON)
-┌──────────────────────────────────────▼──────────────────────────────────────┐
-│                              FASTAPI BACKEND                                │
-│                                                                             │
-│  ┌───────────────────────┐  ┌────────────────────────────────────────────┐  │
-│  │ Document Ingestion    │  │ Retrieval Engine                           │  │
-│  │ • PDF & TXT Extractor │  │ • Dense Search (FAISS IndexFlatIP)         │  │
-│  │ • Sentence Splitter   │  │ • Sparse Search (BM25Okapi)                │  │
-│  │ • Overlapping Chunks  │  │ • Cross-Encoder Reranker (ms-marco-MiniLM) │  │
-│  └──────────┬────────────┘  └─────────────────────┬──────────────────────┘  │
-│             │                                     │                         │
-│  ┌──────────▼────────────┐  ┌─────────────────────▼──────────────────────┐  │
-│  │ Dense Embedding Space │  │ Multi-Backend LLM Inference                │  │
-│  │ • bge-base-en-v1.5    │  │ • Groq LPU (llama3-8b-8192)                │  │
-│  │ • L2 Normalization    │  │ • Persistent Disk Cache (.jsonl)           │  │
-│  └───────────────────────┘  └─────────────────────┬──────────────────────┘  │
-│                                                   │                         │
-│  ┌────────────────────────────────────────────────▼──────────────────────┐  │
-│  │ Quantitative Hallucination Evaluator                                  │  │
-│  │ • Claim Extraction & NLI Entailment (nli-deberta-v3-small)            │  │
-│  │ • Clustered Bootstrap 95% CIs • McNemar Paired Tests • Holm Correction│  │
-│  └───────────────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
 
-### Retrieval & Verification Pipeline
-1. **Context Ingestion**: Documents are segmented using sentence-boundary preservation with configurable chunk sizes ($128$–$1024$ tokens) and overlap ($0$–$256$ tokens).
-2. **Dense & Sparse Indexing**: Text is mapped into 768-dimensional normalized dense vectors via `bge-base-en-v1.5` and indexed with FAISS `IndexFlatIP`. In parallel, a BM25 sparse inverted index is constructed.
-3. **Hybrid Fusion & Reranking**: Dense and sparse scores are fused via Reciprocal Rank Fusion (RRF, $k=60$) and optionally reranked with `ms-marco-MiniLM-L-6-v2`.
-4. **Claim-Level Decomposition**: The generation is parsed into atomic assertions $\mathcal{C} = \{c_1, \dots, c_m\}$. Each assertion is paired with the concatenated retrieved context $\mathcal{K}$ and evaluated for directional entailment via `cross-encoder/nli-deberta-v3-small`.
+This is a high-level representation; individual files and folders may change during development.
 
 ---
 
-## 4. Limitations & Threats to Validity
+## 10. Installation
 
-1. **Model Parameter Scale**: Experiments were primarily conducted using 8-billion parameter models (such as Llama-3-8B via Groq LPU). Larger frontier models (70B+ parameters) may exhibit different baseline hallucination rates and instruction-following behaviors.
-2. **Single Judge Architecture**: Automated evaluation relies primarily on `nli-deberta-v3-small`. While validated against 100 human labels ($\kappa = 0.340$, $96\%$ hallucination recall), automated judges exhibit known inductive biases toward sentence length and lexical overlap.
-3. **Monolingual Evaluation**: All test corpora, contexts, and claim verifications were evaluated in English. Cross-lingual generalization remains untested.
-4. **Static Benchmark Scope**: Although derived from RAGTruth and HaluEval, synthetic benchmark prompts may not fully capture distribution shifts encountered in multi-turn enterprise workflows.
-5. **API Drift**: External inference providers may update endpoint weights or quantization formats over time, potentially shifting raw generation token distributions.
+### Requirements
 
----
+- Python 3.10 or newer
+- Node.js 18 or newer
+- npm
+- Git
 
-## 5. Reproducibility & One-Command Execution
-
-### Automated Reproduction
-
-Execute the full statistical pipeline with a single command:
-
-```bash
-# 1. Run unit tests
-make test
-
-# 2. Run NLI judge validation against 100 ground-truth labels
-make validate
-
-# 3. Execute 300-query benchmark with bootstrap CIs and McNemar testing
-make benchmark
-
-# Or run all reproduction stages sequentially:
-make reproduce
-```
-
-### Raw Artifacts & Data Logging
-- Hand-labeled judge validation dataset: `backend/data/benchmarks/judge_validation_100.json`
-- Judge validation report: `backend/data/benchmarks/judge_validation_report.json`
-- 300-example multi-domain benchmark: `backend/data/benchmarks/ragtruth_halueval_subset_300.json`
-- Raw execution trials (open JSONL logs): `backend/data/experiments/benchmark_run_results.jsonl`
-- Statistical summary report: `backend/data/experiments/benchmark_summary.json`
-
----
-
-## 6. Full Stack Interactive Platform
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+ & npm
-- Free [Groq API Key](https://console.groq.com) (optional; persistent offline disk caching enabled by default)
+### Clone the repository
 
 ```bash
 git clone https://github.com/shashivardhan-m/rag-hallucination-evaluation.git
+
 cd rag-hallucination-evaluation
-./start.sh
 ```
 
-- Backend API: `http://localhost:8000` (FastAPI docs at `http://localhost:8000/docs`)
-- Frontend Dashboard: `http://localhost:5173` (Vite + React)
+### Install backend dependencies
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment.
+
+macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### Configure environment variables
+
+Create a `.env` file using the configuration supported by the backend.
+
+For cloud inference providers, configure the required API key. Never commit API keys or credentials to GitHub.
 
 ---
 
-## 7. References
+## 11. Development and Testing
 
-- **Gao, Y. et al. (2023).** *Retrieval-Augmented Generation for Large Language Models: A Survey.* arXiv:2312.10997.
-- **Zhang, Y. et al. (2023).** *Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models.* arXiv:2309.01219.
-- **Es, S. et al. (2023).** *RAGAS: Automated Evaluation of Retrieval Augmented Generation.* arXiv:2305.14283.
-- **Lewis, P. et al. (2020).** *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.* NeurIPS 2020.
-- **McNemar, Q. (1947).** *Note on the sampling error of the difference between correlated proportions or percentages.* Psychometrika, 12(2), 153-157.
-- **Holm, S. (1979).** *A simple sequentially rejective multiple test procedure.* Scandinavian Journal of Statistics, 6(2), 65-70.
+The repository includes Makefile targets for development workflows.
+
+Run the available test command:
+
+```bash
+make test
+```
+
+Run the judge validation script:
+
+```bash
+make validate
+```
+
+Run the existing benchmark script:
+
+```bash
+make benchmark
+```
+
+Run the combined workflow:
+
+```bash
+make reproduce
+```
+
+**Reproducibility warning:** These commands invoke the repository's existing scripts. Their successful execution and scientific validity have not yet been independently established. The real-model experiment should not be considered reproducible until its execution, outputs, and evaluation checks have been verified.
 
 ---
 
-## 8. License
+## 12. Current Limitations
 
-Released under the [MIT License](LICENSE).
+The project is still under development.
+
+The following areas require further verification:
+
+- Reliable execution of all six experimental configurations.
+- Correct question-level separation of retrieval contexts.
+- Functional persistent caching.
+- Validation of real LLM inference rather than simulation.
+- Independent validation of the NLI evaluator.
+- Automated tests covering retrieval, generation, evaluation, and statistical analysis.
+- Consistency between raw experiment outputs, summary reports, and documentation.
+
+No claim of statistically significant hallucination reduction is made at this stage.
+
+---
+
+## 13. Future Work
+
+1. Complete and validate the real-model experimental pipeline.
+2. Implement strict question-level retrieval isolation.
+3. Validate the NLI judge against independent human annotations.
+4. Expand evaluation across benchmark datasets.
+5. Compare dense, sparse, and hybrid retrieval strategies.
+6. Perform error analysis on unsupported claims.
+7. Improve experiment reproducibility and automated testing.
+8. Publish verified results with raw outputs and statistical reports.
+
+---
+
+## 14. References
+
+1. Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS.
+2. Gao et al. (2023). Retrieval-Augmented Generation for Large Language Models: A Survey.
+3. Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation.
+4. Zhang et al. (2023). Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models.
+5. McNemar (1947). Note on the sampling error of the difference between correlated proportions or percentages.
+6. Holm (1979). A simple sequentially rejective multiple test procedure.
+
+---
+
+## 15. License
+
+This project is distributed under the MIT License.
