@@ -1,4 +1,4 @@
-.PHONY: test validate benchmark-simulation benchmark-real reproduce-simulation reproduce-real clean help
+.PHONY: test validate evaluate-shared-corpus benchmark-simulation benchmark-real reproduce-simulation reproduce-real clean help
 
 PYTHON ?= python3
 REAL_BACKEND ?= groq
@@ -24,7 +24,10 @@ test:
 	cd backend && $(PYTHON) -m pytest tests/ -v -m "not paid_api"
 
 validate:
-	$(PYTHON) backend/scripts/validate_judge.py --strict
+	$(PYTHON) backend/scripts/validate_judge.py --strict --calibrate
+
+evaluate-shared-corpus:
+	$(PYTHON) backend/scripts/evaluate_shared_corpus.py
 
 benchmark-simulation:
 	$(PYTHON) backend/scripts/run_benchmark.py

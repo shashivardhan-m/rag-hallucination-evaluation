@@ -1,6 +1,10 @@
 {
   "sampling_seed": 42,
   "leakage_verification": {
+    "overlapping_ids_calibration_vs_validation": 0,
+    "overlapping_questions_calibration_vs_validation": 0,
+    "overlapping_ids_calibration_vs_test": 0,
+    "overlapping_questions_calibration_vs_test": 0,
     "overlapping_ids_validation_vs_test": 0,
     "overlapping_questions_validation_vs_test": 0
   },
@@ -9,15 +13,22 @@
     "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
     "file": "data/test-00000-of-00001.parquet",
     "source_sha256": "2fc4fb703ea47ee0d4ab6110b86312f94fdf0bda157bc6ee67c7e61fb90d3bbd",
-    "split_provenance": "Both the judge_validation and held_out_test subsets are separately sampled from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) using seeded question-group partitioning; they are not separate official dataset splits.",
+    "split_provenance": "The calibration, independent judge_validation, and held_out_test subsets are separately sampled from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) using seeded disjoint question-group partitioning; they are not separate official dataset splits.",
     "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded disjoint sampling",
-    "description": "Expert-annotated RAG hallucination benchmark from which disjoint judge_validation and held_out_test subsets are separately sampled out of the same official source test file.",
-    "judge_validation_count": 50,
+    "description": "Expert-annotated RAG hallucination benchmark from which disjoint calibration, independent judge_validation, and held_out_test subsets are separately sampled.",
+    "calibration_count": 25,
+    "calibration_class_distribution": {
+      "faithful_count": 16,
+      "hallucinated_count": 9,
+      "faithful_ratio": 0.64,
+      "hallucinated_ratio": 0.36
+    },
+    "judge_validation_count": 25,
     "judge_validation_class_distribution": {
-      "faithful_count": 25,
-      "hallucinated_count": 25,
-      "faithful_ratio": 0.5,
-      "hallucinated_ratio": 0.5
+      "faithful_count": 13,
+      "hallucinated_count": 12,
+      "faithful_ratio": 0.52,
+      "hallucinated_ratio": 0.48
     },
     "held_out_test_count": 100
   },

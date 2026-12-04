@@ -156,9 +156,9 @@ class DocumentProcessor:
         if ext == ".pdf":
             raw_text = self.extract_text_from_pdf(file_path)
             file_type = "pdf"
-        elif ext in (".txt", ".md", ".json", ".log"):
+        elif ext in (".txt", ".md"):
             raw_text = self.extract_text_from_txt(file_path)
-            file_type = "txt"
+            file_type = ext.lstrip(".")
         else:
             raise ValueError(f"Unsupported file format: {ext}")
 

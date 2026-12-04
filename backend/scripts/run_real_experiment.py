@@ -16,9 +16,11 @@ with bootstrap CIs, McNemar paired tests, Holm-Bonferroni FWER correction.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import random
+import re
 import sys
 import threading
 from pathlib import Path
@@ -34,9 +36,10 @@ import app.core.retriever as retriever_mod
 from app.core.embeddings import get_embedding_manager
 from app.core.evaluator import get_evaluator
 from app.core.llm_client import LLMProviderError
-from app.core.rag_pipeline import get_rag_pipeline
+from app.core.rag_pipeline import RAGPipeline, get_rag_pipeline
 from app.core.reranker import get_reranker
-from app.core.vector_store import get_vector_store
+from app.core.retriever import Retriever
+from app.core.vector_store import FAISSVectorStore, get_vector_store
 from app.utils.statistical_tests import (
     holm_bonferroni_correction,
     mcnemar_test,
@@ -66,9 +69,53 @@ CONDITIONS: list[tuple[str, str, int, str, bool]] = [
     ("dense_rag_k1", "Dense RAG (K=1)", 1, "semantic", False),
     ("dense_rag_k3", "Dense RAG (K=3)", 3, "semantic", False),
     ("dense_rag_k5", "Dense RAG (K=5)", 5, "semantic", False),
+    ("bm25_rag_k5", "BM25 RAG (K=5)", 5, "bm25", False),
     ("hybrid_rag_k5", "Hybrid RAG (Dense+BM25, K=5)", 5, "hybrid", False),
     ("hybrid_reranker_k5", "Hybrid RAG + Cross-Encoder (K=5)", 5, "hybrid", True),
 ]
+
+# Approximate per-1M-token pricing in USD for cost estimation; returns None when unknown
+_MODEL_PRICING_PER_1M: Dict[str, tuple[float, float]] = {
+    "gpt-4o-mini": (0.15, 0.60),
+    "gpt-4o": (2.50, 10.00),
+    "llama3-8b-8192": (0.05, 0.08),
+    "llama-3.1-8b-instant": (0.05, 0.08),
+    "llama-3.3-70b-versatile": (0.59, 0.79),
+    "mixtral-8x7b-32768": (0.24, 0.24),
+}
+
+
+def _estimate_cost_usd(
+    backend: str,
+    model: str,
+    token_usage: Optional[Dict[str, Any]],
+) -> Optional[float]:
+    b = (backend or "").lower().strip()
+    if b in ("ollama", "huggingface", "simulation", "benchmark_simulation", "mock"):
+        return 0.0
+    if not token_usage:
+        return None
+    model_key = (model or "").lower().strip()
+    rates = _MODEL_PRICING_PER_1M.get(model_key)
+    if rates is None:
+        return None
+    p_tok = float(token_usage.get("prompt_tokens", 0) or 0)
+    c_tok = float(token_usage.get("completion_tokens", 0) or 0)
+    return round((p_tok * rates[0] + c_tok * rates[1]) / 1_000_000.0, 8)
+
+
+def _compute_answer_completeness(answer: str, reference: Optional[str]) -> Optional[float]:
+    """Compute lexical coverage (content-word recall) of answer against reference when available."""
+    if not reference or not reference.strip():
+        return None
+    ref_tokens = [w for w in re.findall(r"\b[a-z0-9]{2,}\b", reference.lower())]
+    if not ref_tokens:
+        return None
+    ans_tokens = set(re.findall(r"\b[a-z0-9]{2,}\b", (answer or "").lower()))
+    if not ans_tokens:
+        return 0.0
+    ref_set = set(ref_tokens)
+    return round(float(len(ref_set & ans_tokens) / len(ref_set)), 4)
 
 
 def _sha256_json(payload: Any) -> str:
@@ -116,6 +163,7 @@ class DiskCache:
         evaluator_metadata: Dict[str, Any],
         faithful_threshold: float,
         component_versions: Optional[Dict[str, str]] = None,
+        retrieval_scope: str = "isolated",
     ) -> str:
         cond_key, _cond_name, top_k, retrieval_mode, use_reranking = condition
         bm25_w = get_settings().DEFAULT_BM25_WEIGHT if retrieval_mode == "hybrid" else 0.0
@@ -135,7 +183,8 @@ class DiskCache:
                 "retrieval_mode": retrieval_mode,
                 "use_reranking": use_reranking,
                 "bm25_weight": bm25_w,
-                "question_isolation": True,
+                "question_isolation": retrieval_scope != "shared_corpus",
+                "retrieval_scope": retrieval_scope,
             },
             "llm_config": {
                 "backend": backend,
@@ -372,10 +421,14 @@ def load_benchmark_items(
     return items
 
 
-def initialize_knowledge_base(items: list[dict[str, Any]], strict: bool = False) -> Dict[str, Any]:
+def initialize_knowledge_base(
+    items: list[dict[str, Any]],
+    strict: bool = False,
+    vector_store: Optional[FAISSVectorStore] = None,
+) -> Dict[str, Any]:
     """Index benchmark gold-context passages into the vector store with question_id metadata."""
-    vector_store = get_vector_store()
-    vector_store.clear()
+    store = vector_store if vector_store is not None else get_vector_store()
+    store.clear()
     embedding_manager = get_embedding_manager(strict_mode=strict)
     embedding_metadata = embedding_manager.get_metadata(ensure_loaded=True, strict=strict)
 
@@ -402,7 +455,7 @@ def initialize_knowledge_base(items: list[dict[str, Any]], strict: bool = False)
         return embedding_metadata
     texts = [c["content"] for c in chunks]
     embeddings = embedding_manager.get_embeddings(texts, strict=strict)
-    vector_store.add_chunks(chunks, embeddings, document_id="benchmark_corpus")
+    store.add_chunks(chunks, embeddings, document_id="benchmark_corpus")
     print(
         f"Indexed {len(chunks)} benchmark context passages using "
         f"{embedding_metadata['model_name']} ({embedding_metadata['implementation']})."
@@ -424,6 +477,7 @@ def run_condition(
     reranker_metadata: Optional[Dict[str, Any]] = None,
     evaluator_metadata: Optional[Dict[str, Any]] = None,
     faithful_threshold: Optional[float] = None,
+    question_isolation: bool = True,
 ) -> dict[str, Any]:
     """Run a single retrieval condition for one question and record full experiment metadata."""
     key, name, top_k, mode, rerank = condition
@@ -455,7 +509,7 @@ def run_condition(
             retrieval_mode=mode,
             use_reranking=rerank,
             model_config=model_config,
-            question_id=question_id,
+            question_id=question_id if question_isolation else None,
         )
         retrieved_chunks = list(ans_res.retrieved_chunks or [])
         ctx_texts = [c.content for c in retrieved_chunks]
@@ -476,6 +530,34 @@ def run_condition(
     b_flag = 1 if f_score >= f_threshold else 0
     details = eval_out.get("details", {})
 
+    claims = details.get("claims_analysis") or []
+    if claims:
+        unsupported_or_contradicted = sum(
+            1
+            for c in claims
+            if str(c.get("label", "")).lower() in ("unsupported", "contradicted", "contradiction")
+        )
+        unsupported_claim_rate = round(float(unsupported_or_contradicted / len(claims)), 4)
+    else:
+        unsupported_claim_rate = round(float(metrics.get("hallucination_rate", 1.0 - f_score)), 4)
+
+    completeness = _compute_answer_completeness(ans_res.answer, ref_clean)
+    est_cost_usd = _estimate_cost_usd(ans_res.backend, ans_res.model, ans_res.token_usage)
+
+    rel_set = set(relevant_ids)
+    hit_flag = 1.0 if (not rel_set or any(rid in rel_set for rid in retrieved_ids)) else 0.0
+    mrr_val = 0.0
+    for rank_idx, rid in enumerate(retrieved_ids, start=1):
+        if rid in rel_set:
+            mrr_val = round(1.0 / rank_idx, 4)
+            break
+    retrieval_quality = {
+        "context_precision": round(float(metrics.get("context_precision", 0.0)), 4),
+        "context_recall": round(float(metrics.get("context_recall", 0.0)), 4),
+        "mrr": mrr_val if retrieved_ids else 0.0,
+        "hit_rate": hit_flag if retrieved_ids else 0.0,
+    }
+
     emb_meta = embedding_metadata or {}
     rr_meta = reranker_metadata or {}
     ev_meta = evaluator_metadata or evaluator.get_metadata()
@@ -486,6 +568,7 @@ def run_condition(
         "answer": ans_res.answer,
         "latency_ms": ans_res.latency_ms,
         "token_usage": ans_res.token_usage,
+        "estimated_cost_usd": est_cost_usd,
         "model": ans_res.model,
         "backend": ans_res.backend,
         "temperature": float(model_config.get("temperature", 0.0)),
@@ -495,8 +578,11 @@ def run_condition(
             "mode": mode,
             "use_reranking": rerank,
             "bm25_weight": bm25_w,
-            "question_isolation": True,
+            "question_isolation": question_isolation,
         },
+        "retrieval_quality": retrieval_quality,
+        "unsupported_claim_rate": unsupported_claim_rate,
+        "answer_completeness": completeness,
         "embedding_model": emb_meta.get("model_name"),
         "reranker_model": rr_meta.get("model_name") if rerank else None,
         "evaluation_model": ev_meta.get("nli_model_name"),
@@ -545,6 +631,8 @@ def run_experiment_suite(
     use_cache: bool = True,
     max_tokens: int = 256,
     strict: Optional[bool] = None,
+    retrieval_scope: str = "isolated",
+    conditions: Optional[list[tuple[str, str, int, str, bool]]] = None,
 ) -> dict[str, Any]:
     """Execute the full closed-book vs RAG evaluation on real benchmark data."""
     settings = get_settings()
@@ -552,6 +640,11 @@ def run_experiment_suite(
     backend_norm = backend.lower().strip()
     is_sim_backend = backend_norm in _SIMULATION_BACKENDS
     effective_strict = (not is_sim_backend) if strict is None else bool(strict)
+    scope_norm = retrieval_scope.lower().strip()
+    if scope_norm not in ("isolated", "shared_corpus"):
+        raise ValueError(f"Unsupported retrieval_scope '{retrieval_scope}'. Expected 'isolated' or 'shared_corpus'.")
+    question_isolation = scope_norm == "isolated"
+    active_conditions = conditions if conditions is not None else CONDITIONS
 
     output_dir.mkdir(parents=True, exist_ok=True)
     out_summary_file = output_dir / "real_benchmark_summary.json"
@@ -565,6 +658,8 @@ def run_experiment_suite(
         "max_tokens": max_tokens,
         "strict_mode": effective_strict,
         "faithful_threshold": f_threshold,
+        "retrieval_scope": scope_norm,
+        "question_isolation": question_isolation,
     }
     processed_count = 0
 
@@ -608,7 +703,8 @@ def run_experiment_suite(
             "sampling": dataset_selection,
         })
 
-        embedding_metadata = initialize_knowledge_base(items, strict=effective_strict)
+        active_store = FAISSVectorStore.create_isolated() if scope_norm == "shared_corpus" else None
+        embedding_metadata = initialize_knowledge_base(items, strict=effective_strict, vector_store=active_store)
 
         reranker = get_reranker(strict_mode=effective_strict)
         reranker_metadata = reranker.get_metadata(ensure_loaded=True, strict=effective_strict)
@@ -616,7 +712,18 @@ def run_experiment_suite(
         evaluator = get_evaluator(strict_mode=effective_strict)
         evaluator_metadata = evaluator.get_metadata(ensure_loaded=True, strict=effective_strict)
 
-        rag_pipeline = get_rag_pipeline()
+        if scope_norm == "shared_corpus":
+            shared_retriever = Retriever(
+                vector_store=active_store,
+                embedding_manager=get_embedding_manager(strict_mode=effective_strict),
+                reranker=reranker,
+            )
+            rag_pipeline = RAGPipeline(
+                retriever=shared_retriever,
+                embedding_manager=get_embedding_manager(strict_mode=effective_strict),
+            )
+        else:
+            rag_pipeline = get_rag_pipeline()
         model_config = {
             "backend": backend_norm,
             "model": model,
@@ -632,6 +739,8 @@ def run_experiment_suite(
             "dataset_selection": dataset_selection,
             "total_questions": len(items),
             "strict_mode": effective_strict,
+            "retrieval_scope": scope_norm,
+            "question_isolation": question_isolation,
             "component_versions": component_versions,
             "llm": {
                 "backend": backend_norm,
@@ -650,9 +759,9 @@ def run_experiment_suite(
                     "retrieval_mode": c[3],
                     "use_reranking": c[4],
                     "bm25_weight": settings.DEFAULT_BM25_WEIGHT if c[3] == "hybrid" else 0.0,
-                    "question_isolation": True,
+                    "question_isolation": question_isolation,
                 }
-                for c in CONDITIONS
+                for c in active_conditions
             ],
         }
         experiment_config_hash = _sha256_json(experiment_config)
@@ -664,6 +773,8 @@ def run_experiment_suite(
             "temperature": 0.0,
             "max_tokens": max_tokens,
             "strict_mode": effective_strict,
+            "retrieval_scope": scope_norm,
+            "question_isolation": question_isolation,
             "dataset_selection": dataset_selection,
             "embedding_model": embedding_metadata["model_name"],
             "embedding_implementation": embedding_metadata["implementation"],
@@ -689,19 +800,29 @@ def run_experiment_suite(
             f"RAGTruth={dataset_selection['selected_counts']['RAGTruth']}, "
             f"HaluEval={dataset_selection['selected_counts']['HaluEval']}, seed={seed})"
         )
-        print(f"Backend: {backend_norm} | Model: {model} | Strict: {effective_strict} | Temp: 0.0 | MaxTokens: {max_tokens}")
+        print(f"Backend: {backend_norm} | Model: {model} | Strict: {effective_strict} | Temp: 0.0 | MaxTokens: {max_tokens} | Scope: {scope_norm}")
         print(f"Embeddings: {embedding_metadata['model_name']} ({embedding_metadata['implementation']})")
         print(f"Reranker: {reranker_metadata['model_name']} ({reranker_metadata['implementation']})")
         print(f"Evaluator: {evaluator_metadata['evaluator_implementation']} (nli_loaded={evaluator_metadata['nli_model_loaded']})")
         print(f"ConfigHash: {experiment_config_hash[:16]}... | Caching: {cache_file.name if cache is not None else 'disabled'}")
         print("=" * 75 + "\n")
 
-        condition_keys = [c[0] for c in CONDITIONS]
+        condition_keys = [c[0] for c in active_conditions]
         condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
         condition_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_appropriate_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_unnecessary_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_unsupported_claim_rate: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_answer_relevance: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_completeness: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_ctx_precision: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_ctx_recall: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_mrr: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_hit_rate: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_latency_ms: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_tokens: dict[str, list[int]] = {k: [] for k in condition_keys}
+        condition_cost_usd: dict[str, list[float]] = {k: [] for k in condition_keys}
         question_ids: list[str] = []
 
         with open(raw_file, "w", encoding="utf-8") as raw_handle:
@@ -715,7 +836,7 @@ def run_experiment_suite(
                 question_ids.append(q_id)
 
                 per_condition: dict[str, Any] = {}
-                for condition in CONDITIONS:
+                for condition in active_conditions:
                     key = condition[0]
                     cache_key = DiskCache.make_key(
                         question_id=q_id,
@@ -736,6 +857,7 @@ def run_experiment_suite(
                         evaluator_metadata=evaluator_metadata,
                         faithful_threshold=f_threshold,
                         component_versions=component_versions,
+                        retrieval_scope=scope_norm,
                     )
                     cached = cache.get(cache_key) if cache is not None else None
                     if cached is not None:
@@ -757,6 +879,7 @@ def run_experiment_suite(
                             reranker_metadata=reranker_metadata,
                             evaluator_metadata=evaluator_metadata,
                             faithful_threshold=f_threshold,
+                            question_isolation=question_isolation,
                         )
                         result["cached"] = False
                         result["cache_key"] = cache_key
@@ -766,11 +889,26 @@ def run_experiment_suite(
                     f_score = float(result.get("faithfulness", 0.0))
                     b_flag = int(result.get("faithful_binary", 1 if f_score >= f_threshold else 0))
                     m_dict = result.get("metrics", {})
+                    rq_dict = result.get("retrieval_quality", {})
                     condition_faithfulness[key].append(f_score)
                     condition_binary[key].append(b_flag)
                     condition_abstention[key].append(float(m_dict.get("abstention_rate", 0.0)))
                     condition_appropriate_abstention[key].append(float(m_dict.get("appropriate_abstention_rate", 0.0)))
                     condition_unnecessary_abstention[key].append(float(m_dict.get("unnecessary_abstention_rate", 0.0)))
+                    condition_unsupported_claim_rate[key].append(float(result.get("unsupported_claim_rate", 1.0 - f_score)))
+                    condition_answer_relevance[key].append(float(m_dict.get("answer_relevance", 0.0)))
+                    if result.get("answer_completeness") is not None:
+                        condition_completeness[key].append(float(result["answer_completeness"]))
+                    condition_ctx_precision[key].append(float(rq_dict.get("context_precision", m_dict.get("context_precision", 0.0))))
+                    condition_ctx_recall[key].append(float(rq_dict.get("context_recall", m_dict.get("context_recall", 0.0))))
+                    condition_mrr[key].append(float(rq_dict.get("mrr", 0.0)))
+                    condition_hit_rate[key].append(float(rq_dict.get("hit_rate", 0.0)))
+                    condition_latency_ms[key].append(float(result.get("latency_ms", 0.0)))
+                    tok_usage = result.get("token_usage") or {}
+                    if tok_usage.get("total_tokens") is not None:
+                        condition_tokens[key].append(int(tok_usage["total_tokens"]))
+                    if result.get("estimated_cost_usd") is not None:
+                        condition_cost_usd[key].append(float(result["estimated_cost_usd"]))
                     per_condition[key] = result
 
                 raw_handle.write(
@@ -828,12 +966,28 @@ def run_experiment_suite(
             abstention_rate = float(np.mean(abs_scores)) if abs_scores else 0.0
             appropriate_abstention_rate = float(np.mean(app_abs_scores)) if app_abs_scores else 0.0
             unnecessary_abstention_rate = float(np.mean(unn_abs_scores)) if unn_abs_scores else 0.0
+            comp_vals = condition_completeness[key]
+            tok_vals = condition_tokens[key]
+            cost_vals = condition_cost_usd[key]
+            lat_vals = condition_latency_ms[key]
 
             results_summary.append({
                 "condition": key,
-                "condition_name": next((c[1] for c in CONDITIONS if c[0] == key), key),
+                "condition_name": next((c[1] for c in active_conditions if c[0] == key), key),
                 "faithfulness_mean": round(faith_mean, 4),
                 "hallucination_rate": round(halluc_rate, 4),
+                "unsupported_claim_rate": round(float(np.mean(condition_unsupported_claim_rate[key])), 4) if condition_unsupported_claim_rate[key] else 0.0,
+                "answer_relevance_mean": round(float(np.mean(condition_answer_relevance[key])), 4) if condition_answer_relevance[key] else 0.0,
+                "answer_completeness_mean": round(float(np.mean(comp_vals)), 4) if comp_vals else None,
+                "context_precision_mean": round(float(np.mean(condition_ctx_precision[key])), 4) if condition_ctx_precision[key] else 0.0,
+                "context_recall_mean": round(float(np.mean(condition_ctx_recall[key])), 4) if condition_ctx_recall[key] else 0.0,
+                "mrr_mean": round(float(np.mean(condition_mrr[key])), 4) if condition_mrr[key] else 0.0,
+                "hit_rate_mean": round(float(np.mean(condition_hit_rate[key])), 4) if condition_hit_rate[key] else 0.0,
+                "avg_latency_ms": round(float(np.mean(lat_vals)), 2) if lat_vals else 0.0,
+                "median_latency_ms": round(float(np.median(lat_vals)), 2) if lat_vals else 0.0,
+                "total_tokens": int(sum(tok_vals)) if tok_vals else 0,
+                "avg_tokens_per_query": round(float(np.mean(tok_vals)), 2) if tok_vals else 0.0,
+                "estimated_cost_usd": round(float(sum(cost_vals)), 8) if cost_vals else None,
                 "abstention_rate": round(abstention_rate, 4),
                 "appropriate_abstention_rate": round(appropriate_abstention_rate, 4),
                 "unnecessary_abstention_rate": round(unnecessary_abstention_rate, 4),
@@ -879,6 +1033,10 @@ def run_experiment_suite(
 
         summary = {
             "status": "completed",
+            "provenance": "offline_simulation" if is_sim_backend else "real_llm_experiment",
+            "executed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "retrieval_scope": scope_norm,
+            "prompt_version": rag_pipeline_mod.RAG_PROMPT_TEMPLATE_VERSION,
             "errors": [],
             "warnings": dataset_selection["warnings"],
             "fallback_status": {
@@ -975,6 +1133,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Require strict real models for LLM, embeddings, reranker, and NLI evaluator.",
     )
     parser.add_argument(
+        "--retrieval-scope",
+        type=str,
+        default="isolated",
+        choices=["isolated", "shared_corpus"],
+        help="Whether RAG retrieval filters by question_id ('isolated') or searches the full corpus ('shared_corpus').",
+    )
+    parser.add_argument(
         "--allow-fallbacks",
         dest="strict",
         action="store_false",
@@ -1000,6 +1165,7 @@ def main(argv: Optional[List[str]] = None) -> None:
         use_cache=not args.no_cache,
         max_tokens=args.max_tokens,
         strict=args.strict,
+        retrieval_scope=args.retrieval_scope,
     )
 
 

@@ -1,9 +1,10 @@
 """Multi-backend LLM client supporting Groq, OpenAI, Ollama, HuggingFace, and explicit simulation."""
 
+import inspect
 import logging
 import re
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 import httpx
 import torch
 
@@ -12,6 +13,15 @@ from app.config import get_settings
 logger = logging.getLogger(__name__)
 
 _SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
+_RETRYABLE_STATUSES = {
+    "timeout",
+    "rate_limit",
+    "connection_error",
+    "http_429",
+    "http_502",
+    "http_503",
+    "http_504",
+}
 
 
 class LLMProviderError(RuntimeError):
@@ -63,10 +73,14 @@ class LLMClient:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         strict_real_inference: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
     ) -> None:
         settings = get_settings()
         self.backend = (backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
         is_sim = self.backend in _SIMULATION_BACKENDS
+        self.timeout = max(1.0, float(timeout if timeout is not None else settings.LLM_REQUEST_TIMEOUT_S))
+        self.max_retries = max(0, int(max_retries if max_retries is not None else settings.LLM_MAX_RETRIES))
 
         if strict_real_inference is None:
             self.strict_real_inference = not is_sim
@@ -167,6 +181,48 @@ class LLMClient:
             error_status=error_status,
         )
 
+    @staticmethod
+    def _build_sdk_client(cls: Any, base_kwargs: Dict[str, Any], timeout: float) -> Any:
+        """Instantiate an SDK client while passing timeout/max_retries when supported."""
+        kwargs = dict(base_kwargs)
+        try:
+            sig = inspect.signature(cls.__init__)
+            params = sig.parameters
+            accepts_var_kw = any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+            )
+            if accepts_var_kw or "timeout" in params:
+                kwargs["timeout"] = timeout
+            if accepts_var_kw or "max_retries" in params:
+                kwargs["max_retries"] = 0
+        except (TypeError, ValueError):
+            pass
+        return cls(**kwargs)
+
+    def _call_with_retries(self, fn: Callable[[], str]) -> str:
+        """Execute a provider call with bounded exponential backoff on transient failures."""
+        last_exc: Optional[LLMProviderError] = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                return fn()
+            except LLMProviderError as exc:
+                last_exc = exc
+                if exc.error_status not in _RETRYABLE_STATUSES or attempt >= self.max_retries:
+                    raise
+                backoff_s = min(0.25 * (2**attempt), 2.0)
+                logger.warning(
+                    "Transient LLM failure (%s) on %s/%s; retrying attempt %d/%d in %.2fs",
+                    exc.error_status,
+                    self.backend,
+                    self.model,
+                    attempt + 1,
+                    self.max_retries,
+                    backoff_s,
+                )
+                time.sleep(backoff_s)
+        assert last_exc is not None
+        raise last_exc
+
     def _generate_groq(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
@@ -178,26 +234,33 @@ class LLMClient:
             )
         try:
             from groq import Groq
-
-            client = Groq(api_key=self.api_key)
-            messages: Any = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
-
-            completion = client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
-            self.last_token_usage = self._extract_openai_usage(completion)
-            return completion.choices[0].message.content or ""
-        except LLMProviderError:
-            raise
         except Exception as exc:
             self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
             return ""
+
+        messages: Any = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        def _invoke() -> str:
+            try:
+                client = self._build_sdk_client(Groq, {"api_key": self.api_key}, self.timeout)
+                completion = client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                self.last_token_usage = self._extract_openai_usage(completion)
+                return completion.choices[0].message.content or ""
+            except LLMProviderError:
+                raise
+            except Exception as exc:
+                self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+                return ""
+
+        return self._call_with_retries(_invoke)
 
     def _generate_openai(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
@@ -210,30 +273,37 @@ class LLMClient:
             )
         try:
             from openai import OpenAI
-
-            kwargs: Dict[str, Any] = {"api_key": self.api_key}
-            if self.base_url:
-                kwargs["base_url"] = self.base_url
-            client = OpenAI(**kwargs)
-
-            messages: Any = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
-
-            completion = client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
-            self.last_token_usage = self._extract_openai_usage(completion)
-            return completion.choices[0].message.content or ""
-        except LLMProviderError:
-            raise
         except Exception as exc:
             self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
             return ""
+
+        base_kwargs: Dict[str, Any] = {"api_key": self.api_key}
+        if self.base_url:
+            base_kwargs["base_url"] = self.base_url
+
+        messages: Any = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        def _invoke() -> str:
+            try:
+                client = self._build_sdk_client(OpenAI, base_kwargs, self.timeout)
+                completion = client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                self.last_token_usage = self._extract_openai_usage(completion)
+                return completion.choices[0].message.content or ""
+            except LLMProviderError:
+                raise
+            except Exception as exc:
+                self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+                return ""
+
+        return self._call_with_retries(_invoke)
 
     def _generate_ollama(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
@@ -250,27 +320,31 @@ class LLMClient:
                 "num_predict": max_tokens,
             },
         }
-        try:
-            with httpx.Client(timeout=120.0) as client:
-                response = client.post(endpoint, json=payload)
-                response.raise_for_status()
-                data = response.json()
-                if "error" in data and data["error"]:
-                    self._raise_provider_error("api_error", str(data["error"]))
-                p_eval = data.get("prompt_eval_count")
-                e_eval = data.get("eval_count")
-                if p_eval is not None or e_eval is not None:
-                    self.last_token_usage = {
-                        "prompt_tokens": int(p_eval or 0),
-                        "completion_tokens": int(e_eval or 0),
-                        "total_tokens": int((p_eval or 0) + (e_eval or 0)),
-                    }
-                return data.get("response", "")
-        except LLMProviderError:
-            raise
-        except Exception as exc:
-            self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
-            return ""
+
+        def _invoke() -> str:
+            try:
+                with httpx.Client(timeout=self.timeout) as client:
+                    response = client.post(endpoint, json=payload)
+                    response.raise_for_status()
+                    data = response.json()
+                    if "error" in data and data["error"]:
+                        self._raise_provider_error("api_error", str(data["error"]))
+                    p_eval = data.get("prompt_eval_count")
+                    e_eval = data.get("eval_count")
+                    if p_eval is not None or e_eval is not None:
+                        self.last_token_usage = {
+                            "prompt_tokens": int(p_eval or 0),
+                            "completion_tokens": int(e_eval or 0),
+                            "total_tokens": int((p_eval or 0) + (e_eval or 0)),
+                        }
+                    return data.get("response", "")
+            except LLMProviderError:
+                raise
+            except Exception as exc:
+                self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
+                return ""
+
+        return self._call_with_retries(_invoke)
 
     def _generate_huggingface(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float

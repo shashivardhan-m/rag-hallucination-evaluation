@@ -1,8 +1,11 @@
 """Application configuration using Pydantic Settings."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
 class Settings(BaseSettings):
@@ -21,6 +24,8 @@ class Settings(BaseSettings):
     # Default runtime choices
     DEFAULT_LLM_BACKEND: str = "groq"
     DEFAULT_GROQ_MODEL: str = "llama3-8b-8192"
+    LLM_REQUEST_TIMEOUT_S: float = 60.0
+    LLM_MAX_RETRIES: int = 2
 
     # Models
     EMBEDDING_MODEL: str = "BAAI/bge-base-en-v1.5"
@@ -38,6 +43,8 @@ class Settings(BaseSettings):
     DEFAULT_CHUNK_OVERLAP: int = 128
     DEFAULT_TOP_K: int = 5
     DEFAULT_BM25_WEIGHT: float = 0.35
+    DEFAULT_RETRIEVAL_MODE: str = "semantic"
+    DEFAULT_USE_RERANKING: bool = False
     MAX_FILE_SIZE_MB: int = 50
 
     # Evaluation thresholds (calibrated on validation data; never tune on held-out test results)
@@ -60,7 +67,7 @@ class Settings(BaseSettings):
     ANSWERABILITY_STRONG_KEYWORD_THRESHOLD: float = 0.50
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(_BACKEND_ENV_FILE), ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )

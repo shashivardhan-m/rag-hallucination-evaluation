@@ -12,7 +12,7 @@ Answers are decomposed into discrete sentential claims via sentence boundary tok
 - **Supported Claim Rate ($R_{\text{supp}}$)**: Proportion of claims with NLI probability concentrated on `Entailment`.
 - **Contradiction Rate ($R_{\text{contra}}$)**: Proportion of claims with NLI probability concentrated on `Contradiction`.
 - **Unsupported Claim Rate ($R_{\text{unsup}}$)**: Proportion of claims with NLI probability concentrated on `Neutral`.
-- **Faithfulness**: Equal to $R_{\text{supp}}$. Handled safely for zero-claim outputs ($\text{len}(\text{claims}) = 0 \implies F = 1.0$) to avoid division by zero.
+- **Faithfulness**: Equal to $R_{\text{supp}}$ on answer claims, with answerability checks separating appropriate abstentions from empty or refusal-failure outputs.
 
 ### 2.2 Rank-Sensitive Retrieval Metrics
 Rather than unranked cosine query-chunk similarity, retrieval quality is measured using classical IR formulation (aligned with RAGAS):

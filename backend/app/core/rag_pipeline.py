@@ -47,19 +47,30 @@ class RAGPipeline:
         if not model_config:
             return self.llm_client
 
+        fresh_settings = get_settings()
         backend = (model_config.get("backend") or self.llm_client.backend).lower().strip()
         same_backend = backend == self.llm_client.backend
         model = model_config.get("model") or (self.llm_client.model if same_backend else None)
-        api_key = (
-            model_config.get("api_key")
-            if "api_key" in model_config
-            else (self.llm_client.api_key if same_backend else None)
-        )
-        base_url = (
-            model_config.get("base_url")
-            if "base_url" in model_config
-            else (self.llm_client.base_url if same_backend else None)
-        )
+        if "api_key" in model_config:
+            api_key = model_config.get("api_key")
+        elif same_backend and self.llm_client.api_key:
+            api_key = self.llm_client.api_key
+        elif backend == "groq":
+            api_key = fresh_settings.GROQ_API_KEY
+        elif backend == "openai":
+            api_key = fresh_settings.OPENAI_API_KEY
+        else:
+            api_key = None
+
+        if "base_url" in model_config:
+            base_url = model_config.get("base_url")
+        elif same_backend and self.llm_client.base_url:
+            base_url = self.llm_client.base_url
+        elif backend == "ollama":
+            base_url = fresh_settings.OLLAMA_BASE_URL
+        else:
+            base_url = None
+
         strict_real_inference = model_config.get("strict_real_inference")
 
         return LLMClient(
@@ -78,7 +89,7 @@ class RAGPipeline:
         """Answer a question directly using general LLM knowledge (baseline without retrieval)."""
         client = self._resolve_client(model_config)
         cfg = model_config or {}
-        temperature = float(cfg.get("temperature", 0.1))
+        temperature = float(cfg.get("temperature", 0.0))
         max_tokens = int(cfg.get("max_tokens", 1024))
 
         answer, latency_ms = client.generate(

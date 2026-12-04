@@ -22,6 +22,7 @@ evaluator = get_evaluator()
 METRIC_DEFINITIONS = {
     "faithfulness": {
         "display_name": "Faithfulness",
+        "formula": "SupportedClaims / TotalClaims",
         "description": "Measures whether the claims in the generated answer are strictly entailed by the retrieved context using NLI (DeBERTa-v3).",
         "is_reference_based": False,
         "range": "[0.0, 1.0]",
@@ -29,6 +30,7 @@ METRIC_DEFINITIONS = {
     },
     "hallucination_rate": {
         "display_name": "Hallucination Rate",
+        "formula": "1.0 - Faithfulness",
         "description": "The proportion of claims made in the answer that cannot be grounded in the source context (1.0 - faithfulness).",
         "is_reference_based": False,
         "range": "[0.0, 1.0]",
@@ -36,6 +38,7 @@ METRIC_DEFINITIONS = {
     },
     "answer_relevance": {
         "display_name": "Answer Relevance",
+        "formula": "cos(emb(question), emb(answer))",
         "description": "Cosine similarity between the dense embedding of the generated answer and the original user question.",
         "is_reference_based": False,
         "range": "[0.0, 1.0]",
@@ -43,13 +46,15 @@ METRIC_DEFINITIONS = {
     },
     "context_precision": {
         "display_name": "Context Precision",
-        "description": "Average semantic similarity between the user question and the retrieved context chunks.",
+        "formula": "sum(rel_k * P@k) / |relevant| (or cosine proxy)",
+        "description": "Rank-sensitive precision against ground-truth passage IDs when available, or mean cosine relevance proxy otherwise.",
         "is_reference_based": False,
         "range": "[0.0, 1.0]",
         "higher_is_better": True,
     },
     "retrieval_precision": {
         "display_name": "Retrieval Precision",
+        "formula": "|Retrieved >= threshold| / K",
         "description": "The proportion of retrieved context chunks that exceed the relevance similarity threshold (0.40).",
         "is_reference_based": False,
         "range": "[0.0, 1.0]",
@@ -57,13 +62,15 @@ METRIC_DEFINITIONS = {
     },
     "context_recall": {
         "display_name": "Context Recall",
-        "description": "Cosine similarity between the concatenated retrieved context and the reference ground-truth answer.",
+        "formula": "|Retrieved ∩ Relevant| / |Relevant| (or cosine proxy)",
+        "description": "ID-based recall against ground-truth passages when available, or cosine similarity proxy against the reference answer.",
         "is_reference_based": True,
         "range": "[0.0, 1.0]",
         "higher_is_better": True,
     },
     "retrieval_recall": {
         "display_name": "Retrieval Recall@K",
+        "formula": "|Retrieved@K ∩ Relevant| / |Relevant|",
         "description": "The fraction of ground-truth relevant document chunk IDs that were successfully retrieved in top-K.",
         "is_reference_based": True,
         "range": "[0.0, 1.0]",
@@ -71,13 +78,15 @@ METRIC_DEFINITIONS = {
     },
     "answer_correctness": {
         "display_name": "Answer Correctness",
-        "description": "Composite score combining lexical overlap (ROUGE-L 40%) and semantic similarity (BERTScore 60%) against the reference answer.",
+        "formula": "0.50*FactualF1 + 0.30*SemanticSim + 0.20*ROUGE-L",
+        "description": "Composite score combining claim-level NLI factual F1 (50%), dense semantic similarity (30%), and lexical ROUGE-L F1 (20%) against the reference answer.",
         "is_reference_based": True,
         "range": "[0.0, 1.0]",
         "higher_is_better": True,
     },
     "rouge_l_f1": {
         "display_name": "ROUGE-L F1",
+        "formula": "F1(LCS(answer, reference))",
         "description": "Longest common subsequence F1 measure comparing generated answer to reference answer.",
         "is_reference_based": True,
         "range": "[0.0, 1.0]",
@@ -85,6 +94,7 @@ METRIC_DEFINITIONS = {
     },
     "bertscore_f1": {
         "display_name": "BERTScore F1",
+        "formula": "F1(DeBERTa/RoBERTa token cosine)",
         "description": "Token-level contextual embedding similarity F1 comparing generated answer to reference answer.",
         "is_reference_based": True,
         "range": "[0.0, 1.0]",

@@ -1,16 +1,9 @@
 """FastAPI application entry point, lifecycle management, CORS, and routing."""
 
 import logging
-import os
-
-# Prefer local cached models to avoid DNS/timeout delays when models are already cached
-if not os.environ.get("HF_HUB_ONLINE"):
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles

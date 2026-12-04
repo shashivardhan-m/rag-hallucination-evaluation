@@ -1,280 +1,5 @@
 [
   {
-    "id": "ragtruth-qa-17102",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to get free voip service and phone number",
-    "context": "3. Free DID (incoming numbers) from around the world. Now that you have found a free or paid VoIP service, you would like others to be able to phone you from a PSTN or mobile phone. There are a number of companies offering DID or imcoming numbers (VoIP-In) for a flat yearly rate or a monthly fee.. Free DID (incoming numbers) from around the world. Now that you have found a free or paid VoIP service, you would like others to be able to phone you from a PSTN or mobile phone. There are a number of companies offering DID or imcoming numbers (VoIP-In) for a flat yearly rate or a monthly fee.\n\nVisit my youtube channel at http://www.youtube.com/user/ricsil2037. This video will show you how you can get a free Virtual Phone Number (VOIP). A voip number is a phone number that uses the internet to place and receive calls.Get your free number today from a respected company named Google.isit my youtube channel at http://www.youtube.com/user/ricsil2037. This video will show you how you can get a free Virtual Phone Number (VOIP). A voip number is a phone number that uses the internet to place and receive calls. Get your free number today from a respected company named Google.\n\nCloud VoIP Service. With our Cloud VoIP service, you can get VoIP service completely in the cloud with no equipment required on your end. We offer toll-free numbers and US local numbers that can be forwarded to any US number (like a cell phone) or used with a SIP device.Once you have a number, you'll also be able to use SIP devices to make outgoing calls to US numbers with your cloud account.NEW: Lower pricing announced.e offer toll-free numbers and US local numbers that can be forwarded to any US number (like a cell phone) or used with a SIP device. Once you have a number, you'll also be able to use SIP devices to make outgoing calls to US numbers with your cloud account. NEW: Lower pricing announced.",
-    "answer": "To get a free VoIP service and phone number, you can visit https://www.google.com/voice. Once there, you can sign up for a free account and get a phone number that you can use to call and receive calls over the internet. The phone number will work with any device that has an internet connection, such as a computer, smartphone, or tablet. You can use the phone number to make calls to other phone numbers, both in the US and internationally. Additionally, you can also use SIP devices to make outgoing calls using your Google Voice account.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-12912",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the drawer for on bottom of oven stove",
-    "context": "It’s called a “warming drawer,” and it’s where food is supposed to be placed to stay toasty until it’s ready to be eaten! Wikimedia Commons / Brown. As you can see, some models blatantly point this out on their packaging. The stove pictured above has a special label on the drawer.\n\nDepending on the model. January 12, 2017. Perhaps, like me, you use that drawer located underneath your stove for storing pans, cookie sheets, and muffin tins. Unfortunately, many of us have been doing it wrong, according to the good people who manufacture stoves. While it does serve as a great spot for all of your back-up cooking tools, on some oven models it's actually meant to be a warming drawer. Check the inside of the drawer or owner's manual, and you may find it says something like this: “The warming drawer is designed to keep hot foods at serving temperature.\n\nThe bottom drawer on some ovens can be used to broil or warm food. WHAT'S FALSE. Not all ovens have warming drawers, and the bottom drawer on some ovens is used for storage purposes instead. ORIGIN",
-    "answer": "The drawer on the bottom of an oven stove is often called a “warming drawer.” It is designed to keep food warm until it is ready to be eaten. However, not all models have this feature and in some oven stoves, the bottom drawer is used for storage purposes. It is suggested to check the inside of the drawer or the oven's owner manual to clarify its intended use.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15777",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what are safety pins in a first aid box used for",
-    "context": "Trackbacks/Pingbacks. - 1  April 18, 2012 […] Why Safety Pins Should Be in Your Survival Kit 2  […] - October 18, 2012 […] kit. You can pack quite a bit inside the can, including a multi-tool, a trash bag, a fire steel, safety pins, some packages of oatmeal, cotton pads, a handkerchief, and some paracord to list but a […]\n\nOr maybe in the rush to find the trail that must be just around the next bend, their footing is lost and they take a tumble down the side of a steep hill. Whatever the cause, an injury has been incurred and survival has just been made that much more difficult. A safety pin has a number of uses in first aid. It can be used to immobilize an arm by pinning the cuff of a long sleeve shirt to its chest to fashion a makeshift arm sling. Safety pins can be used to secure a bandana over a wounded and bleeding arm or leg. They can even be used to help keep a severe wound closed in place of stitches in dire circumstances. And I’ve removed more than one splinter in the wilderness using a trusty safety pin. In my kit, safety pins are well worth their weight and the space they take up. What other uses have you found for safety pins? Related Posts. Why Garbage Bags Should be in Your Survival Kit; Why Parachute Cord Should be in Your Survival Kit; Why a Handkerchief Should be in Your Survival Kit; The Traveler’s Dilemma\n\nQuite simply, the safety pin is an awesome gadget that is both inexpensive, and very versatile. You might only be using safety pins to fasten two pieces of fabric or clothing together, but they can do a whole lot more than that. Here are 12 uses for safety pins that you may never have thought of.",
-    "answer": "Based on the provided passages, safety pins in a first aid box are used for the following purposes:\n\n1. Immobilizing an arm by pinning the cuff of a long sleeve shirt to its chest to fashion a makeshift arm sling.\n2. Securing a bandana over a wounded and bleeding arm or leg.\n3. Helping to keep a severe wound closed in place of stitches in dire circumstances.\n4. Removing splinters in the wilderness.\n\nAdditionally, the third passage mentions 12 additional uses for safety pins, which include:\n\n5. Fastening two pieces of fabric or clothing together.\n6. Holding a dressing or bandage in place.\n7. Hanging a picture or ornament.\n8. Repairing a ripped seam.\n9. Closing openings on a backpack or tent.\n10. Creating a makeshift fishing hook.\n11. Making a simple tool for cutting or prying.\n12. Creating a makeshift mirror or reflective surface.\n\nTherefore, based on the given passages, safety pins in a first aid box are useful for both general first aid purposes and as a multipurpose tool for various tasks in the outdoors or daily life.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14292",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the effect of carbon footprint",
-    "context": "Your carbon footprint measures the environmental impact of your lifestyle. Everything you do has an impact --- positive or negative --- on the environment. That's the concept behind your carbon footprint, which is one method of measuring the environmental effect of your lifestyle. A carbon footprint, measured in tons, indicates the amount of carbon dioxide and other greenhouse gases that are produced as a result of your daily activities. You can reduce your footprint by changing the way you live your life. Even seemingly tiny changes can make a significant difference.\n\nIt all comes back to the average carbon footprint. The average per capita carbon footprint is 6 tons per year. In the U.S. the average is 20 tons per year, and a third of that is created by automobile emissions -- meaning your car itself can put out over 6 tons of C02 a year -- enough for two people.\n\nSo what exactly is a carbon footprint? In simplest terms, carbon footprint is the total amount of greenhouse gases produced by various human activities within a given time frame. Carbon footprint is usually measured in tons of carbon dioxide (CO2) released into the atmosphere. Your home has a carbon footprint if you use oil, coal or gas to heat it. That cheeseburger at your favorite restaurant has a carbon footprint: raising the beef and wheat and operating the restaurant all involves greenhouse gases. Your car has a carbon footprint, dependent on the vehicle’s fuel consumption and driving distance.",
-    "answer": "A carbon footprint measures the environmental impact of an individual's lifestyle, indicating the amount of carbon dioxide and other greenhouse gases that are produced as a result of daily activities. It encompasses everything from the use of oil, coal, or gas to heat a home, to the emissions from a car, to the greenhouse gases involved in producing food. The average carbon footprint per person is 6 tons per year, though in the U.S. the average is higher at 20 tons per year, with a third of that created by automobile emissions. Changes in lifestyle can reduce one's carbon footprint and hence the negative impact on the environment.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-17514",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to poach an egg using a poachpod",
-    "context": "The PoachPod® is a flexible silicone cooking tool for poaching eggs, baking and molding. The PoachPod® allows you to float and poach an egg in boiling water like a lily pad on a pond.When the egg is ready, flip the nonstick pod inside out and gently push the perfectly domed shaped egg out. Place the pod in the dishwasher for easy clean up.he PoachPod® is a flexible silicone cooking tool for poaching eggs, baking and molding. The PoachPod® allows you to float and poach an egg in boiling water like a lily pad on a pond.\n\nInstructions. Bring a large pot of water to a boil. Crack an egg and gently slide the egg into your silicone poaching pod, being careful not to break the egg's yolk.Carefully float the poaching pod in the boiling water, making sure the pod stays upright and no water gets into the pod.Cover the pot with the lid and let the egg cook for six minutes. Remove the lid and use a large slotted spoon or tongs to lift the poaching pod out of the hot water.Flip the poaching pod upside down over a plate and gently press on the bottom to release your poached egg onto the plate.nstructions. Bring a large pot of water to a boil. Crack an egg and gently slide the egg into your silicone poaching pod, being careful not to break the egg's yolk.\n\nWhat is it: a silicone cup that can be used for poaching, baking or moulding. Instructions say to lightly oil the pod before cracking an egg into it and floating it in a saucepan of simmering water. You are then instructed to cover the pan with a tight-fitting lid and cook for about 4-6 minutes.hat is it: a silicone cup that can be used for poaching, baking or moulding. Instructions say to lightly oil the pod before cracking an egg into it and floating it in a saucepan of simmering water. You are then instructed to cover the pan with a tight-fitting lid and cook for about 4-6 minutes.",
-    "answer": "To poach an egg using a PoachPod, first, bring a large pot of water to a boil. Lightly oil the silicone PoachPod, then crack an egg and gently slide it into the PoachPod, taking care not to break the yolk. Float the PoachPod in the boiling water, ensuring it remains upright and no water gets inside. Cover the pot with a lid and let the egg cook for about six minutes. After cooking, use a large slotted spoon or tongs to lift the PoachPod out of the hot water. Finally, flip the PoachPod upside down over a plate and gently press on the bottom to release the poached egg onto the plate. The PoachPod can be cleaned in a dishwasher.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-16632",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to force removal of a printer in devices and printers",
-    "context": "In summary, if you use the Print Manager or Printers folder to remove a printer or printer port, then close Print Manager or the Printers folder, stop and restart the Spooler Service.\n\nStep 2: Then click on Control Panel. Step 3: Then click on Hardware and Sound. Step 4: T hen clicking Printers. Step 5: Right-click the printer that you want to remove, and then click Delete. If you can't delete the printer, right-click it again, click Run as administrator, and then click Delete.\n\nStep 2: Remove the printer from the devices list. Remove printers and uninstall any Windows print drivers using Windows Devices and Printers. If your printer connects to the computer with a USB cable, disconnect the cable from the printer. Turn the printer off and on again, and make sure that it is in a ready state.",
-    "answer": "Based on the information given in the passages, to force remove a printer in devices and printers, you need to go to Control Panel, then click on Hardware and Sound, and then on Printers. Right-click the printer that you want to remove, and click Delete. If it doesn't delete, right-click it again, click Run as administrator, and then click Delete. If your printer is connected to your computer via a USB, disconnect the cable, turn the printer on and off again, and ensure it is in a ready state. If you used Print Manager or Printers folder to remove a printer or printer port, close these applications and stop and restart the Spooler Service.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-17754",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the difference between sms and mms",
-    "context": "SMS stands for Short Message Service and is also commonly referred to as a text message. With a SMS, you can send a message of up to 160 characters to another device. Longer messages will automatically be split up into several parts.Most cell phones support this type of text messaging.MMS: MMS stands for Multimedia Messaging Service and this type of text messaging is an evolution of the SMS.With a MMS, you can send a message including pictures, video, or audio content to another device. It is most commonly used to send a photo taken with a camera phone to another phone.ith a SMS, you can send a message of up to 160 characters to another device. Longer messages will automatically be split up into several parts. Most cell phones support this type of text messaging. MMS: MMS stands for Multimedia Messaging Service and this type of text messaging is an evolution of the SMS.\n\nSMS vs MMS. SMS or short messaging service/texting was the first premium service offered by mobile companies apart from making phone calls. It is necessarily restricted to sending text-only messages from one mobile phone to another via the service provider’s special service offered for SMS.MS vs MMS. SMS or short messaging service/texting was the first premium service offered by mobile companies apart from making phone calls. It is necessarily restricted to sending text-only messages from one mobile phone to another via the service provider’s special service offered for SMS.\n\nSMS only allows you to send text. MMS allows you to send pictures, sounds, videos, text, or any combination of the four.MMS message can carry a larger size of content up to 300KB in extensions of WAV, JPEG, Gif etc. You can find more information about it on the link below.MS only allows you to send text. MMS allows you to send pictures, sounds, videos, text, or any combination of the four.",
-    "answer": "SMS stands for Short Message Service, commonly referred to as a text message, and allows you to send a text message of up to 160 characters to another device. MMS, which stands for Multimedia Messaging Service, is an evolution of SMS. It allows you to send messages that include pictures, video, or audio content to another device. MMS messages can carry a larger size of content up to 300KB. SMS is restricted to sending text-only messages, whereas MMS allows a combination of text, pictures, sounds, and videos.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-12518",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how the body systems work together",
-    "context": "The Systems. Several systems in the human body work together to help keep it functioning normally. These systems are the skeletal, muscular, digestive, respiratory, circulatory, urinary, endocrine, lymphatic, immune, reproductive and the nervous.\n\nThe urinary system also works closely with all other systems of the body. It is used to clean blood from the body. This system cleans waste products from the skeletal, muscular, digestive, respiratory, circulatory and nervous systems. The system includes the kidneys and lower intestines.\n\nThe respiratory system also works closely with all other systems of the body. The respiratory system provides oxygen for all body parts. It also removes carbon dioxide from the muscular, digestive, skeletal, circulatory, urinary and nervous systems. This system includes the nose, larynx, trachea and the lungs.",
-    "answer": "Based on the given passages, we can see that the various body systems work together to perform their respective functions. For example, the digestive system breaks down food into smaller molecules that can be absorbed by the body, while the circulatory system transports nutrients and oxygen throughout the body. Similarly, the nervous system controls and coordinates the activities of all other systems in the body. Overall, these systems work together to maintain homeostasis and ensure the proper functioning of the body as a whole.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15204",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how the colonists respond to the stamp act. why was it so upsetting?",
-    "context": "How did the colonists react to the stamp act of 1765? The colonists reacted in many ways, violent and non-violent. Most times it would start out as a peaceful protest like holding signs and saying chants like No Taxation without… Representation. Then some of the Red Coats would come along to cause a fight and get people arrested.\n\nApril: SUGAR ACT & CURRENCY ACT are passed by Parliament. 1765____. March 22: STAMP ACT is passed by Parliament to raise funds for the mainte-. nance of British troops in the colonies. The first direct tax imposed. on the colonists, it requires the use of tax-stamped paper for all. newspapers, magazines, legal documents, etc.\n\n1765____. March 22: STAMP ACT is passed by Parliament to fund the maintenance. of British troops in the colonies after the French and Indian War. The first direct tax imposed by Parliament, it requires the use of. tax-stamped paper for all newspapers, legal documents, etc. Summer/Fall: Public protests, legislative resolutions, town meetings, and. citizen boycotts of British goods occur throughout the colonies. Nov. 1: Stamp Act goes into effect. 1766____. March 18: STAMP ACT is repealed by Parliament, which also passes. DECLARATORY ACT to affirm its authority to “make laws . . . of. sufficient force and validity to bind the colonies and people of. America .",
-    "answer": "The colonists responded to the Stamp Act of 1765 with a variety of actions, including both violent and non-violent protests. They held peaceful protests, some of which escalated into violence when British soldiers intervened. The colonists also organized public protests, legislative resolutions, town meetings, and boycotts of British goods. The Stamp Act was so upsetting to the colonists because it was the first direct tax imposed by Parliament and required the use of tax-stamped paper for all newspapers, legal documents, and other items. This was seen as an infringement on their rights as there was no colonial representation in Parliament. Thus, the slogan \"No Taxation without Representation\" became popular.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15971",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how long to bake bratwurst in the oven",
-    "context": "Add sliced onion to the mixture. The initial stages of cooking the onions in the beer will soften them and allow them to take on a slight bit of the flavor of the beer. Heat the oven to 350 F and place the casserole dish into the oven with the top removed. Allow the brats to cook for approximately 30 minutes. This should allow much of the beer to evaporate as it cooks. Remove the casserole dish from the oven and pour off any beer that has not evaporated. Leave about 1 cup of the liquid in the dish with the brats and onions.\n\nMessages: 15,800. Location: Green Bay Wisconsin. Parboil the brats for 10 minutes, brown in the broiler, and serve the next day in a Nesco floating in beer and onions. PUrists will sneer at pre cooking but it's a necessity in this case. Works for us. Use Johnsonville if you can get them. They have a Stadium brat that is already pre cooked and very tasty.\n\nPreheat the broiler. Place the bratwursts on a broiler pan. This step is important to collect the grease that will drip from the bratwursts, which will reduce any potential flare ups in the toaster oven. Put the bratwurst in the preheated toaster oven, but not too close to the heat source (lower level). Do not leave the bratwurst unattended, as they do have a tendency to flare up and will need immediate attention to avoid the flare up getting out of control. Turn the links about every 4 minutes. The bratwurst is done once the internal temperature with a meat thermometer reaches 160F. Check out Allrecipes.com's great bratwurst recipes complete with how-to videos, ratings, reviews and cooking tips.",
-    "answer": "Based on the given passages, the recommended time to bake bratwurst in the oven is 30 minutes at 350°F (175°C). It's important to note that the bratwurst should be placed in a single layer in the casserole dish and topped with sliced onions, and that the dish should be covered with foil or a lid for the first 30 minutes to prevent excessive browning. After 30 minutes, remove the bratwurst from the oven and pour off any excess beer. Let it sit for a few minutes before serving.\n\nIt's also worth mentioning that some people prefer to parboil the bratwurst for 10 minutes before browning them in the broiler or grilling them. However, this method may not be suitable for all types of bratwurst, so it's best to check the manufacturer's instructions.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14364",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to get rid of ticks from dogs",
-    "context": "Be sure to check inside and behind his ears and around his eyes, all favorite tick hiding places. To remove a tick, follow these steps: Use a pair of tweezers to grasp the head of the tick where it attaches to the skin. Wear gloves if you plan to use your fingers to remove the tick.Pull on the tick gently and steadily. If you yank the tick away from your dog too quickly, you’ll leave part of the tick’s mouth behind, which can cause an infection.e sure to check inside and behind his ears and around his eyes, all favorite tick hiding places. To remove a tick, follow these steps: Use a pair of tweezers to grasp the head of the tick where it attaches to the skin. Wear gloves if you plan to use your fingers to remove the tick.\n\nThe best way to prevent ticks from attaching to your dog is by the regular use of tick control products. Your veterinarian can advise you about the best product for your dog and your situation. Your veterinarian is also aware of diseases that are common in your area and can pose a risk to your dog.icks can attach to and feed on humans. The skin where ticks attach to humans can become red and irritated. Ticks that transmit diseases to your dog can also transmit many of the same diseases to people. It is important to realize that people do not get these diseases from their dogs.\n\nFleas are the most common cause of skin disease in dogs and cats. When a flea bites, it injects saliva into your pet’s skin. This may trigger an allergic reaction. Signs include intense itching, hair loss (especially just in front of the tail), scabs, and red, irritated skin, which may lead to skin infections.lea and tick shampoos are mainly useful for killing the fleas and ticks that are already on your pet. They don’t work as well to prevent ticks. Make sure you get the right kind. Some products for dogs can kill cats.",
-    "answer": "To get rid of ticks from dogs, first, check common tick hiding places such as inside and behind the dog's ears and around the eyes. Once you locate a tick, use a pair of tweezers to grasp the tick's head where it attaches to the skin. If you plan to use your fingers, wear gloves. Pull on the tick gently and steadily to avoid leaving part of the tick's mouth behind, which can cause an infection. Regular use of tick control products can also prevent ticks from attaching to your dog. Your veterinarian can advise you about the best product for your dog and your situation. Flea and tick shampoos can kill the ticks that are already on your pet.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14323",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how well do patterned rollers work",
-    "context": "In fact, homemade texture or decorative paint rollers can work better than the commercial variety because many faux finishes rely on applying a random pattern of texture to your walls, and commercial texture rollers apply paint with a set pattern.\n\nI have been using the Dermaroller for a couple of months now and I think it does make a difference in my skin. I have been using the 1mm and it seems like it works better on my face than my neck and chest. When I tried the 1mm on those areas, they got super red, so I stopped. It seems like it is stimulating my skin and it looks younger and I have noticed that it has more of a healthy glow as well. We have so many before and after pictures on our site, so I can see that it does work as well. I have found that they do work best with the serums or moisturizers used right after. We do have a great kit that is perfect for anti-aging.\n\nBasic Texture Roller. Place a roller pad with 1-inch or thicker nap (padding) on a roller frame. An old pad that has been used and not thoroughly cleaned (so some of the tufts clump together) works best for this. Stretch and twist rubber bands around the pad at a variety of angles, creating clumps and random patterns with tufts and lines. Apply paint to your walls with this roller as you would with any roller, but slightly adjust the rubber bands periodically as you work to renew the texture.",
-    "answer": "Patterned rollers can work well, especially for creating random textures and decorative finishes on walls. Homemade texture or decorative paint rollers are often more effective than commercial ones because they allow for a variety of patterns and textures. However, it is important to choose the right roller for specific areas, as mentioned in passage 2. Overall, patterned rollers have been found to stimulate the skin and provide a healthy glow, as mentioned in passage 2.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14814",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "2006 chevy remove door panel",
-    "context": "To remove the rear door panel in your Chevy HHR, you will need to remove the two screws located inside of the door pull cup, and there's also one in the middle of the inside d … oor handle.On the outer edge of the door there's also a pin the holds the panel in place, you will need to remove that.Then use a door panel removal tool to pry the door panel off of the HHR rear door.se a screwdriver to remove all screws and clips in the door panel,  and gently pull the panel away from the frame. Remove any wiring  connections, and the panel will come o … ff of the frame. Answered. In Auto Parts and Repairs.\n\nIn this video 1A Auto shows you how to remove or replace the interior door panel trim on your vehicle.You need to remove the door panel for a number of different repairs, for example door handles, window regulators, power window motors, door locks and more.This video applies to the Chevy Impala, model years 06, 07, 08, 09, 10, 11, and 12.n this video 1A Auto shows you how to remove or replace the interior door panel trim on your vehicle.\n\nTo remove the rear door panel in your Chevy HHR, you will need to remove the two screws located inside of the door pull cup, and there's also one in the middle of the inside d … oor handle. On the outer edge of the door there's also a pin the holds the panel in place, you will need to remove that.Then use a door panel removal tool to pry the door panel off of the HHR rear door. An instructional video has also been enclosed below that shows this entire process and where everything's located.n the outer edge of the door there's also a pin the holds the panel in place, you will need to remove that. Then use a door panel removal tool to pry the door panel off of the HHR rear door. An instructional video has also been enclosed below that shows this entire process and where everything's located.",
-    "answer": "To remove the door panel on a 2006 Chevy, first remove the two screws located inside of the door pull cup and one in the middle of the inside door handle. Additionally, there's a pin on the outer edge of the door that holds the panel in place which needs to be removed. Then use a door panel removal tool to pry the door panel off. Ensure to remove all screws and clips in the door panel and gently pull the panel away from the frame. Finally, remove any wiring connections and the panel will come off the frame.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14511",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "What’s the difference between ad hominem fallacy and the poisoning the well fallacy?",
-    "context": "An ad hominem (Latin for to the man or to the person), short for argumentum ad hominem, is an attack on an argument made by attacking the character, motive, or other attribute of the person making the argument, rather than attacking the argument directly.\n\nAbusive ad hominem usually involves attacking the traits of an opponent as a means to invalidate their arguments. Equating someone's character with the soundness of their argument is a logical fallacy.\n\nPoisoning the Well Fallacy. Poisoning the well is an ad hominem attack (see “Ad hominem,” above) on a person’s integrity or intelligence that takes place before the merits of a case can be considered. It redirects a discussion to the faults of one of the parties.",
-    "answer": "Based on the provided passages, the main difference between ad hominem fallacy and poisoning the well fallacy is the timing of the attack.\n\nAd hominem fallacy occurs when an attack is made on a person's character, motive, or other attribute directly related to their argument, rather than attacking the argument itself. This type of attack can happen at any point during a debate or discussion.\n\nOn the other hand, poisoning the well fallacy involves making an ad hominem attack (i.e., attacking a person's character or integrity) before the merits of a case can be considered. In other words, it is an attempt to discredit a person's argument by attacking their personal integrity or intelligence before the discussion has even begun.\n\nSo, while both fallacies involve attacking a person's character rather than their argument, ad hominem fallacy happens after the argument has been presented, while poisoning the well fallacy happens before the argument is even presented.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15651",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "salary exchange pension contributions",
-    "context": "Launch Calculator. Salary exchange is a way of making pension contributions that could allow both employers and employees to save money. 1  An employee agrees to give up part of their salary or bonus in exchange for a pension payment paid by their employer.2  Employers pay lower NICs as a result of paying their employees a reduced salary.alary exchange offers a way to set up pension payments that can allow both employers and their employees to make a saving. Throughout these pages you’ll find a series of tools designed to help you introduce the concept to your clients, along with all the information you need to help them make an informed decision.\n\nBack to Top. Salary exchange (also referred to as salary sacrifice), is where someone gives up part of their salary in return for a non-cash benefit, often a pension contribution.alary Exchange Calculator. Salary exchange (also referred to as salary sacrifice), is where someone gives up part of their salary in return for a non-cash benefit, often a pension contribution.\n\nThe salary you waive under the Salary Exchange is equal to the value of your regular pension contribution to USS, USPAS or SGSS (as appropriate) - excluding additional contributions (“AVCs”). In exchange, the University would then pay a corresponding amount into the relevant pension scheme.For example, for members of USS, your regular contribution with effect from 1 October 2011 will be 7.5% of your pay; for members of USPAS, your regular contribution with effect from 1 August 2011 is 9%.n exchange, the University would then pay a corresponding amount into the relevant pension scheme. For example, for members of USS, your regular contribution with effect from 1 October 2011 will be 7.5% of your pay; for members of USPAS, your regular contribution with effect from 1 August 2011 is 9%.",
-    "answer": "Based on the provided passages, it appears that salary exchange refers to an arrangement where an employee agrees to give up a portion of their salary or bonus in exchange for their employer making a pension contribution. This allows both parties to save money, as the employer pays lower National Insurance Contributions (NICs) on the reduced salary, while the employee receives a pension contribution. The calculator provided in passage 1 suggests that this can be a way to set up pension payments that can allow both employers and employees to make a saving. Additionally, passage 3 provides specific details about how the salary exchange works for members of certain pension schemes, including the University Superannuation Scheme (USS), the Universities Superannuation Scheme (USPAS), and the Scottish Universities Superannuation Scheme (SGSS).",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-17232",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "How do you make ice cream",
-    "context": "1 Pour cold ice cream mix into an ice cream maker, turn on the machine, and churn according to manufacturer's directions, 20 to 25 minutes. 2  When ice cream is softly frozen, serve immediately or place a piece of plastic wrap directly on the ice cream and place in freezer to ripen, 2 to 3 hours.\n\n1 Stir sugar, cream, and milk into a saucepan over low heat until sugar has dissolved. 2  Heat just until mix is hot and a small ring of foam appears around the edge. 3  Transfer cream mixture to a pourable container such as a large measuring cup. 4  Stir in vanilla extract and chill mix thoroughly, at least 2 hours.\n\nMix your base. It's easy to make a wide variety of ice cream flavors by starting with a good vanilla ice cream base. Cream-based ice cream is a bit icier and lighter than custard-based ice cream. This recipe will make one quart of ice cream, so double it if you want more.",
-    "answer": "To make ice cream, you start by stirring sugar, cream, and milk into a saucepan over low heat until the sugar has dissolved. Heat just until the mix is hot and a small ring of foam appears around the edge. Next, transfer the cream mixture to a pourable container such as a large measuring cup and stir in vanilla extract. Chill the mix thoroughly, for at least 2 hours. Once chilled, pour the cold ice cream mix into an ice cream maker, turn on the machine, and churn according to manufacturer's directions for 20 to 25 minutes. When the ice cream is softly frozen, you can serve it immediately or place a piece of plastic wrap directly on the ice cream and place it in the freezer to ripen for 2 to 3 hours.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-12012",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the difference between tartate and succinate",
-    "context": "9. Get help from a doctor now ›. Medication duration: Succinate (toprol) is the long acting form of metoprolol where as tartrate (lopressor) is the shorter acting form. Toprol can be taken once a day and Lopressor is usually taken at least twice a day....Read more.Great you're all set!. Get help from a doctor now ›. Medication duration: Succinate (toprol) is the long acting form of metoprolol where as tartrate (lopressor) is the shorter acting form. Toprol can be taken once a day and Lopressor is usually taken at least twice a day.\n\nTartrate vs Succinate. The key difference between tartrate and succinate is that succinate is derived from the succinic acid and tartrate is derived from the tartaric acid. These two chemical substances are widely used in the beverage industry and drug manufacturing.Succinic acid is ethan-1,2-dicarboxylic acid. Succinate form of metoprolol is an extended release drug and it plays its role in the circulatory system for 24 hours. However, the tartrate form of metoprolol does not appear in the blood stream for 24 hours because metoprolol tartrate is an immediate-release drug.\n\nRelease time. The primary difference between metoprolol succinate and metoprolol tartrate is the length of time that the drugs stay in your bloodstream. Metoprolol succinate will stay in a person's bloodstream for 24 complete hours. This means that the medication is a once per day pill.Metoprolol tartrate, on the other hand, will not stay in the bloodstream as long and thus needs to be taken at regular intervals.etoprolol succinate has a greater dehydrating effect. Thus, the side effects constipation and dry mouth are primarily associated with this version of the medication. Conversely, metoprolol tartrate may cause diarrhea. It also has the potential to cause sleep issues such as insomnia or unusual dreams.",
-    "answer": "Succinate and tartrate are derived from succinic acid and tartaric acid respectively. They are both used in the beverage industry and drug manufacturing. Succinate, in the form of metoprolol succinate, is a long acting, extended release drug that stays in the bloodstream for 24 hours, allowing it to be taken once a day. It may have side effects such as constipation and dry mouth due to its dehydrating effect. On the other hand, tartrate, in the form of metoprolol tartrate, is shorter acting and does not stay in the bloodstream as long, requiring it to be taken at least twice a day. It may cause side effects such as diarrhea and sleep issues.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15930",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "global egalitarianism meaning",
-    "context": "Global Egalitarianism. DOI:10.1093/acprof:oso/9780199235056.003.0003. This chapter examines global egalitarianism as a free-standing conception of global justice and provides some reasons for rejecting it. It argues that neither equality of resources nor equality of opportunity represents a workable principle of global justice. In neither case can we measure the resources or opportunities available to people in different societies in a way that is neutral as between cultures, and such neutrality seems indispensable in a global principle of justice.\n\nK. Ip, Egalitarianism and Global Justice , DOI10.1057/978-1-137-51407-3_1 CHAPTER 1 1.1 A N U NEQUAL W ORLD The world we are living in is strikingly unequal in socio-economic terms. 1 Based on the most recent data generated by household survey, Christoph Lakner and Brankco Milanovic estimated that, in 2008, the global Gini\n\nThe instrumental egalitarian values equality as a means to some independently specifiable goal; the non-instrumental egalitarian values equality for its own sake—as an end, or as partly constitutive of some end.",
-    "answer": "Global egalitarianism is a conception of global justice that values equality. However, the passages argue that neither equality of resources nor equality of opportunity represents a workable principle of global justice, as it is challenging to measure the resources or opportunities available to people across different societies in a culturally neutral way. This principle is critiqued for its inability to account for cultural variations and the socio-economic inequalities in the world. Egalitarianism can be viewed in two ways: instrumental egalitarianism, which sees equality as a means to an end, and non-instrumental egalitarianism, which values equality for its own sake.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-12330",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to tell if your male coworker is flirting with you",
-    "context": "1 Avoid physical contact that eludes to sexual activity or can be misconstrued as fondling. 2  If the guy you're flirting with seems uncomfortable or suggests that you not continue flirting with him, do so. 3  You don't want to risk losing your job flirting with him, especially when he's not interested. Avoid physical contact that eludes to sexual activity or can be misconstrued as fondling. 2  If the guy you're flirting with seems uncomfortable or suggests that you not continue flirting with him, do so. 3  You don't want to risk losing your job flirting with him, especially when he's not interested.\n\n1 If it always seems your co-worker is staring at you when you see her, that’s a sign. 2  You can usually tell when someone likes you if you catch her staring at you all the time. 3  Use it as an opportunity if you want to go out with her. 4  Your co-worker is flirting with you if her finds any reason to touch you. If she didn’t like you, she probably wouldn’t do this since it is a little obnoxious. 2  Smiling is one of the signs a co-worker is flirting with you. 3  If you notice a co-worker always smiles at you at work when there is no good reason for it, she may like you. 4  You can find out by asking her out if you like her.\n\n1 Finding reasons to be near you. 2  If she, or he, is constantly at your desk and seeking you out discreetly, it’s a guarantee that the person likes you. 3  Finding any reason to have contact with you is an obvious sign of affection or admiration. 4  Hinged on your every word.o here are some ways to find out. 1  Finding reasons to be near you. 2  If she, or he, is constantly at your desk and seeking you out discreetly, it’s a guarantee that the person likes you. 3  Finding any reason to have contact with you is an obvious sign of affection or admiration.",
-    "answer": "Based on the given passages, your male coworker might be flirting with you if he is constantly finding reasons to be near you or seeking you out discreetly. This can be interpreted as an obvious sign of affection or admiration. If he finds any reason to touch you, that could be another sign. Also, if he is always staring at you or smiling at you for no particular reason, it can be a sign that he is flirting with you.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15728",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how do raffles work",
-    "context": "How does a reverse raffle work? ♦ The reverse raffle is a raffle but backwards. ♦ Your entry ticket has a number on it from 1 to approximately 55. ♦ Tickets are $50 each and a table consists of 20 individuals, which constitutes one complete ticket at $1000. and two $500 prizes (one for the early bird drawing and one for the first ticket pulled). individuals totaling twenty.\n\nHow does the 50-50 draw work? The 50-50 draw is essentially a raffle held during a single day at a particular event. Tickets are sold to patrons throughout the stadium during the event by roaming staff equipped with handheld electronic mobile devices. The gross proceeds of 50-50 tickets sold at the event go into a prize pool. 50% of the prize pool will go to the winner of the random draw which occurs towards the end of the event. The remaining 50% will be set aside for a charitable purpose chosen by the sporting club.\n\nDrinks and dinner are included with your ticket price. ♦ In addition to your ticket entry, you will have the opportunity to participate in cash tip board raffles. not included in the ticket price. have the chance to win $10,000!!",
-    "answer": "Raffles are games of chance where participants buy tickets for a chance to win a prize. The reverse raffle is a type of raffle where the winner is determined by subtracting their ticket number from the highest number in the game. For example, if the highest number in the game is 55 and your ticket number is 47, then you would win the game. Tickets are usually sold at a fixed price, such as $50 per ticket.\n\nThe 50-50 draw is another type of raffle that takes place during an event. Participants can buy tickets by roaming staff who use handheld electronic mobile devices to sell them. The gross proceeds of ticket sales are used to create a prize pool. At the end of the event, 50% of the prize pool is randomly awarded to one winner, while the other 50% is set aside for a charitable cause.\n\nIn some cases, participants may also have the opportunity to participate in cash tip board raffles. These raffles offer a chance to win large sums of money, such as $10,000.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15900",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is a transistor how does it work",
-    "context": "The design of a transistor allows it to function as an amplifier or a switch. This is accomplished by using a small amount of electricity to control a gate on a much larger supply of electricity, much like turning a valve to control a supply of water.he base pulls these electrons from the emitter because it has a more positive voltage than does the emitter. This movement of electrons creates a flow of electricity through the transistor. The current passes from the emitter to the collector through the base.\n\nA transistor is a miniature electronic component that can do two different jobs. It can work either as an amplifier or a switch: 1  When it works as an amplifier, it takes in a tiny electric current at one end (an input current) and produces a much bigger electric current (an output current) at the other.2  Transistors can also work as switches.ormally, the holes in the base act like a barrier, preventing any significant current flow from the emitter to the collector while the transistor is in its off state. A transistor works when the electrons and the holes start moving across the two junctions between the n-type and p-type silicon.\n\nA transistor is a semiconductor device used to amplify and switch electronic signals and electrical power.It is composed of semiconductor material with at least three terminals for connection to an external circuit.ollector current is approximately β (common-emitter current gain) times the base current. It is typically greater than 100 for small-signal transistors but can be smaller in transistors designed for high-power applications. Unlike the field-effect transistor (see below), the BJT is a low–input-impedance device.",
-    "answer": "A transistor is a miniature electronic component made of semiconductor material with at least three terminals for connection to an external circuit. It can function as an amplifier or a switch. As an amplifier, it takes a small electric current at one end (input current) and produces a larger electric current (output current) at the other end. As a switch, it uses a small amount of electricity to control a gate on a larger supply of electricity. The transistor works when the electrons and the holes start moving across the two junctions between the n-type and p-type silicon. The current passes from the emitter to the collector through the base. The amount of collector current is approximately β (common-emitter current gain) times the base current.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-12522",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the difference between the leeward and windward islands?",
-    "context": "They’re called the Windward Islands because they’re exposed to the wind (“windward”) of the northeast trade winds (northeasterlies). Windward and Leeward Islands of the Lesser Antilles The Windward Islands include. The Leeward Islands are the northwestern islands of the Lesser Antilles. They’re called the Leeward Islands because they’re away from the wind (“lee”).\n\nexists and is an alternate of . The difference is that windward gets more rain, is wetter, and is the side of the mountain that is closest to the ocean. On the other hand the leeward is the farthest from shore and is drier but still gets rain.\n\nThe Windward Islands and the Leeward Islands are part of the Lesser Antilles of the Caribbean Sea. The Windward Islands are southeastern islands of the Caribbean. They’re called the Windward Islands because they’re exposed to the wind (“windward”) of the northeast trade winds (northeasterlies). Martinique.",
-    "answer": "The Windward and Leeward Islands are part of the Lesser Antilles of the Caribbean Sea. The Windward Islands are in the southeast and are exposed to the northeast trade winds, hence they receive more rain and are wetter. On the other hand, the Leeward Islands are located in the northwest and are away from the wind, making them drier.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-13376",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "how to peel potatoes fast",
-    "context": "Place washed whole, unpeeled potatoes into a pot and cover with cold water. The “shocking” process of going from the hot boiling water to the cold ice water helps release the skin from the flesh and makes the potato quite easy to peel.\n\nTrue the skin comes off fairly easy but it takes so freakin long! Especially if you are peeling a crap load of potatoes. Here is the easiest way (or at least the easiest way I’ve discovered) to peel a cooked potato. Step 1.) Bring a pot of water to a boil. Step 2.) With a knife, score your potatoes all the way around the center. Step 3.) Place your potatoes in the pot and boil for about 15 minutes or so. Step 4.) Prepare a bowl of ice water and place your potatoes in the water. Step 5.) Swish it around for a few seconds just enough so that it’s cool enough to handle. Step 6.) Remove your potatoe from the water and remove the skin.\n\nYou will need. Step 1 Cut the potato skin Make a cut all around the potato, lengthwise. Try to slice only the skin, not the actual potato. Step 2 Boil it Put the potato in a pot of boiling water. Step 3 Cool it off Plunge the potato in ice water for 10 seconds. The surface of the potato will shrink, while the center remains hot. Step 4 Remove the skin Rub the potato with both hands and watch the skin fall right off.",
-    "answer": "To peel potatoes quickly, follow these steps:\n\n1. Place washed whole, unpeeled potatoes into a pot and cover with cold water.\n2. Boil the potatoes for about 15 minutes or until they are soft enough to peel.\n3. Once the potatoes are cooked, prepare a bowl of ice water.\n4. Carefully remove each potato from the boiling water and plunge it into the ice water.\n5. Swish the potato around in the ice water for a few seconds until it's cool enough to handle.\n6. Gently rub the potato with both hands to remove the skin.\n7. Repeat steps 4-6 for all the potatoes.\n\nBy following this method, you can easily peel a large number of potatoes quickly and efficiently.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-14742",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is dmso used for",
-    "context": "DMSO is dimethyl sulfoxide, a by-product in converting trees to paper. It has industrial uses as an antifreeze and as a solvent for a wide range of chemicals. There are also a wide range of medical uses. It has a remarkable capacity to penetrate skin and tissue and enter the bloodstream.\n\nDMSO relieves pain, reduces swelling, inflammation and much more. See 30 DMSO uses, from burns to scleroderma, plus directions, side effects, safety. DMSO pain relief is most frequently for muscles and joints. Applied to the skin, DMSO is an excellent anti-inflammatory and has many uses as a general pain reliever. It has been used with varying degrees of success in a great variety of medical ailments. Possible applications include:\n\nDMSO as long been used to promote healing. People who have it on hand often use it for minor cuts and burns and report that recovery is speedy. Several studies have documented DMSO use with soft tissue damage, local tissue death, skin ulcers, and burns.18-21.",
-    "answer": "DMSO, or dimethyl sulfoxide, is used in a variety of ways both industrially and medically. Industrially, it is used as an antifreeze and a solvent for numerous chemicals. Medically, DMSO is applied to the skin as an anti-inflammatory and general pain reliever, most commonly for muscles and joints. It is also used to promote healing for minor cuts, burns, soft tissue damage, local tissue death, and skin ulcers. DMSO has the unique ability to penetrate skin and tissue, allowing it to enter the bloodstream.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
-    "id": "ragtruth-qa-15456",
-    "split": "judge_validation",
-    "domain": null,
-    "question": "what is the difference between refined and unrefined coconut oil",
-    "context": "• Refined coconut oil is made from the dried coconut fruit while unrefined coconut oil, also called pure or virgin coconut oil is made from the flesh of the fresh coconuts. • Unrefined coconut oil has a distinct aroma and flavor that is lost during refining.\n\nHowever, refined coconut oil has a smoking point of 450 degrees F, whereas the smoking point of unrefined coconut oil is 350 degrees F. Because of its greater heat tolerance, refined coconut oil can be a better option for high-temperature cooking methods such as frying.\n\nOne of the distinguishing differences between refined and unrefined coconut oil is the taste. Because refined coconut oil is deodorized, it loses its signature coconut flavor and has no discernible taste or smell. However, unrefined oil carries a mild coconut flavor and aroma.",
-    "answer": "Refined coconut oil is made from dried coconut fruit, has no discernible taste or smell, and has a higher smoking point of 450 degrees F, making it suitable for high-temperature cooking. On the other hand, unrefined coconut oil is made from fresh coconut flesh, carries a mild coconut flavor and aroma, and has a lower smoking point of 350 degrees F.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
-  },
-  {
     "id": "ragtruth-qa-12297",
     "split": "judge_validation",
     "domain": null,
@@ -283,18 +8,18 @@
     "answer": "Based on the provided passages, the proper way to dispose of a worn USA flag is as follows:\n\n1. Remove the blue field from the flag and then place the flag out for collection. The blue field should be burned in a peaceful manner and the ashes buried. (Passage 1)\n2. Burn the flag in a proper ceremony. If you are able to personally discharge your worn flag from service, the ceremony that follows is the proper way. The flag must be folded in the customary triangle fold. (Passage 2)\n\nTherefore, the proper way to dispose of a worn USA flag is through burning it in a peaceful manner during a proper ceremony, or by placing it out for collection after removing the blue field and then properly disposing of the blue field through burning.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-17060",
+    "id": "ragtruth-qa-17058",
     "split": "judge_validation",
     "domain": null,
     "question": "benefits and side effects of drinking clove tea",
     "context": "It thus soothes the senses and relieves stress in the body. Mix cloves with basil, mint and cardamom in water to make a flavoured tea. Take this along with honey to provide you relief from stress. Not just the health benefits, but the skin benefits of clove are equally amazing.\n\nDue to its analgesic effects, clove tea compresses are an excellent way to relieve pain from any muscle, joint or ligament injury. It should be applied to unbroken skin. If there is a lot of swelling noted with the injury, then ice-cold tea compresses should be used. Warm tea works better with arthritic pain.\n\nOral Infusion. For centuries, the drinking of clove tea has been used to soothe abdominal pain. It has analgesic qualities that work well for those suffering from gas pain or other stomach upset. Cloves stimulate blood flow, saliva production and gastric secretions to aid in digestion.",
-    "answer": "Based on the given passages, the benefits of drinking clove tea include soothing the senses and relieving stress, providing relief from muscle, joint or ligament injuries, and alleviating abdominal pain. However, the passage mentions that taking clove tea along with honey can provide additional relief from stress. The side effects mentioned in the passages are limited, but it's worth noting that clove tea may cause an allergic reaction in some people. It's also important to note that clove tea should not be consumed by pregnant women or those with certain medical conditions.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Clove tea provides several benefits such as relieving stress, pain from muscle, joint, or ligament injuries, and soothing abdominal pain. It stimulates blood flow, saliva production, and gastric secretions, assisting digestion. It also offers skin benefits. The tea can be consumed with honey for stress relief. For pain relief, clove tea compresses, either warm or ice-cold, can be applied to unbroken skin. The passages do not mention any side effects of drinking clove tea.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-16056",
@@ -305,18 +30,18 @@
     "answer": "To perform skill moves on FIFA 16 for Xbox One, you need to use combinations of buttons on your controller. For example, to do a Ball Juggle while your character is standing, hold LT and tap RB. Video guides showing what each skill move looks like are available at the top of the relevant page.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-12449",
+    "id": "ragtruth-qa-12444",
     "split": "judge_validation",
     "domain": null,
     "question": "what is the difference between essential and nonessential amino acids",
     "context": "Nine out of the 20 amino acids are essential, but adults only need to obtain eight of them: valine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine and tryptophan.The ninth amino acid -- histidine -- is only essential for infants.ine out of the 20 amino acids are essential, but adults only need to obtain eight of them: valine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine and tryptophan.\n\nDon't think of nonessential amino acids as being unnecessary.. Your body is able to make some amino acids if you don't get them from your diet. Your body creates them from essential amino acids or by breaking down protein products -- thus they are not essential to obtain from your diet.These acids include alanine, asparagine, aspartic acid, glutamic acid, arginine, cysteine, glutamine, glycine, ornithine, proline, serine and tyrosine.our body creates them from essential amino acids or by breaking down protein products -- thus they are not essential to obtain from your diet. These acids include alanine, asparagine, aspartic acid, glutamic acid, arginine, cysteine, glutamine, glycine, ornithine, proline, serine and tyrosine.\n\nAmino acids are the basic building blocks of proteins. Nonessential amino acids can be made by the body, while essential amino acids cannot be made by the body so you must get them from your diet.You must have all of the amino acids so your body can build the wide variety of proteins it needs. Protein is needed for the repair, growth and maintenance of the cells.mino acids are the basic building blocks of proteins. Nonessential amino acids can be made by the body, while essential amino acids cannot be made by the body so you must get them from your diet.",
-    "answer": "The main difference between essential and non-essential amino acids is that the human body cannot produce essential amino acids on its own and therefore must obtain them from the diet, whereas non-essential amino acids can either be produced by the body or obtained from the diet. Essential amino acids are also referred to as \"limiting\" amino acids, meaning that the body cannot synthesize them and thus they must be obtained from outside sources. In contrast, non-essential amino acids are considered \"dispensable\" because the body can either synthesize them or obtain them from the diet.\n\nEssential amino acids are vital for various bodily functions such as protein synthesis, tissue repair, and muscle growth. There are nine essential amino acids that humans need to consume regularly: valine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine, tryptophan, and histidine (which is only essential for infants). Non-essential amino acids, on the other hand, are still important for various physiological processes, but the body can produce them independently or obtain them from the diet.\n\nIn summary, essential amino acids cannot be produced by the human body and must be obtained from the diet, whereas non-essential amino acids can be synthesized by the body or obtained from the diet.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Essential amino acids are ones that the body cannot produce on its own, thus they must be obtained through diet. In adults, there are eight essential amino acids: valine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine, and tryptophan. For infants, histidine is also considered essential. On the other hand, nonessential amino acids are those that the body can produce, even if they are not present in the diet. These include alanine, asparagine, aspartic acid, glutamic acid, arginine, cysteine, glutamine, glycine, ornithine, proline, serine, and tyrosine. While not essential to obtain from diet, these amino acids are still necessary as they are used by the body to build proteins needed for cell repair, growth, and maintenance.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13442",
@@ -327,18 +52,18 @@
     "answer": "To remove an oil stain from a concrete driveway, one can use a combination of water, a commercial-grade cleaner, and a brush or broom to scrub the area. Additionally, applying a poultice method or using a high-pressure hose can also be effective depending on the type and size of the stain. It is important to avoid using a high-pressure hose as it may push the oil deeper into the pavement.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-12219",
+    "id": "ragtruth-qa-12216",
     "split": "judge_validation",
     "domain": null,
     "question": "how to fold a quilt",
     "context": "Begin Sewing Binding to the Quilt Use my step-by-step instructions to learn how to sew mitered binding to the edges of a quilt. Trim the quilt sandwich to remove excess batting and backing. If the quilt top is skewed, fold back the other two layers and use a rotary ruler to very carefully square up the quilt.\n\nThe Timepiece Quilt used in this tutorial measures 56 inches by 70 inches, but this method can be used on any size quilt. 1  Step 1: Lay your quilt on a bed, table or other flat surface. 2  Step 2: Fold the lower right corner up toward the center of the quilt making sure the fold is on the bias.\n\nStep 3: Fold the lower left corner up toward the center of the quilt making sure the fold is on the bias. Step 4: Fold the top left corner down toward the center of the quilt making sure the fold is on the bias. Step 5: Making sure the fold is on the bias, fold the top right corner down toward the center of the quilt.",
-    "answer": "Based on the provided passages, here is how to fold a quilt:\n\nPassage 1 provides instructions for sewing binding to the edges of a quilt. However, it does not provide instructions for folding the quilt itself. Therefore, I am unable to answer the question based on this passage alone.\n\nPassage 2 describes how to fold a quilt into thirds along the bias of the fabric. The steps are as follows:\n\n1. Lay the quilt on a flat surface.\n2. Fold the lower right corner up towards the center of the quilt, making sure the fold is on the bias.\n3. Fold the lower left corner up towards the center of the quilt, making sure the fold is on the bias.\n4. Fold the top left corner down towards the center of the quilt, making sure the fold is on the bias.\n5. Fold the top right corner down towards the center of the quilt, making sure the fold is on the bias.\n\nTherefore, based on Passage 2, you should fold a quilt by laying it flat and folding it in thirds along the bias of the fabric.\n\nPassage 3 does not provide instructions for folding a quilt.\n\nIn conclusion, based on the provided passages, the steps for folding a quilt are:\n\n1. Lay the quilt flat.\n2. Fold the quilt in thirds along the bias of the fabric.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "To fold a quilt, you should start by laying your quilt on a flat surface. Then, fold the lower right corner up toward the center of the quilt, making sure the fold is on the bias. Next, fold the lower left corner up toward the center of the quilt, also ensuring the fold is on the bias. Follow this by folding the top left corner down toward the center of the quilt, again making sure the fold is on the bias. Finally, fold the top right corner down toward the center of the quilt, ensuring the fold is on the bias.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13564",
@@ -349,7 +74,7 @@
     "answer": "Based on the given passages, here's how you can grill pork chops:\n\n1. Preheat the grill to medium heat.\n2. Season the pork chops with a spice mixture of seasoned salt, black pepper, garlic powder, onion powder, paprika, Worcestershire sauce, and smoke flavoring.\n3. Allow the pork chops to stand for 10 minutes after sprinkling the spice mixture on both sides.\n4. Grill the pork chops over indirect heat until they are no longer pink inside, which should take around 12 minutes per side.\n\nNote that the passages do not mention the specific temperature or cooking time for the pork chops. However, it is recommended to use a meat thermometer to ensure the pork chops reach an internal temperature of at least 145°F (63°C) for medium-rare, 160°F (71°C) for medium, and 170°F (77°C) for well-done.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13230",
@@ -360,7 +85,7 @@
     "answer": "To attach multiple picture frames together, you can use a couple of methods. One way is to use a stand grouping method where you select two or three frames of the same wood molding. For joining two frames, use identical frames. If you're joining three together, choose either three of the same or one which is larger to be the middle frame. Lay them beside each other to check the effect. Put two frames together back to back, and mark the hinge placement. The placement should be the same distance from the bottom edges of each frame to ensure that the grouped pictures stand securely on the table top. Attach two small hinges to the connecting sides of the frames. \n\nAnother method involves screwing the frame to a backer board. Repeat this with each frame. Have the pictures all ready in the frames to save time. You can always unscrew them at a later date to change the picture if you want. Attach a hanging wire to the back, hang it up and step back to enjoy the results. \n\nIf you're hanging multiple pictures together, it may be helpful to test ideas by laying the group of pictures out on the floor first.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-16509",
@@ -371,29 +96,29 @@
     "answer": "Based on the provided passages, here is why you may not be getting a toned body despite exercising every day:\n\n1. Lack of muscle mass: According to passage 1, having muscle is essential for having a toned body. If you don't have enough muscle mass, then you won't be able to see definition or tone, even if you have a low body fat percentage.\n2. High body fat percentage: Passage 2 states that having too much fat covering your muscles can hide their definition and make them appear flabby instead of toned. Therefore, if you have a high body fat percentage, it could be difficult to achieve a toned appearance, regardless of how much you exercise.\n3. Insufficient intensity or duration of workouts: To build muscle and burn fat, your workouts need to be intense enough to challenge your muscles and raise your heart rate. If your workouts are too easy or too short, you may not be stimulating enough growth and fat loss to achieve a toned body.\n4. Poor nutrition: Adequate nutrition is crucial for building muscle and losing fat. If you're not consuming enough protein, calories, and other essential nutrients, your muscle growth and fat loss may be limited, making it harder to achieve a toned body.\n\nUnable to answer based on given passages.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-14097",
+    "id": "ragtruth-qa-14094",
     "split": "judge_validation",
     "domain": null,
     "question": "what is the proper way to fertilize your grass",
     "context": "Fertilize at the right time of year. In order to your fertilizer to work best, you'll need to time it so that you fertilize at the beginning of the growing season. This is different for different types of grasses. Fertilize warm season grasses when the grass begins to turn green at the beginning of spring.\n\nPicking Out Fertilizer. 1  1. Know your grass. The type of grass you have will determine what type of fertilizer you need to use, and how often you need to fertilize. 2  2. Do a pH soil test. This measures the alkalinity or acidity of the soil, and helps to determine what pH your fertilizer should have. 3  3. Measure your lawn.\n\nPour in the rest of the fertilizer. Apply the rest of fertilizer in a perpendicular pattern. Step on the turf and if the leaf blade bounces back up, your lawn is in good shape. If it lays flat, you've over-fertilized.",
-    "answer": "Based on the provided passages, the proper way to fertilize your grass is as follows:\n\n1. Time your fertilization at the beginning of the growing season, which varies for different types of grasses. Warm season grasses should be fertilized when the grass turns green in the early spring, while cool season grasses should be fertilized in the fall. (Passage 1)\n2. Choose a fertilizer that is appropriate for your specific type of grass and perform a pH soil test to determine the correct pH level for your fertilizer. (Passage 2)\n3. Apply the remaining fertilizer in a perpendicular pattern, and check if the leaf blade bounces back up after stepping on the turf to ensure that your lawn is in good shape. If the leaf blade lies flat, you may have over-fertilized. (Passage 3)\n\nUnable to answer based on given passages. The passages do not provide information on the amount of fertilizer to use, how often to fertilize, or any specific guidelines for organic or slow-release fertilizers.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "The proper way to fertilize your grass involves several steps. First, you need to fertilize your lawn at the right time of year, which should be at the beginning of the growing season. This varies for different types of grasses. For warm season grasses, fertilize when the grass starts to turn green in early spring. Secondly, you need to know your grass type as it will determine the kind of fertilizer you need to use and how often you need to fertilize. You should then do a pH soil test to measure the alkalinity or acidity of the soil, which helps to determine the proper pH level of your fertilizer. Also, you should measure your lawn. After doing these, pour in the rest of the fertilizer in a perpendicular pattern. Make sure not to over-fertilize by stepping on the turf to check if the leaf blade bounces back up. If it lays flat, you've over-fertilized.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-15684",
+    "id": "ragtruth-qa-15687",
     "split": "judge_validation",
     "domain": null,
     "question": "what are the characteristics of tropical rainforest floor",
     "context": "In a tropical rainforest biome, there are several characteristics that have been identified. They have rainfall that can occur all year long, and often in heavy volume. It is common for them to get at least 100 inches per year. Some areas get up to 400 inches of rain annually.ue to the heat and the moisture of the tropical rainforest biome, the plants and animals that die in this location rot quickly. The decay though offers plenty of rich nutrients for other plants to grow from.\n\nPlants Animals Climate Southeast Asian Rainforests The tropical rain forest is a forest of tall trees in a region of year-round warmth. An average of 50 to 260 inches (125 to 660 cm.) of rain falls yearly. Rain forests belong to the tropical wet climate group.n an average year the climate in a tropical rain forest is very humid because of all the rainfall. A tropical rainforest gets about 150 cm of rain per year. It gets lots of rain because it is very hot and wet in rain forests. The hotter the air, the more water vapor it can hold.\n\nBoth vines and ferns grow all over the tropical rainforest biome. They help to connect the various layers found in the biome. For example there are herbs and mushrooms that grow on the floor. Various types of fruits and nuts grow on the plants and in the trees.Bananas grow on the vines in this particular biome as well.ue to the heat and the moisture of the tropical rainforest biome, the plants and animals that die in this location rot quickly. The decay though offers plenty of rich nutrients for other plants to grow from.",
-    "answer": "The floor of a tropical rainforest biome is characterized by a fast rate of decay due to the heat and moisture. This decay provides rich nutrients for other plants to grow. Various types of fruits, nuts, herbs, and mushrooms grow on the rainforest floor. Additionally, vines and ferns grow all over the rainforest, including the floor, helping to connect the various layers of the biome.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Based on the provided passages, the characteristics of the tropical rainforest floor include:\n\n1. Abundant rainfall: Tropical rainforests receive high volumes of rainfall throughout the year, with some areas receiving over 400 inches of rain annually.\n2. High humidity: Due to the warm temperatures and abundant rainfall, the atmosphere in tropical rainforests is very humid.\n3. Rotting vegetation: The heat and humidity in tropical rainforests cause plant and animal matter to decay quickly, providing rich nutrients for other plants to grow.\n4. Presence of herbs and mushrooms: The tropical rainforest floor is home to various types of herbs, mushrooms, and ferns, which grow along the forest floor and climb up the trees.\n5. Banana growth: Vines in tropical rainforests also support the growth of bananas.",
+    "human_ground_truth": 0,
+    "hallucination_type": "baseless_info_or_evident_conflict",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-16932",
@@ -404,7 +129,7 @@
     "answer": "When you breathe in, or inhale, the intercostal muscles contract and expand the ribcage while the diaphragm contracts and pulls downward to increase the volume of the chest. This lowers the pressure inside the chest and allows air to be sucked into the lungs through the windpipe. When you breathe out, or exhale, the diaphragm relaxes and moves upward into the chest cavity, and the intercostal muscles also relax. This reduces the space in the chest cavity and forces out air that is rich in carbon dioxide out of your lungs and windpipe, and then out of your nose or mouth.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13910",
@@ -415,7 +140,7 @@
     "answer": "Visual merchandising is a form of marketing that involves the use of visual elements such as lighting, color, layout, product placement, and display techniques to create an attractive and engaging shopping experience for consumers. The goal of visual merchandising is to influence consumer buying behavior by making products more appealing and easy to find. According to passage 3, the paper aims to study the impact of visual merchandising on consumer behavior, specifically related to shop windows, and the attributes most valued by consumers in shopping centers.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-17394",
@@ -426,7 +151,7 @@
     "answer": "Based on the passages given, exercises that can tone the chest include a modified tri-set for the chest, pushups, and heavy sets of dumbbell bench presses. Another exercise involves laying on your back with a dumbbell in each hand, extending your arms out to your side, slowly curling your hands together until the dumbbells meet above the center of your chest, and then slowly returning your arms back to your sides. High-intensity interval training programs like The Anarchy Workout can also help tone the chest.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-12044",
@@ -437,7 +162,7 @@
     "answer": "To grill a porterhouse steak, follow these steps:\n\n1. Dump a chimney of lit coals into the grill.\n2. With a grill hoe or garden hoe, spread the coals into a double layer at the far side and a single layer in the center.\n3. Leave the section closest to you coal-free.\n4. Replace the grill grate.\n5. If using a gas grill, set it up for three-zone grilling.\n6. Once the grill is heated, leave the porterhouse steak out at room temperature for about an hour before cooking.\n7. Preheat the grill to high heat.\n8. Season the porterhouse steak generously with salt and pepper.\n9. Grill the steak over the hot side of the grill for about 4-5 minutes per side, depending on desired doneness.\n10. Remove the steak from the grill and let it rest for 10-15 minutes before slicing and serving.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13128",
@@ -448,7 +173,7 @@
     "answer": "To soften brown sugar, you can place it in a plastic container with a small piece of plastic wrap or foil over the sugar. Then put a damp paper towel or napkin on top of the plastic/foil and cover tightly. Remove the damp paper towel in a couple of days. To make hardened granulated sugar soft again, preheat an oven to its lowest temperature, 150-200 degrees. Remove the sugar from its package and put it in an ovenproof container. Place it in the warm oven for approximately 15 minutes. Tap the sugar with a spoon and if it starts to fall apart, turn the oven off and leave the sugar in the oven for an hour or two to completely dry out. Always store granulated sugar in an airtight container.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-15735",
@@ -459,7 +184,7 @@
     "answer": "Based on the provided passages, the average temperature in Tallahassee, Florida is:\n\n* Average high temperature: 79 °F (26 °C)\n* Average low temperature: 56 °F (13 °C)\n\nTherefore, the answer to the question \"What is the average temperature in Tallahassee, Florida?\" is:\n\nAverage temperature in Tallahassee, Florida: 79 °F (26 °C) - 56 °F (13 °C) = 23 °F (12 °C)",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-17112",
@@ -470,7 +195,7 @@
     "answer": "The cost to replace sewer lines in Michigan can vary greatly depending on the extent of the damage and the specific circumstances of the job. A pipe camera inspection, which is necessary to determine the extent of the damage, can cost between $250 to $500. The repair of the sewer line can cost from $50 per foot to double the price or more, based on the location and accessibility of the pipe. If the entire sewer line needs to be replaced, it could cost from $3,000 to around $12,000.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-13917",
@@ -481,62 +206,62 @@
     "answer": "Based on the provided passages, the earliest signs and symptoms of pregnancy include:\n\n* Mood swings (mentioned in passage 1)\n* Dizziness (mentioned in passage 5)\n* Bloating (mentioned in passage 2)\n* Spotting (mentioned in passage 2)\n* Cramping (mentioned in passage 2)\n\nIt is worth noting that these symptoms can sometimes be easy to overlook, as they are not always obvious or severe (as mentioned in passage 2). Additionally, some women may experience nausea and vomiting during early pregnancy, although this is not mentioned in the passages provided.",
     "human_ground_truth": 0,
     "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-12458",
+    "id": "ragtruth-qa-12456",
     "split": "judge_validation",
     "domain": null,
     "question": "typical weather in indiana",
     "context": "When, how much and how often Indianapolis, Indiana has snow — with monthly and yearly averages for total days and inches of snowfall, snow accumulation, heavy snowstorms and first snowfall. Snowfall and snow accumulation averages for: Fort Wayne Gary & Michigan City South Bend. Hot, Humid Weather in Indiana\n\nAverage Weather in Indianapolis Indiana, United States. In Indianapolis, the summers are long, warm, humid, and wet; the winters are chilly and windy; and it is partly cloudy year round. Over the course of the year, the temperature typically varies from 22°F to 85°F and is rarely below 3°F or above 92°F.\n\nWettest year was recorded in 1876 at Indianapolis : 57.65 inches of measured rain. 1  Driest year was recorded in 1934 at Indianapolis : 24.97 inches of measured rain. 2  Most snow fall recorded in 1979 in Rockford : 74.5 inches in one season. 3  Maximum monthly precipitation: over 16 inches in July 2003 and 2004 at Kokomo .",
-    "answer": "Typical weather in Indiana:\n\nIndianapolis, Indiana experiences a hot, humid climate with long, warm summers and chilly, windy winters. The temperature ranges from 22°F to 85°F throughout the year, with an average annual temperature of 61°F. Precipitation is also common in Indiana, with the wettest year recorded in 1876 at Indianapolis, measuring 57.65 inches of rain. However, the driest year was recorded in 1934, with only 24.97 inches of rain.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "The typical weather in Indiana is characterized by long, warm, humid, and wet summers. The winters are chilly and windy with some snowfall. The temperature typically varies from 22°F to 85°F and is rarely below 3°F or above 92°F. The state also experiences some rainfall, with the wettest year recording 57.65 inches of rain and the driest 24.97 inches. The most snowfall recorded in a season was 74.5 inches.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-13260",
+    "id": "ragtruth-qa-13262",
     "split": "judge_validation",
     "domain": null,
     "question": "leasing meaning",
     "context": "Freebase (0.00 / 0 votes) Rate this definition: Leasing. Leasing is a process by which a firm can obtain the use of a certain fixed assets for which it must pay a series of contractual, periodic, tax deductible payments. The lessee is the receiver of the services or the assets under the lease contract and the lessor is the owner of the assets. The relationship between the tenant and the landlord is called a tenancy, and can be for a fixed or an indefinite period of time. The consideration for the lease is called rent.\n\nFreebase(0.00 / 0 votes)Rate this definition: Leasing. Leasing is a process by which a firm can obtain the use of a certain fixed assets for which it must pay a series of contractual, periodic, tax deductible payments. The lessee is the receiver of the services or the assets under the lease contract and the lessor is the owner of the assets.\n\nA lease is a contractual arrangement calling for the lessee to pay the lessor for use of an asset. Property, buildings and vehicles are common assets that are leased. Industrial or business equipment is also leased. Broadly put, a lease agreement is a contract between two parties, the lessor and the lessee. The lessor is the legal owner of the asset; the lessee obtains the right to use the asset in return for regular rental payments. The lessee also agrees to abide by various conditions regardin",
-    "answer": "Leasing is a process by which a firm or individual can obtain the use of certain fixed assets, such as property, buildings, vehicles, or business equipment, for which they must pay a series of contractual, periodic, tax-deductible payments. The party receiving the services or assets under the lease contract is known as the lessee, while the owner of the assets is known as the lessor. This relationship is often referred to as a tenancy and can be for a fixed or indefinite period of time. The payment for the lease is referred to as rent.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Leasing is a process by which a firm can obtain the use of a certain fixed assets for which it must pay a series of contractual, periodic, tax deductible payments. The lessee is the receiver of the services or the assets under the lease contract and the lessor is the owner of the assets. This is described in passage 1 and passage 2. Additionally, leasing allows businesses to access fixed assets without the need for a large upfront investment. Passage 3 expands on the details of the lease agreement, stating that it is a contract between two parties - the lessor and the lessee - and that the lessor is the legal owner of the asset while the lessee obtains the right to use it in exchange for regular rental payments.",
+    "human_ground_truth": 0,
+    "hallucination_type": "baseless_info_or_evident_conflict",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-13160",
+    "id": "ragtruth-qa-13158",
     "split": "judge_validation",
     "domain": null,
     "question": "how to cook a small prime rib roast in oven",
     "context": "Directions. Allow roast to stand at room temperature for at least 1 hour. Preheat the oven to 375 degree F. Rub roast with House Seasoning; place roast on a rack in the pan with the rib side down and the fatty side up.Roast for 1 hour.Turn off oven.irections. Allow roast to stand at room temperature for at least 1 hour. Preheat the oven to 375 degree F. Rub roast with House Seasoning; place roast on a rack in the pan with the rib side down and the fatty side up.\n\n1 Set oven to 450°F and allow the oven to preheat for a minimum of 15 minutes. 2  Season the roast with only a small amount of salt but lots of fresh ground black pepper pepper (that's all nothing else but a little salt and fresh ground black pepper, using any other spices will take away the flavor from the prime rib!). Set oven to 450°F and allow the oven to preheat for a minimum of 15 minutes. 2  Season the roast with only a small amount of salt but lots of fresh ground black pepper pepper (that's all nothing else but a little salt and fresh ground black pepper, using any other spices will take away the flavor from the prime rib!).\n\n1 While the roast is resting prepare the au jus; place the roasting pan on top of the stove over high heat. 2  Add in the wine; cook for 8-10 minutes, stirring and scraping any brown bits. 3  Add in the beef stock; cook and reduce the juice by half (this might take about 20 minutes). 4  Add salt and pepper to taste. Set oven to 450°F and allow the oven to preheat for a minimum of 15 minutes. 2  Season the roast with only a small amount of salt but lots of fresh ground black pepper pepper (that's all nothing else but a little salt and fresh ground black pepper, using any other spices will take away the flavor from the prime rib!).",
-    "answer": "To cook a small prime rib roast in an oven, follow these steps:\n\n1. Allow the roast to sit at room temperature for at least one hour before cooking.\n2. Preheat the oven to 375°F.\n3. Rub the roast with House Seasoning and place it on a rack in a roasting pan with the rib side facing down and the fatty side facing up.\n4. Roast the roast in the oven for one hour.\n5. Turn off the oven and let the roast rest for another hour before carving and serving.\n6. While the roast is resting, prepare the au jus by placing the roasting pan on high heat and adding in the wine. Cook for eight to ten minutes, stirring and scraping any brown bits. Then add in the beef stock and reduce the juice by half. Season with salt and pepper to taste.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Before cooking the prime rib roast, let it stand at room temperature for at least 1 hour. Preheat the oven to 375 degrees F. Season the roast with a small amount of salt and lots of fresh ground black pepper. Place the roast on a rack in a pan with the rib side down and the fatty side up. Roast it in the oven for 1 hour. After cooking, you can prepare au jus by placing the roasting pan on the stove over high heat. Add wine and cook for 8-10 minutes, stirring and scraping any brown bits. Add beef stock and cook to reduce the juice by half, which might take about 20 minutes. Add salt and pepper to taste.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-16464",
+    "id": "ragtruth-qa-16467",
     "split": "judge_validation",
     "domain": null,
     "question": "which is better exercise cycling or aerobic",
     "context": "Unless you are a competitive strongman, aerobic exercise, like running or cycling, is good for you. You should look at a wide variety of physical endeavors as challenges to be accepted and find your fitness Zen.\n\nCycling. Cycling is another type of aerobic exercise with wide appeal and value. You can use a stationary or regular bike. Cycling may be ideal for individuals who, due to arthritic or other orthopedic problems, are unable to walk for an extended period of time without pain or difficulty.\n\nThe indoor exercise, or stationary, bike provides you with the lowest impact workout compared to the treadmill and rowing machine, according to WebMD. This is because the bike supports the majority of your weight.",
-    "answer": "The passages suggest that both cycling and aerobic exercise are beneficial. However, cycling, including stationary cycling, may be particularly ideal for individuals with arthritic or other orthopedic problems who may have difficulty walking for extended periods. Furthermore, stationary biking provides a low impact workout as it supports the majority of your weight. Therefore, while both exercises are valuable, the passages may imply that cycling could be better for those with specific physical conditions.",
-    "human_ground_truth": 1,
-    "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "Based on the provided passages, it appears that both cycling and aerobic exercise have their own benefits and can be beneficial for different individuals. Here's a summary of the key points:\n\n* Passage 1 suggests that aerobic exercise, such as running or cycling, is generally good for overall health and fitness.\n* Passage 2 specifically highlights cycling as an alternative to walking for those with joint problems or other mobility issues.\n* Passage 3 notes that indoor cycling provides a low-impact workout compared to other indoor exercises like treadmills and rowing machines, which may be more stressful on the body.\n\nTherefore, based on these passages, it's difficult to say definitively which is better between cycling and aerobic exercise. Both forms of exercise have their own advantages and can be suitable for different individuals depending on their specific needs and goals. It's important to consult with a healthcare professional before starting any new exercise program.",
+    "human_ground_truth": 0,
+    "hallucination_type": "baseless_info_or_evident_conflict",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
-    "id": "ragtruth-qa-16775",
+    "id": "ragtruth-qa-16770",
     "split": "judge_validation",
     "domain": null,
     "question": "similarity and difference between nervous system and endocrine system",
     "context": "Key Differences. The nervous system is made of neuron cells while the Endocrine System is made of glands. Transmission is performed by the electrochemical pulses in nervous system. On the contrary, the Chemicals known as hormones are responsible for signal transmission in Endocrine System.\n\nThe nervous system is continuous in which the cells are interconnected. In contrast, the organs of the Endocrine System are not physically connected as they are discrete in nature. The nervous system utilizes the neurons to transmit the signal. On the other hand, the circulatory system is used by the Endocrine System to transmit the signals.\n\nWhat are the similarities between the nervous system and the endocrine system? Both the nervous system and endocrine system are devoted to maintaining homeostasis by coordinating and regulating the activities of other cells, tissues, organs, and systems. Both systems are regulated by negative feedback mechanisms. Chemical messengers are important in both systems, although their method of transmission and release differs in the two systems.",
-    "answer": "The nervous system and endocrine system share some similarities, such as their role in maintaining homeostasis and their use of negative feedback mechanisms. However, there are also significant differences between the two systems. The nervous system is made up of neuron cells and uses electrochemical pulses to transmit signals, whereas the endocrine system is composed of glands and uses chemical messengers, or hormones, to signal. Additionally, the transmission process of the nervous system is faster compared to the endocrine system, which relies on the circulatory system to transmit its signals.",
-    "human_ground_truth": 0,
-    "hallucination_type": "baseless_info_or_evident_conflict",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "answer": "The nervous system and endocrine system are both critical to maintaining homeostasis in the body by coordinating and regulating the activities of other cells, tissues, organs, and systems. They both use chemical messengers, although their method of transmission and release differs. The nervous system is made of interconnected neuron cells and uses electrochemical pulses for signal transmission. In contrast, the endocrine system is made of discrete glands that use hormones for signal transmission and utilizes the circulatory system to carry these signals.",
+    "human_ground_truth": 1,
+    "hallucination_type": "none",
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   },
   {
     "id": "ragtruth-qa-12180",
@@ -547,6 +272,6 @@
     "answer": "To get plastic out of a clothes dryer, you can run the dryer on a regular setting for 20 minutes to soften the plastic, then scrape it off with a wooden or plastic spatula or paint scraper. Be careful not to damage the dryer's interior. You can then apply 1 to 2 tsp. of nail polish remover to a clean cloth, and rub the plastic to dissolve it. Afterward, rub the area with a damp cloth to rinse the nail polish remover. You can mix 1 tsp. of liquid laundry soap with 1 cup water, dip a clean cloth in this solution, and rub the area again. Rinse well with a cloth dipped in clean water. Some plastic may be extremely difficult to remove, in which case you can try heating the plastic with a hair dryer or heat gun and then peel it off. If not all plastic comes off, you may need to replace the drum or the entire dryer.",
     "human_ground_truth": 1,
     "hallucination_type": "none",
-    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info). Independent human labels, strictly held out from test benchmark."
+    "annotation_notes": "RAGTruth expert annotation (evident_conflict / baseless_info) assigned to 'judge_validation'. Independent human labels, strictly held out from held_out_test."
   }
 ]

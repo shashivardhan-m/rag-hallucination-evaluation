@@ -47,10 +47,17 @@ export function getErrorMessage(error: unknown): string {
 
 // ── Documents ──────────────────────────────────────────────
 export const documentsAPI = {
-  async upload(file: File, description?: string): Promise<DocumentUploadResponse> {
+  async upload(
+    file: File,
+    description?: string,
+    chunkSize?: number,
+    chunkOverlap?: number
+  ): Promise<DocumentUploadResponse> {
     const form = new FormData();
     form.append('file', file);
     if (description) form.append('description', description);
+    if (chunkSize !== undefined) form.append('chunk_size', String(chunkSize));
+    if (chunkOverlap !== undefined) form.append('chunk_overlap', String(chunkOverlap));
     const { data } = await apiClient.post<DocumentUploadResponse>('/documents/upload', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

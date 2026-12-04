@@ -47,7 +47,7 @@ export interface RetrievedChunk {
 export interface RetrievalQuery {
   query: string;
   top_k?: number;
-  mode?: 'semantic' | 'hybrid';
+  mode?: 'semantic' | 'bm25' | 'hybrid';
   use_reranking?: boolean;
 }
 
@@ -72,7 +72,7 @@ export interface VectorStoreStats {
 export interface QARequest {
   question: string;
   top_k?: number;
-  retrieval_mode?: 'semantic' | 'hybrid';
+  retrieval_mode?: 'semantic' | 'bm25' | 'hybrid';
   use_reranking?: boolean;
   llm_backend?: string;
   llm_model?: string;
@@ -113,9 +113,10 @@ export interface QASession {
 // ── Evaluation ─────────────────────────────────────────────
 
 export interface MetricDefinition {
-  name: string;
+  name?: string;
+  display_name?: string;
   description: string;
-  formula: string;
+  formula?: string;
   range: string;
   is_reference_based: boolean;
   higher_is_better: boolean;
@@ -248,7 +249,7 @@ export interface AppSettings {
   chunk_overlap: number;
   top_k: number;
   use_reranking: boolean;
-  retrieval_mode: 'semantic' | 'hybrid';
+  retrieval_mode: 'semantic' | 'bm25' | 'hybrid';
 }
 
 // ── API Errors ─────────────────────────────────────────────

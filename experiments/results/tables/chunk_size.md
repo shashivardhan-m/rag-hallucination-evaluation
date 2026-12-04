@@ -1,4 +1,7 @@
-# Experiment 2: Chunk-Size Comparison Table
+# Experiment 2: Chunk-Size Comparison Table (Pre-Existing Placeholder / Simulation Reference)
+
+> **[PLACEHOLDER / SYNTHETIC REFERENCE ONLY — NOT REAL EMPIRICAL DATA]**  
+> This table contains pre-existing synthetic placeholder values; note `DocumentProcessor` chunks by characters (default `512` chars), not tokens. See [`EXPERIMENT_RESULTS.md`](../../../EXPERIMENT_RESULTS.md) for actual measured results.
 
 | Config | Chunk Size | Overlap | Context Precision (95% CI) | Context Recall (95% CI) | Faithfulness (95% CI) | Hallucination Rate | Correctness (95% CI) |
 |---|---|---|---|---|---|---|---|

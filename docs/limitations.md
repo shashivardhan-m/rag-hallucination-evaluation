@@ -15,6 +15,7 @@ Pre-trained NLI models (`cross-encoder/nli-deberta-v3-small`) can exhibit subtle
 The current evaluation harness evaluates single-turn question-answering interactions. Multi-turn conversational RAG, where hallucinations propagate recursively across dialogue turns through coreference drift, remains an active research challenge.
 
 ## 2. Mitigations Implemented in this Project
-- Native zero-dependency fallbacks for all embedding, BM25, and vector indexing operations.
-- Safe division guards on all rate calculations ($\text{len}(\text{claims}) = 0 \implies F = 1.0$) preventing runtime crashes.
+- Explicit fail-closed strict inference mode for embeddings, cross-encoder reranking, NLI judge, and LLM backends (`ALLOW_FALLBACK` disabled in strict mode).
+- Safe division and answerability checks: empty answers receive `faithfulness = 0.0`, while explicit abstentions are classified into appropriate abstention vs. unnecessary refusal.
 - Tripartite metric decoupling: Lexical overlap (ROUGE-L), semantic similarity (BERTScore), and claim-level factual entailment (Factual Correctness) are independently measured and reported.
+- See the root [LIMITATIONS.md](../LIMITATIONS.md) for the complete analysis of NLI sensitivity, shared-corpus vs. gold-passage evaluation trade-offs, and external-LLM credential dependencies.

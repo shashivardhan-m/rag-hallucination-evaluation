@@ -1,3 +1,6 @@
+> **[HISTORICAL OFFLINE SIMULATION ARCHIVE — NOT LIVE EXTERNAL-LLM EVIDENCE]**  
+> This document summarizes an earlier offline synthetic/simulation run stored in `backend/data/experiments/comprehensive_research_summary.json` (executed on 5 synthetic/stub queries per condition with template-generated answers). For actual non-LLM retrieval and NLI judge validation metrics over the sourced 250-query held-out benchmarks, see root [`EXPERIMENT_RESULTS.md`](EXPERIMENT_RESULTS.md) and [`METHODOLOGY.md`](METHODOLOGY.md).
+
 # Empirical Evaluation and Mitigation of Hallucinations in Large Language Models Using Retrieval-Augmented Generation (RAG)
 
 **Academic Research Contribution & Experimental Findings**  
@@ -36,8 +39,8 @@ Rather than relying on unvalidated synthetic prompts, all experiments are ground
   $$H = 1.0 - F$$
 - **Context Precision ($P_{\text{ctx}}$):** Mean semantic cosine similarity of retrieved context chunks to query:
   $$P_{\text{ctx}} = \frac{1}{K} \sum_{k=1}^K \cos(\mathbf{e}_Q, \mathbf{e}_{c_k})$$
-- **Answer Correctness ($S_{\text{corr}}$):** Composite lexical (ROUGE-L 40%) and semantic (BERTScore 60%) alignment against gold reference:
-  $$S_{\text{corr}} = 0.4 \cdot \text{ROUGE-L}_{F_1} + 0.6 \cdot \text{BERTScore}_{F_1}$$
+- **Answer Correctness ($S_{\text{corr}}$):** Composite factual claim F1 (50%), semantic similarity (30%), and lexical ROUGE-L (20%) alignment against gold reference:
+  $$S_{\text{corr}} = 0.50 \cdot \text{FactualF1} + 0.30 \cdot \text{SemanticSim} + 0.20 \cdot \text{ROUGE-L}_{F_1}$$
 
 ### 2.3 Statistical Framework
 Each experimental condition is evaluated across $N = 5$ independent runs (total $N = 25$ evaluations per condition). We report:
@@ -237,7 +240,7 @@ This work makes four concrete research contributions to the study of hallucinati
 ## 6. Architecture & Platform Reproducibility
 
 - **Codebase:** Fully integrated FastAPI backend with React 18 / TypeScript frontend, FAISS vector index, native BM25Okapi, CrossEncoder reranking, and NLI DeBERTa evaluation.
-- **Automated Verification:** 21/21 Unit and Benchmark Tests passing (`pytest backend/tests/`).
-- **Data Integrity:** All experiments are 100% reproducible via `backend/scripts/run_benchmarks.py`, storing full query logs, claim breakdowns, and statistics in SQLite (`data/research.db`) and JSON (`data/experiments/comprehensive_research_summary.json`).
+- **Automated Verification:** See `pytest backend/tests/ -v -m "not paid_api"` (81 automated unit and integration checks).
+- **Data Integrity:** Offline simulation summaries are stored in `backend/data/experiments/comprehensive_research_summary.json`; real non-LLM retrieval and NLI judge validation outputs are stored in `backend/data/experiments/shared_corpus_retrieval_results.json` and `backend/data/benchmarks/judge_validation_report.json`.
 
 *End of Research Contribution Document.*

@@ -114,7 +114,7 @@ class QARequest(BaseModel):
     """Request to test and compare Standard vs RAG question answering."""
     question: str
     top_k: int = Field(default=5, ge=1, le=50)
-    retrieval_mode: str = Field(default="semantic", description="'semantic' or 'hybrid'")
+    retrieval_mode: str = Field(default="semantic", description="'semantic', 'bm25', or 'hybrid'")
     use_reranking: bool = False
     backend: Optional[str] = None
     model: Optional[str] = None
@@ -333,9 +333,9 @@ class SettingsRequest(BaseModel):
     default_groq_model: Optional[str] = None
     embedding_model: Optional[str] = None
     reranker_model: Optional[str] = None
-    default_top_k: Optional[int] = None
-    default_chunk_size: Optional[int] = None
-    default_chunk_overlap: Optional[int] = None
+    default_top_k: Optional[int] = Field(default=None, ge=1, le=50)
+    default_chunk_size: Optional[int] = Field(default=None, ge=64, le=8192)
+    default_chunk_overlap: Optional[int] = Field(default=None, ge=0, le=4096)
     groq_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     ollama_base_url: Optional[str] = None
@@ -343,9 +343,9 @@ class SettingsRequest(BaseModel):
     # Frontend aliases
     llm_backend: Optional[str] = None
     llm_model: Optional[str] = None
-    top_k: Optional[int] = None
-    chunk_size: Optional[int] = None
-    chunk_overlap: Optional[int] = None
+    top_k: Optional[int] = Field(default=None, ge=1, le=50)
+    chunk_size: Optional[int] = Field(default=None, ge=64, le=8192)
+    chunk_overlap: Optional[int] = Field(default=None, ge=0, le=4096)
     retrieval_mode: Optional[str] = None
     use_reranking: Optional[bool] = None
 
@@ -353,15 +353,15 @@ class SettingsRequest(BaseModel):
     @classmethod
     def resolve_aliases(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            if "llm_backend" in data and not data.get("default_llm_backend"):
+            if "llm_backend" in data and data.get("default_llm_backend") is None:
                 data["default_llm_backend"] = data["llm_backend"]
-            if "llm_model" in data and not data.get("default_groq_model"):
+            if "llm_model" in data and data.get("default_groq_model") is None:
                 data["default_groq_model"] = data["llm_model"]
-            if "top_k" in data and not data.get("default_top_k"):
+            if "top_k" in data and data.get("default_top_k") is None:
                 data["default_top_k"] = data["top_k"]
-            if "chunk_size" in data and not data.get("default_chunk_size"):
+            if "chunk_size" in data and data.get("default_chunk_size") is None:
                 data["default_chunk_size"] = data["chunk_size"]
-            if "chunk_overlap" in data and not data.get("default_chunk_overlap"):
+            if "chunk_overlap" in data and data.get("default_chunk_overlap") is None:
                 data["default_chunk_overlap"] = data["chunk_overlap"]
         return data
 

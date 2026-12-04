@@ -24,13 +24,13 @@ interface SettingsState {
   chunkOverlap: number;
   topK: number;
   useReranking: boolean;
-  retrievalMode: 'semantic' | 'hybrid';
+  retrievalMode: 'semantic' | 'bm25' | 'hybrid';
   setEmbeddingModel: (model: string) => void;
   setChunkSize: (size: number) => void;
   setChunkOverlap: (overlap: number) => void;
   setTopK: (k: number) => void;
   setUseReranking: (v: boolean) => void;
-  setRetrievalMode: (mode: 'semantic' | 'hybrid') => void;
+  setRetrievalMode: (mode: 'semantic' | 'bm25' | 'hybrid') => void;
 
   // UI state
   sidebarCollapsed: boolean;

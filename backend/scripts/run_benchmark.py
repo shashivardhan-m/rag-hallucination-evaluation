@@ -265,6 +265,8 @@ def run_benchmark_suite(
     out_summary_file = output_dir / "benchmark_summary.json"
     with open(out_summary_file, "w") as f:
         json.dump({
+            "is_simulation": True,
+            "provenance": "offline_deterministic_simulation",
             "benchmark_dataset": to_repo_relative_path(benchmark_file),
             "total_questions_evaluated": n_records,
             "statistical_methods": {

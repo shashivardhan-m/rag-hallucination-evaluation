@@ -109,34 +109,32 @@ export const Analytics: React.FC = () => {
     setTimeout(() => setCopiedReport(false), 2000);
   };
 
-  // Radar chart comparison data
-  const radarData = [
-    {
-      metric: 'Faithfulness',
-      standard: 0.52,
-      rag: summary ? Math.max(0.7, summary.avg_faithfulness) : 0.88,
-    },
-    {
-      metric: 'Relevance',
-      standard: 0.74,
-      rag: summary ? Math.max(0.75, summary.avg_answer_relevance) : 0.91,
-    },
-    {
-      metric: 'Hallucination-Free',
-      standard: 0.45,
-      rag: summary ? 1.0 - (summary?.avg_hallucination_rate ?? 0.15) : 0.85,
-    },
-    {
-      metric: 'Entity Precision',
-      standard: 0.58,
-      rag: 0.89,
-    },
-    {
-      metric: 'Context Utilization',
-      standard: 0.35,
-      rag: 0.94,
-    },
-  ];
+  // Live evaluation metrics radar data (empty unless real evaluations exist in DB)
+  const radarData =
+    summary && summary.total_evaluations > 0
+      ? [
+          {
+            metric: 'Faithfulness',
+            standard: 0,
+            rag: summary.avg_faithfulness,
+          },
+          {
+            metric: 'Relevance',
+            standard: 0,
+            rag: summary.avg_answer_relevance,
+          },
+          {
+            metric: 'Hallucination-Free',
+            standard: 0,
+            rag: Math.max(0, 1.0 - summary.avg_hallucination_rate),
+          },
+          {
+            metric: 'Correctness',
+            standard: 0,
+            rag: summary.avg_answer_correctness,
+          },
+        ]
+      : [];
 
   // Latency bar chart data
   const latencyBarData = summary

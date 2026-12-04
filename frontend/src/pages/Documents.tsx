@@ -108,7 +108,7 @@ export const Documents: React.FC = () => {
     setSuccessMsg(null);
 
     try {
-      const response = await documentsAPI.upload(selectedFile, description);
+      const response = await documentsAPI.upload(selectedFile, description, chunkSize, chunkOverlap);
       setSuccessMsg(
         `Successfully ingested "${selectedFile.name}" into ${response.num_chunks} chunks!`
       );

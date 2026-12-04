@@ -120,7 +120,12 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       {chunks.map((chunk, index) => {
         const chunkKey = chunk.chunk_id || `${chunk.document_id}-${chunk.chunk_index}-${index}`;
         const isExpanded = !!expandedChunks[chunkKey];
-        const score = typeof chunk.similarity_score === 'number' ? chunk.similarity_score : 0;
+        const score =
+          typeof chunk.score === 'number'
+            ? chunk.score
+            : typeof chunk.similarity_score === 'number'
+            ? chunk.similarity_score
+            : 0;
         const scorePct = Math.round(score * 100);
 
         return (

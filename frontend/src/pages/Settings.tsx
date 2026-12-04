@@ -39,7 +39,7 @@ export const Settings: React.FC = () => {
   const [chunkSize, setChunkSize] = useState(settings.chunkSize);
   const [chunkOverlap, setChunkOverlap] = useState(settings.chunkOverlap);
   const [topK, setTopK] = useState(settings.topK);
-  const [retrievalMode, setRetrievalMode] = useState<'semantic' | 'hybrid'>(settings.retrievalMode);
+  const [retrievalMode, setRetrievalMode] = useState<'semantic' | 'bm25' | 'hybrid'>(settings.retrievalMode);
   const [useReranking, setUseReranking] = useState(settings.useReranking);
 
   // Status & Alerts
@@ -66,9 +66,9 @@ export const Settings: React.FC = () => {
         if (remote.llm_backend) setBackend(remote.llm_backend);
         if (remote.llm_model) setModel(remote.llm_model);
         if (remote.embedding_model) setEmbeddingModel(remote.embedding_model);
-        if (remote.chunk_size) setChunkSize(remote.chunk_size);
-        if (remote.chunk_overlap) setChunkOverlap(remote.chunk_overlap);
-        if (remote.top_k) setTopK(remote.top_k);
+        if (remote.chunk_size != null) setChunkSize(remote.chunk_size);
+        if (remote.chunk_overlap != null) setChunkOverlap(remote.chunk_overlap);
+        if (remote.top_k != null) setTopK(remote.top_k);
         if (remote.retrieval_mode) setRetrievalMode(remote.retrieval_mode);
         if (remote.use_reranking != null) setUseReranking(remote.use_reranking);
       } catch {

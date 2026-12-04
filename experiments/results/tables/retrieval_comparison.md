@@ -1,4 +1,7 @@
-# Experiment 1: Retrieval Comparison Table
+# Experiment 1: Retrieval Comparison Table (Pre-Existing Placeholder / Simulation Reference)
+
+> **[PLACEHOLDER / SYNTHETIC REFERENCE ONLY — NOT REAL EMPIRICAL DATA]**  
+> This table predates the shared-corpus benchmark and contains synthetic placeholder numbers (and inaccurately labels hybrid fusion as RRF). For verified real-embedding shared-corpus retrieval results (`query_id_filtering=False`, N=250), see [`EXPERIMENT_RESULTS.md`](../../../EXPERIMENT_RESULTS.md) and `backend/data/experiments/shared_corpus_retrieval_results.json`.
 
 | Config | Retrieval Strategy | Recall@5 (95% CI) | MRR@10 (95% CI) | nDCG@10 (95% CI) | Faithfulness (95% CI) | Contradiction Rate | Correctness (95% CI) | Latency (ms) |
 |---|---|---|---|---|---|---|---|---|

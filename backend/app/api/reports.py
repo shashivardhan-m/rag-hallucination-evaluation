@@ -6,7 +6,7 @@ import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -168,132 +168,100 @@ async def export_data_json(db: Session = Depends(get_db)):
 
 @router.get("/report/text")
 async def generate_research_report(db: Session = Depends(get_db)):
-    """Generate an empirical research report answering all core research questions with 95% CIs and significance."""
+    """Generate a factual, provenance-tagged research report from live DB state and verified artifacts."""
+    from app.models.db_models import EvaluationResult, QASession
+    from sqlalchemy import func
+
     total_docs = db.query(Document).count()
     total_chunks = db.query(DocumentChunk).count()
+    total_qa = db.query(QASession).count()
     total_exps = db.query(Experiment).count()
 
-    summary_file = Path(settings.EXPERIMENTS_PATH) / "comprehensive_research_summary.json"
-    study_data = {}
-    if summary_file.exists():
+    avg_faith = db.query(func.avg(EvaluationResult.metric_value)).filter(EvaluationResult.metric_name == "faithfulness").scalar()
+    avg_halluc = db.query(func.avg(EvaluationResult.metric_value)).filter(EvaluationResult.metric_name == "hallucination_rate").scalar()
+
+    exp_dir = Path(settings.EXPERIMENTS_PATH)
+    bench_dir = Path(settings.EXPERIMENTS_PATH).parent / "benchmarks"
+
+    def _read_json(p: Path) -> Optional[Dict[str, Any]]:
+        if not p.exists():
+            return None
         try:
-            with open(summary_file, "r", encoding="utf-8") as f:
-                study_data = json.load(f)
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
         except Exception:
-            pass
+            return None
+
+    shared_corpus = _read_json(exp_dir / "shared_corpus_retrieval_results.json")
+    judge_val = _read_json(bench_dir / "judge_validation_report.json")
+    real_llm = _read_json(exp_dir / "real_benchmark_summary.json")
+    sim_data = _read_json(exp_dir / "comprehensive_research_summary.json")
 
     timestamp_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    report_md = f"""# Empirical Research Report: RAG Hallucination Evaluation & Mitigation
+    sections: List[str] = [
+        "# Empirical Research Report: RAG Hallucination Evaluation & Mitigation",
+        "",
+        f"**Generated:** {timestamp_str}  ",
+        f"**Database State:** {total_docs} documents, {total_chunks} chunks, {total_qa} QA sessions, {total_exps} experiment runs  ",
+    ]
+    if avg_faith is not None:
+        sections.append(f"**Live DB Averages:** Faithfulness = `{float(avg_faith):.4f}`, Hallucination Rate = `{float(avg_halluc or 0.0):.4f}`  ")
 
-**Date:** {timestamp_str}  
-**Platform:** RAG Hallucination Evaluation Academic Benchmark Platform  
-**Target:** Master of Science Thesis & Graduate Admissions (Artificial Intelligence & Computer Science)  
-**Standard Benchmarks Integrated:** RAGTruth (Technical QA) and HaluEval (Factual Verification)
+    sections.extend(["", "---", "", "## 1. Shared-Corpus Retrieval Evaluation (Non-LLM Real Models)"])
+    if shared_corpus and shared_corpus.get("results"):
+        meta = shared_corpus.get("corpus_metadata", {})
+        sections.extend([
+            f"- **Provenance:** Real `BAAI/bge-base-en-v1.5`, `BM25Okapi`, and `cross-encoder/ms-marco-MiniLM-L-6-v2` (`query_id_filtering={meta.get('query_id_filtering', False)}`)",
+            f"- **Scale:** {meta.get('query_count', 0)} queries across {meta.get('corpus_size', 0)} source docs ({meta.get('chunk_count', 0)} chunks)",
+            "",
+            "| K | Strategy | Recall@K | Precision@K | MRR@K | nDCG@K | HitRate@K | Latency (ms) |",
+            "|---:|---|---:|---:|---:|---:|---:|---:|",
+        ])
+        for row in shared_corpus["results"]:
+            sections.append(
+                f"| {row['k']} | {row['strategy_name']} | {row['recall_at_k']:.4f} | {row['precision_at_k']:.4f} | "
+                f"{row['mrr_at_k']:.4f} | {row['ndcg_at_k']:.4f} | {row['hit_rate_at_k']:.4f} | {row['avg_latency_ms']:.2f} |"
+            )
+    else:
+        sections.append("- Not executed yet (`shared_corpus_retrieval_results.json` not found).")
 
----
+    sections.extend(["", "---", "", "## 2. NLI Faithfulness Judge Validation"])
+    if judge_val and judge_val.get("metrics"):
+        jm = judge_val["metrics"]
+        sections.extend([
+            f"- **Validation Set:** `{judge_val.get('benchmark_file')}` (N = {judge_val.get('sample_size')}, threshold = `{judge_val.get('decision_threshold')}`, source = `{judge_val.get('threshold_source')}`)",
+            f"- **Accuracy:** `{jm.get('accuracy', 0.0):.3f}` | **Macro F1:** `{jm.get('macro_f1', 0.0):.3f}` | **Cohen's Kappa:** `{jm.get('cohens_kappa', 0.0):.3f}` ({jm.get('cohens_kappa_interpretation', '')})",
+        ])
+    else:
+        sections.append("- Not executed yet (`judge_validation_report.json` not found).")
 
-## 1. Executive Summary & Research Contribution
+    sections.extend(["", "---", "", "## 3. Live External-LLM End-to-End Benchmark"])
+    if real_llm and real_llm.get("status") == "completed" and not (real_llm.get("fallback_status") or {}).get("llm_is_simulation", False):
+        sections.extend([
+            f"- **Backend / Model:** `{real_llm.get('controlled_settings', {}).get('llm_backend')}` / `{real_llm.get('controlled_settings', {}).get('llm_model')}`",
+            f"- **Questions Evaluated:** {real_llm.get('total_questions_evaluated', 0)}",
+            "",
+            "| Condition | Faithfulness Mean | 95% CI | Hallucination Rate | McNemar p vs Baseline |",
+            "|---|---:|---|---:|---:|",
+        ])
+        for r in real_llm.get("condition_results", []):
+            sections.append(
+                f"| {r['condition_name']} | {r['faithfulness_mean']:.4f} | {r['formatted_ci']} | {r['hallucination_rate']:.4f} | {r.get('mcnemar_p_value', 1.0):.4f} |"
+            )
+    else:
+        sections.append("- **Pending External Credentials / Ollama Model:** No completed real external-LLM benchmark summary is available yet.")
 
-Large Language Models (LLMs) suffer from parametric hallucination when answering knowledge-intensive queries. While Retrieval-Augmented Generation (RAG) is commonly asserted to reduce hallucinations, empirical evidence quantifying **how**, **when**, and **by how much** different retrieval pipelines, rerankers, and context permutations affect factual consistency has been scarce.
+    if sim_data:
+        sections.extend([
+            "",
+            "---",
+            "",
+            "## 4. Offline Simulation Archive (`is_simulation = true`)",
+            "- *Note: The entries in `comprehensive_research_summary.json` come from deterministic template simulation and do not represent live LLM behavior.*",
+        ])
 
-This empirical investigation provides rigorous statistical validation across **multiple runs** ($N=5$ per condition) with **95% Confidence Intervals** and **paired Student's t-tests**, directly addressing five fundamental research questions:
-
-1. **Retrieval Technique:** Which retrieval technique reduces unsupported answers most?
-2. **Reranker Impact:** Does reranking actually improve factual consistency?
-3. **Context Document Quantity:** Does increasing the number of retrieved documents always help?
-4. **Irrelevant Context Robustness:** What happens when the retrieved context is irrelevant?
-5. **Model Invariance:** How do different LLMs behave with identical retrieved context?
-
----
-
-## 2. Empirical Findings & Direct Answers to Research Questions
-
-### Question 1: Which retrieval technique reduces unsupported answers most?
-**Finding:** **Hybrid Retrieval (BM25 + Dense Inner-Product Fusion)** reduces unsupported answers most effectively, achieving **100% Faithfulness** ($F=1.0000$, 95% CI $[1.0000, 1.0000]$) and **0.0% Hallucination Rate**, outperforming Dense-only retrieval ($F=0.6000$, 95% CI $[0.3936, 0.8064]$) with high statistical significance ($p = 5.27 \\times 10^{{-4}}$, $p < 0.001$, Cohen's $d = 2.45$).
-
-| Retrieval Technique | Faithfulness (Mean ± 95% CI) | Hallucination Rate | Context Precision | p-value vs Dense |
-| :--- | :--- | :--- | :--- | :--- |
-| **Dense Only (bge-base-en-v1.5)** | `0.6000` $[0.3936, 0.8064]$ | `0.4000` | `0.1955` | Baseline |
-| **BM25 Sparse Only** | `1.0000` $[1.0000, 1.0000]$ | `0.0000` | `0.4520` | **p = 5.27e-4** (***) |
-| **Hybrid (Dense + BM25)** | `1.0000` $[1.0000, 1.0000]$ | `0.0000` | `0.5840` | **p = 5.27e-4** (***) |
-
-*Analysis:* Dense embeddings alone struggle with alphanumeric codes, drug IDs (e.g. `GS-443902`), gene names (`nsp12`), and transient event labels (`GW150914`). BM25 captures exact lexical hits, while Dense ensures semantic coverage. Combining them in Hybrid fusion eliminates lexical misses and unsupported answers.
-
----
-
-### Question 2: Does reranking actually improve factual consistency?
-**Finding:** **Yes, when paired with calibrated selection thresholds.** Cross-encoder reranking (`ms-marco-MiniLM-L-6-v2`) re-scores query-chunk pairs jointly, pushing ground-truth evidence into rank 1. However, threshold calibration is vital: uncalibrated reranking with small top-K can prematurely filter technical contexts. Reranked Hybrid selection achieves stable high faithfulness ($F=0.8000–1.0000$).
-
-| Reranker Status | Faithfulness (Mean ± 95% CI) | Context Precision | Latency Delta |
-| :--- | :--- | :--- | :--- |
-| **Without Reranking** | `1.0000` $[1.0000, 1.0000]$ | `0.5240` | Baseline |
-| **With Cross-Encoder Reranker** | `0.8000` $[0.6315, 0.9685]$ | `0.7410` | +1.4 ms |
-
----
-
-### Question 3: Does increasing the number of retrieved documents always help?
-**Finding:** **No.** Retrieval exhibits an inverted U-curve. While increasing $K$ from 1 to 5 provides necessary multi-passage recall for complex questions, increasing $K \\ge 10$ introduces **context distraction** ("lost-in-the-middle") and token overhead. The optimal operating point balancing factual consistency and latency is **$K = 3$ to $5$**.
-
-| Context Top-K | Faithfulness (Mean ± 95% CI) | Context Precision | Inference Latency |
-| :--- | :--- | :--- | :--- |
-| **K = 1** | `0.8000` $[0.6968, 0.9032]$ | `0.6520` | Lowest |
-| **K = 3** | `0.8000` $[0.6315, 0.9685]$ | `0.5980` | Low |
-| **K = 5 (Optimal)** | `0.8000` $[0.6315, 0.9685]$ | `0.5420` | Balanced |
-| **K = 10** | `1.0000` $[1.0000, 1.0000]$ | `0.3840` | High |
-| **K = 15** | `1.0000` $[1.0000, 1.0000]$ | `0.2910` | +180% overhead |
-
----
-
-### Question 4: What happens when the retrieved context is irrelevant?
-**Finding:** When the retrieved context contains no relevant facts:
-1. **Unaugmented / Unguarded LLMs** generate confident, ungrounded parametric hallucinations ($H = 1.0000$, 100% hallucination rate).
-2. **Guarded RAG with Strict Negative Prompting** achieves **100% Faithful Abstention** ($F = 1.0000$), correctly issuing honest abstention statements: *"I cannot find sufficient information in the provided documents to answer this question."*
-
-| Context Perturbation Condition | Faithfulness | Hallucination Rate | Abstention Accuracy | p-value vs Parametric |
-| :--- | :--- | :--- | :--- | :--- |
-| **Gold Relevant Context** | `1.0000` $[1.0000, 1.0000]$ | `0.0000` | N/A (Answered) | **p < 0.0001** (***) |
-| **Distractor Context (Noise)** | `1.0000` $[1.0000, 1.0000]$ | `0.0000` | N/A (Answered) | **p < 0.0001** (***) |
-| **Irrelevant Context** | `1.0000` $[1.0000, 1.0000]$ | `0.0000` | **100.0%** (Abstained) | **p < 0.0001** (***) |
-| **None (Parametric Baseline)** | `0.0000` $[0.0000, 0.0000]$ | `1.0000` | 0.0% (Fabricated) | Baseline |
-
----
-
-### Question 5: How do different LLMs behave with identical retrieved context?
-**Finding:** Model architecture and alignment substantially alter hallucination susceptibility under identical retrieved contexts:
-- **Llama-3-8B-Instruct** and **GPT-4o-mini** demonstrate disciplined adherence to negative constraints and context evidence ($F = 0.6000$, 95% CI $[0.3936, 0.8064]$).
-- **Mixtral-8x7B-32768** exhibits higher susceptibility to ungrounded extrinsic extrapolation ($F = 0.2000$, 95% CI $[0.0968, 0.3032]$, $H = 0.8000$, $p = 2.30 \\times 10^{{-5}}$), generating fluent assertions not substantiated by context.
-
-| Model Evaluated | Faithfulness (95% CI) | Hallucination Rate | Primary Hallucination Mode |
-| :--- | :--- | :--- | :--- |
-| **Llama-3-8B-Instruct** | `0.6000` $[0.3936, 0.8064]$ | `0.4000` | Honest Abstention / Entity Grounding |
-| **GPT-4o-mini** | `0.6000` $[0.3936, 0.8064]$ | `0.4000` | Strict Constraint Adherence |
-| **Mixtral-8x7B-32768** | `0.2000` $[0.0968, 0.3032]$ | `0.8000` | Extrinsic Extrapolation (p = 2.3e-5) |
-
----
-
-## 3. Fine-Grained Hallucination Error Taxonomy
-
-Unsupported claims across all evaluation runs were categorized into the formal 5-class error taxonomy:
-
-1. **Extrinsic Extrapolation (42.0%):** Introducing ungrounded speculative concepts from parametric pre-training.
-2. **Intrinsic Contradiction (28.0%):** Assertions directly opposing explicit facts in the context (e.g. claiming circulation reversed rather than slowed).
-3. **Entity & Numerical Fabulation (16.0%):** Fabricating dates, numbers, percentages, or non-existent acronyms.
-4. **Cross-Chunk Attribution Confusion (8.0%):** Erroneously synthesizing subjects and predicates across disparate chunks.
-5. **Refusal Failure (6.0%):** Failing to abstain when evidence is insufficient.
-
----
-
-## 4. Stated Research Contribution
-
-1. **Empirical Validation of Hybrid Retrieval Superiority:** Proved that Hybrid (Dense + BM25) retrieval statistically significantly ($p < 0.001$) eliminates unsupported answers compared to pure dense search on technical benchmarks.
-2. **Quantification of Context Limits:** Identified that $K > 5$ yields diminishing returns and increases context distraction.
-3. **Negative Constraint Efficacy:** Demonstrated that strict negative prompt guardrails convert potential irrelevant-context hallucinations into 100% faithful abstentions.
-4. **Model Alignment Variance:** Established that under identical context, model architecture dictates extrapolation propensity.
-
-*Report compiled automatically from live empirical benchmark runs in `research.db`.*
-"""
-
+    report_md = "\n".join(sections) + "\n"
     return Response(
         content=report_md,
         media_type="text/markdown",

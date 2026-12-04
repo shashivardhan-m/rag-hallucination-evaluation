@@ -41,6 +41,14 @@ class FAISSVectorStore:
         self.all_embeddings: Optional[np.ndarray] = None
         self._initialized = True
 
+    @classmethod
+    def create_isolated(cls) -> "FAISSVectorStore":
+        """Create a fresh, non-singleton vector store for isolated/shared-corpus experiments."""
+        inst = object.__new__(cls)
+        inst._initialized = False
+        inst.__init__()
+        return inst
+
     def _init_index(self, dimension: int) -> None:
         """Initialize empty IndexFlatIP for the given embedding dimension."""
         self.dimension = dimension
@@ -248,8 +256,14 @@ class FAISSVectorStore:
         """Return current status and size of the vector store."""
         with self.lock:
             ntotal = len(self.metadata)
+            doc_ids = {
+                str(meta.get("document_id"))
+                for meta in self.metadata
+                if meta.get("document_id") is not None
+            }
             return {
                 "total_chunks": ntotal,
+                "total_documents": len(doc_ids),
                 "dimension": self.dimension or 0,
                 "is_empty": ntotal == 0,
                 "backend": "faiss" if _FAISS_AVAILABLE else "numpy_fallback",

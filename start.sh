@@ -60,7 +60,13 @@ echo ""
 echo "Press Ctrl+C to stop both servers."
 
 # --- Wait and cleanup ---
-trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; echo '👋 Stopped'; exit 0" INT TERM
+cleanup() {
+  echo ""
+  echo "🛑 Stopping servers..."
+  kill "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null || true
+  wait "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null || true
+  echo "👋 Stopped"
+}
+trap cleanup INT TERM EXIT
 
-wait $BACKEND_PID
-wait $FRONTEND_PID
+wait "$BACKEND_PID" "$FRONTEND_PID"

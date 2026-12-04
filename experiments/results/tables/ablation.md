@@ -1,4 +1,7 @@
-# Experiment 4: Component Ablation Study Table
+# Experiment 4: Component Ablation Study Table (Pre-Existing Placeholder / Simulation Reference)
+
+> **[PLACEHOLDER / SYNTHETIC REFERENCE ONLY — NOT REAL EMPIRICAL DATA]**  
+> This table contains pre-existing synthetic placeholder values. See [`EXPERIMENT_RESULTS.md`](../../../EXPERIMENT_RESULTS.md) for actual measured results and what remains pending live external-LLM credentials.
 
 | Configuration | Faithfulness (95% CI) | Hallucination Rate | Contradiction Rate | Correctness (95% CI) | Relative Drop ($\Delta F$) | $p$-value vs. Full |
 |---|---|---|---|---|---|---|

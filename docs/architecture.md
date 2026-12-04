@@ -21,7 +21,7 @@
 |  Document Engine |                                   | Modular Retriever |
 |  Chunker (token  |                                   | - Dense (BGE/FAISS)|
 |   estimation)    |                                   | - Sparse (BM25)   |
-|  Vector Store    |                                   | - Hybrid (RRF)    |
+|  Vector Store    |                                   | - Hybrid (Linear) |
 |   (FAISS/NumPy)  |                                   | - Reranker (Cross)|
 +--------+---------+                                   +---------+---------+
          |                                                       |
@@ -37,8 +37,8 @@
                                      v
                       +-----------------------------+
                       |     LLM Gateway Router      |
-                      | (Groq, OpenAI, Anthropic,   |
-                      |   Local Transformers)       |
+                      | (Groq, OpenAI, Ollama, HF,  |
+                      |   Explicit Simulation)      |
                       +--------------+--------------+
                                      |
                                      v
@@ -54,19 +54,19 @@
 ## Subsystem Responsibilities
 
 1. **Document Processing (`app.core.document_processor`)**:
-   - Ingests PDF, DOCX, TXT files.
+   - Ingests PDF, TXT, and MD files.
    - Cleans and normalizes Unicode strings.
-   - Chunks text into user-specified token windows (128, 256, 512, 1024) with sliding overlap.
+   - Chunks text into user-specified character windows (default `512` chars, overlap `128` chars) with sentence boundary awareness and `estimate_tokens`.
 
 2. **Embedding and Vector Index (`app.core.embeddings`, `app.core.vector_store`)**:
-   - Generates dense normalized embeddings via `BAAI/bge-small-en-v1.5` (or fallback).
-   - Manages FAISS IndexFlatIP inner-product search for exact cosine similarity ranking.
+   - Generates L2-normalized 768-d embeddings via `BAAI/bge-base-en-v1.5` (or explicit deterministic hash fallback only when `strict_mode=False`).
+   - Manages FAISS `IndexFlatIP` inner-product search for exact cosine similarity ranking.
 
 3. **Multi-Strategy Retrieval (`app.core.retriever`)**:
    - `retrieve_semantic`: Dense inner-product vector search.
-   - `retrieve_bm25`: Lexical BM25Okapi scoring with Lucene-style IDF and length normalization.
-   - `retrieve_hybrid`: Reciprocal Rank Fusion / weighted linear score combination.
-   - `retrieve_reranked`: 2-stage retrieval feeding candidate pool to `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+   - `retrieve_bm25`: Lexical BM25Okapi scoring with IDF and length normalization.
+   - `retrieve_hybrid`: Weighted linear combination `(1 - bm25_weight) * dense_cosine + bm25_weight * bm25_min_max_norm` (default `bm25_weight = 0.35`).
+   - `retrieve_reranked`: 2-stage retrieval feeding candidate pool (`3 * top_k`) to `cross-encoder/ms-marco-MiniLM-L-6-v2` with sigmoid normalization.
 
 4. **Hallucination Evaluation & Taxonomy (`app.core.evaluator`)**:
    - Claim decomposition via sentence boundary tokenization.

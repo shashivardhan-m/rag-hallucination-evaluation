@@ -1,4 +1,7 @@
-# Experiment 3: LLM Comparison Table
+# Experiment 3: LLM Comparison Table (Pre-Existing Placeholder / Simulation Reference)
+
+> **[PLACEHOLDER / SYNTHETIC REFERENCE ONLY — NOT REAL EMPIRICAL DATA]**  
+> This table contains pre-existing synthetic placeholder values that contradict `RESEARCH_CONTRIBUTION.md` and do not represent live LLM runs. See [`EXPERIMENT_RESULTS.md`](../../../EXPERIMENT_RESULTS.md) for verified results.
 
 | Model Architecture | Parameters | Faithfulness (95% CI) | Hallucination Rate | Contradiction Rate | Unsupported Rate | Correctness (95% CI) | Latency (ms) |
 |---|---|---|---|---|---|---|---|

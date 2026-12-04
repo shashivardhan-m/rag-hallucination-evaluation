@@ -105,6 +105,7 @@ def compute_mrr(
 def compute_ndcg(
     retrieved_chunk_relevance: Sequence[bool | int | float],
     k: Optional[int] = None,
+    total_relevant: Optional[int] = None,
 ) -> float:
     """
     Normalized Discounted Cumulative Gain (nDCG@K):
@@ -125,8 +126,12 @@ def compute_ndcg(
     for i, rel in enumerate(rels, start=1):
         dcg += (math.pow(2.0, rel) - 1.0) / math.log2(i + 1.0)
 
-    # Ideal ranking (all 1s sorted first)
-    ideal_rels = sorted(rels, reverse=True)
+    # Ideal ranking: if total_relevant is provided, cap ideal relevant docs at min(K, total_relevant)
+    if total_relevant is not None and total_relevant > 0:
+        ideal_ones = min(len(rels), int(total_relevant))
+        ideal_rels = [1.0] * ideal_ones + [0.0] * (len(rels) - ideal_ones)
+    else:
+        ideal_rels = sorted(rels, reverse=True)
     idcg = 0.0
     for i, rel in enumerate(ideal_rels, start=1):
         idcg += (math.pow(2.0, rel) - 1.0) / math.log2(i + 1.0)
@@ -135,6 +140,19 @@ def compute_ndcg(
         return 0.0
 
     return clamp_score(dcg / idcg)
+
+
+def compute_hit_rate(
+    retrieved_chunk_relevance: Sequence[bool | int | float],
+    k: Optional[int] = None,
+) -> float:
+    """Hit Rate@K: 1.0 if at least one relevant item appears in top-K results, else 0.0."""
+    if not retrieved_chunk_relevance:
+        return 0.0
+    rels = [1 if r else 0 for r in retrieved_chunk_relevance]
+    if k is not None and k > 0:
+        rels = rels[:k]
+    return 1.0 if any(r > 0 for r in rels) else 0.0
 
 
 # ----------------------------------------------------------------------
@@ -385,7 +403,7 @@ def format_metrics_report(metrics: Dict[str, Any]) -> str:
         "factual_correctness": "Bidirectional NLI claim verification against reference answer",
         "semantic_similarity": "Contextual embedding similarity (BERTScore) with reference",
         "lexical_overlap": "Longest common subsequence F1 (ROUGE-L) with reference",
-        "answer_correctness": "Composite factual (50%), semantic (25%), and lexical (25%) alignment",
+        "answer_correctness": "Composite factual (50%), semantic (30%), and lexical (20%) alignment",
     }
 
     for name, stat in sorted(metrics.items()):

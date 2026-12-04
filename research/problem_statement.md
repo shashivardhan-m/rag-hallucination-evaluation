@@ -11,8 +11,8 @@ RAG pipelines introduce novel error surfaces:
 
 ## 2. Research Objective
 This research investigates the direct quantitative causal relationships between:
-- Retrieval configurations (Dense inner-product search, BM25 lexical search, Hybrid Reciprocal Rank Fusion, and Cross-Encoder reranking),
-- Context chunking granularities (128, 256, 512, and 1024 token windows), and
+- Retrieval configurations (Dense inner-product search, BM25 lexical search, weighted linear Hybrid fusion, and Cross-Encoder reranking),
+- Context chunking granularities (character-based chunking windows with configurable size/overlap), and
 - Downstream factual consistency, fine-grained hallucination rates, and answer correctness across standardized benchmarks (**RAGTruth** and **HaluEval**).
 
 ## 3. Mathematical Formulation

@@ -81,7 +81,7 @@ export const Dashboard: React.FC = () => {
         },
         {
           name: 'Correctness',
-          value: summary.avg_correctness ?? (summary.avg_faithfulness * 0.95),
+          value: summary.avg_answer_correctness ?? summary.avg_correctness ?? 0,
           fill: 'var(--color-sky)',
         },
         {

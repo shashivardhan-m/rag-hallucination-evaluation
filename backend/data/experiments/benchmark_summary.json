@@ -1,4 +1,6 @@
 {
+  "is_simulation": true,
+  "provenance": "offline_deterministic_simulation",
   "benchmark_dataset": "backend/data/benchmarks/ragtruth_halueval_subset_300.json",
   "total_questions_evaluated": 300,
   "statistical_methods": {

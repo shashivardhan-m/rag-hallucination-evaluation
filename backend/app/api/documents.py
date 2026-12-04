@@ -43,13 +43,27 @@ async def upload_document(
     Upload a PDF or TXT document, extract and chunk text, compute embeddings,
     and index in FAISS vector store and SQLite database.
     """
-    filename = file.filename or "uploaded_file"
+    raw_filename = file.filename or "uploaded_file"
+    filename = Path(raw_filename).name
     ext = Path(filename).suffix.lower().lstrip(".")
 
     if ext not in ["pdf", "txt", "md"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported file type: '.{ext}'. Supported formats: PDF, TXT, MD",
+        )
+
+    effective_chunk_size = chunk_size if chunk_size is not None else settings.DEFAULT_CHUNK_SIZE
+    effective_overlap = chunk_overlap if chunk_overlap is not None else settings.DEFAULT_CHUNK_OVERLAP
+    if effective_chunk_size < 64:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="chunk_size must be at least 64 characters.",
+        )
+    if effective_overlap < 0 or effective_overlap >= effective_chunk_size:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="chunk_overlap must satisfy 0 <= chunk_overlap < chunk_size.",
         )
 
     # Ensure uploads directory exists
@@ -85,9 +99,6 @@ async def upload_document(
         )
 
     # Process and chunk document in thread pool to prevent blocking event loop
-    effective_chunk_size = chunk_size or settings.DEFAULT_CHUNK_SIZE
-    effective_overlap = chunk_overlap or settings.DEFAULT_CHUNK_OVERLAP
-
     try:
         processed = await asyncio.to_thread(
             processor.process_document,

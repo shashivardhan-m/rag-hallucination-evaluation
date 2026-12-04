@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Table,
 } from 'lucide-react';
-import { evaluationAPI, qaAPI, getErrorMessage } from '../api/client';
+import { evaluationAPI, qaAPI, retrievalAPI, getErrorMessage } from '../api/client';
 import type {
   MetricDefinition,
   QASession,
@@ -93,11 +93,25 @@ export const Evaluation: React.FC = () => {
     setError(null);
 
     try {
+      const searchRes = await retrievalAPI.search({
+        query: activeSession.question,
+        top_k: activeSession.top_k || 5,
+        mode: 'semantic',
+      });
+      const contextChunks = (searchRes.chunks || []).map((c) => c.content).filter(Boolean);
+      if (contextChunks.length === 0) {
+        setError(
+          'No evidence chunks were retrieved from the vector store for this question. Index source documents first before running faithfulness evaluation.'
+        );
+        return;
+      }
+
       const res = await evaluationAPI.evaluate({
         qa_session_id: activeSession.id,
         question: activeSession.question,
         answer: activeSession.rag_answer ?? '',  // 'answer' is the required field
-        context_chunks: activeSession.rag_answer ? [activeSession.rag_answer] : [],
+        context_chunks: contextChunks,
+        retrieved_ids: (searchRes.chunks || []).map((c) => c.chunk_id),
         reference_answer: referenceAnswer.trim() || undefined,
       });
       setCurrentEval(res);
@@ -247,7 +261,7 @@ export const Evaluation: React.FC = () => {
                         onClick={() => toggleDef(name)}
                       >
                         <td className="py-2.5 pl-2 font-semibold text-white">
-                          {def.name || name}
+                          {def.display_name || def.name || name}
                         </td>
                         <td className="py-2.5">
                           <span
@@ -262,7 +276,7 @@ export const Evaluation: React.FC = () => {
                           {def.range || '0.0 - 1.0'}
                         </td>
                         <td className="py-2.5 text-[var(--color-text-secondary)] max-w-xs truncate">
-                          <code>{def.formula || 'GroundedClaims / TotalClaims'}</code>
+                          <code>{def.formula || 'See description'}</code>
                         </td>
                         <td className="py-2.5 pr-2 font-sans text-[var(--color-text-secondary)] max-w-sm">
                           <div className={!isExpanded ? 'truncate' : ''}>

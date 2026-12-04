@@ -8,9 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.core.llm_client import LLMProviderError
 from app.core.rag_pipeline import get_rag_pipeline
 from app.database import get_db
-from app.models.db_models import DocumentChunk, QASession
+from app.models.db_models import QASession
 from app.models.schemas import (
     AnswerResult,
     QARequest,
@@ -20,8 +21,33 @@ from app.models.schemas import (
 )
 
 router = APIRouter(prefix="/qa", tags=["Question Answering"])
-settings = get_settings()
 rag_pipeline = get_rag_pipeline()
+
+
+def _map_provider_error(exc: LLMProviderError) -> HTTPException:
+    """Convert an LLMProviderError into an explicit HTTP error status instead of returning fake answers."""
+    err = exc.error_status
+    if err in ("missing_credentials", "simulation_disallowed"):
+        code = status.HTTP_503_SERVICE_UNAVAILABLE
+    elif err == "authentication_error":
+        code = status.HTTP_401_UNAUTHORIZED
+    elif err in ("rate_limit", "http_429"):
+        code = status.HTTP_429_TOO_MANY_REQUESTS
+    elif err == "timeout":
+        code = status.HTTP_504_GATEWAY_TIMEOUT
+    elif err in ("missing_dependency", "connection_error", "model_load_error"):
+        code = status.HTTP_503_SERVICE_UNAVAILABLE
+    else:
+        code = status.HTTP_502_BAD_GATEWAY
+    return HTTPException(
+        status_code=code,
+        detail={
+            "error_status": err,
+            "provider": exc.provider,
+            "model": exc.model,
+            "message": str(exc),
+        },
+    )
 
 
 @router.post("/ask", response_model=QAResponse)
@@ -30,14 +56,16 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
     Execute side-by-side comparison answering: generates both standard LLM answer
     and grounded RAG answer, recording performance metrics into a persistent QASession.
     """
+    settings = get_settings()
     if not payload.question.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Question cannot be empty.",
         )
 
+    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
     model_config = {
-        "backend": payload.backend or settings.DEFAULT_LLM_BACKEND,
+        "backend": effective_backend,
         "model": payload.model,
     }
 
@@ -53,13 +81,10 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
                 question=payload.question,
                 model_config=model_config,
             )
-        except Exception as e:
-            standard_res = AnswerResult(
-                answer=f"[Error generating standard answer: {str(e)}]",
-                latency_ms=0.0,
-                model=payload.model or "unknown",
-                backend=payload.backend or settings.DEFAULT_LLM_BACKEND,
-            )
+        except LLMProviderError as exc:
+            raise _map_provider_error(exc)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     # Run RAG Answer
     if payload.run_rag:
@@ -75,18 +100,17 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
             )
             if rag_res.retrieved_chunks:
                 docs_used = list({c.filename for c in rag_res.retrieved_chunks if c.filename})
-        except Exception as e:
-            rag_res = AnswerResult(
-                answer=f"[Error generating RAG answer: {str(e)}]",
-                latency_ms=0.0,
-                model=payload.model or "unknown",
-                backend=payload.backend or settings.DEFAULT_LLM_BACKEND,
-            )
+        except LLMProviderError as exc:
+            raise _map_provider_error(exc)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     # Persist session to database
     session_id = str(uuid.uuid4())
     model_name = (rag_res.model if rag_res else None) or (standard_res.model if standard_res else "default")
 
+    settings = get_settings()
+    model_used_label = model_name if effective_backend == "simulation" else f"{effective_backend}:{model_name}"
     db_session = QASession(
         id=session_id,
         question=payload.question,
@@ -95,7 +119,7 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=standard_res.latency_ms if standard_res else 0.0,
         rag_latency_ms=rag_res.latency_ms if rag_res else 0.0,
         top_k=payload.top_k,
-        model_used=model_name,
+        model_used=model_used_label,
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used=json.dumps(docs_used),
     )
@@ -115,19 +139,26 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
 @router.post("/ask/standard", response_model=AnswerResult)
 async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
     """Answer a question directly using general LLM knowledge (no retrieval)."""
+    settings = get_settings()
     if not payload.question.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Question cannot be empty.")
 
+    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
     model_config = {
-        "backend": payload.backend or settings.DEFAULT_LLM_BACKEND,
+        "backend": effective_backend,
         "model": payload.model,
     }
 
-    res = await asyncio.to_thread(
-        rag_pipeline.answer_standard,
-        question=payload.question,
-        model_config=model_config,
-    )
+    try:
+        res = await asyncio.to_thread(
+            rag_pipeline.answer_standard,
+            question=payload.question,
+            model_config=model_config,
+        )
+    except LLMProviderError as exc:
+        raise _map_provider_error(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     # Save session
     db_session = QASession(
@@ -138,7 +169,7 @@ async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=res.latency_ms,
         rag_latency_ms=0.0,
         top_k=0,
-        model_used=res.model,
+        model_used=res.model if res.backend == "simulation" else f"{res.backend}:{res.model}",
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used="[]",
     )
@@ -151,23 +182,30 @@ async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
 @router.post("/ask/rag", response_model=AnswerResult)
 async def ask_rag_only(payload: QARequest, db: Session = Depends(get_db)):
     """Answer a question strictly grounded on retrieved document context."""
+    settings = get_settings()
     if not payload.question.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Question cannot be empty.")
 
+    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
     model_config = {
-        "backend": payload.backend or settings.DEFAULT_LLM_BACKEND,
+        "backend": effective_backend,
         "model": payload.model,
     }
 
-    res = await asyncio.to_thread(
-        rag_pipeline.answer_with_rag,
-        question=payload.question,
-        top_k=payload.top_k,
-        retrieval_mode=payload.retrieval_mode,
-        use_reranking=payload.use_reranking,
-        model_config=model_config,
-        document_id=payload.document_id,
-    )
+    try:
+        res = await asyncio.to_thread(
+            rag_pipeline.answer_with_rag,
+            question=payload.question,
+            top_k=payload.top_k,
+            retrieval_mode=payload.retrieval_mode,
+            use_reranking=payload.use_reranking,
+            model_config=model_config,
+            document_id=payload.document_id,
+        )
+    except LLMProviderError as exc:
+        raise _map_provider_error(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     docs_used = list({c.filename for c in res.retrieved_chunks or [] if c.filename})
 
@@ -179,7 +217,7 @@ async def ask_rag_only(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=0.0,
         rag_latency_ms=res.latency_ms,
         top_k=payload.top_k,
-        model_used=res.model,
+        model_used=res.model if res.backend == "simulation" else f"{res.backend}:{res.model}",
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used=json.dumps(docs_used),
     )

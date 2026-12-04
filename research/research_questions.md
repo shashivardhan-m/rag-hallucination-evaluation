@@ -3,7 +3,7 @@
 This project empirically investigates five core research questions governing factual reliability in Retrieval-Augmented Generation:
 
 ### RQ1: Which retrieval strategy minimizes unsupported assertions?
-> *Does dense semantic vector search, sparse BM25 lexical search, or hybrid reciprocal rank fusion achieve the highest factual grounding and information retrieval rank metrics (Recall@5, MRR@10, nDCG@10)?*
+> *Does dense semantic vector search, sparse BM25 lexical search, linear hybrid fusion, or cross-encoder reranking achieve the highest factual grounding and information retrieval rank metrics (Recall@K, MRR@K, nDCG@K)?*
 
 ### RQ2: Does Cross-Encoder reranking improve downstream factual consistency?
 > *Does adding a computationally expensive cross-encoder reranking step translate to statistically significant reductions in generation hallucinations ($p < 0.05$), or does it merely reorder already-retrieved candidates with diminishing returns?*
@@ -15,4 +15,4 @@ This project empirically investigates five core research questions governing fac
 > *When retrieved context consists of distractor passages or entirely irrelevant documents, do models properly abstain (Honest Refusal), or do they succumb to Refusal Failure and hallucinate synthetic extrapolations?*
 
 ### RQ5: How do heterogeneous LLM architectures behave under identical retrieved contexts?
-> *When given strictly identical retrieved passages, how do different models (e.g. LLaMA-3-8B-Instruct, Mixtral-8x7B-Instruct, Claude-3.5-Sonnet) differ in adherence to context, vulnerability to contradictory claims, and overall factual correctness?*
+> *When given strictly identical retrieved passages, how do configured backends (Groq, OpenAI, Ollama, HuggingFace) differ in adherence to context, vulnerability to contradictory claims, and overall factual correctness?*

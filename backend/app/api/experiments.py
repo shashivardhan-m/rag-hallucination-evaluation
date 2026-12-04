@@ -59,23 +59,19 @@ async def _run_experiment_pipeline(
 
     # If benchmark dataset specified, load from standard registry
     if benchmark_id:
-        try:
-            benchmark_items = benchmark_registry.load_benchmark(benchmark_id)
-            if not questions:
-                questions = [it.question for it in benchmark_items]
-                ref_answers = [it.ground_truth_answer for it in benchmark_items]
+        benchmark_items = benchmark_registry.load_benchmark(benchmark_id)
+        if not questions:
+            questions = [it.question for it in benchmark_items]
+            ref_answers = [it.ground_truth_answer for it in benchmark_items]
 
-            # Ingest benchmark passages if vector store has no documents
-            if len(vector_store.get_all_chunks()) == 0:
-                bench_docs = benchmark_registry.export_as_documents(benchmark_id)
-                # Compute embeddings & add
-                from app.core.embeddings import get_embedding_manager
-                em = get_embedding_manager()
-                texts = [d["content"] for d in bench_docs]
-                embs = em.get_embeddings(texts)
-                vector_store.add_chunks(bench_docs, embs, document_id=f"benchmark_{benchmark_id}")
-        except Exception as e:
-            pass
+        # Ingest benchmark passages if vector store has no documents
+        if len(vector_store.get_all_chunks()) == 0:
+            bench_docs = benchmark_registry.export_as_documents(benchmark_id)
+            from app.core.embeddings import get_embedding_manager
+            em = get_embedding_manager()
+            texts = [d["content"] for d in bench_docs]
+            embs = em.get_embeddings(texts)
+            vector_store.add_chunks(bench_docs, embs, document_id=f"benchmark_{benchmark_id}")
 
     if not ref_answers or len(ref_answers) < len(questions):
         ref_answers = ref_answers + [None] * (len(questions) - len(ref_answers))
@@ -174,13 +170,22 @@ async def _run_experiment_pipeline(
                     )
                     context_texts = [c.content for c in rag_res.retrieved_chunks or []]
 
-                # Evaluate metrics & fine-grained taxonomy
+                # Evaluate metrics & fine-grained taxonomy against true evidence when available
+                gold_evidence = (
+                    list(benchmark_item.gold_context)
+                    if context_condition in ("gold", "distractor", "irrelevant", "none")
+                    and benchmark_item is not None
+                    and getattr(benchmark_item, "gold_context", None)
+                    else context_texts
+                )
                 eval_output = await asyncio.to_thread(
-                    evaluator.evaluate_qa_pair,
+                    evaluator.evaluate_answer_against_evidence,
                     question=question,
                     answer=rag_res.answer,
-                    context_chunks=context_texts,
+                    evidence_chunks=gold_evidence,
+                    retrieved_chunks=context_texts,
                     reference=ref,
+                    strict=False,
                 )
 
                 m = eval_output.get("metrics", {})
@@ -248,6 +253,7 @@ async def _run_experiment_pipeline(
         "name": name,
         "variable_tested": variable,
         "benchmark_dataset": benchmark_id,
+        "is_simulation": str(backend).lower().strip() in ("simulation", "benchmark_simulation", "mock"),
         "num_runs": num_runs,
         "total_queries_tested": len(questions) * len(values) * num_runs,
         "conditions": condition_results,
@@ -326,6 +332,7 @@ async def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(ge
 
         db_exp.status = "completed"
         db_exp.completed_at = datetime.now(timezone.utc)
+        db_exp.num_queries = int(results.get("total_queries_tested", num_queries))
         db_exp.results_json = json.dumps(results)
         db.commit()
         db.refresh(db_exp)

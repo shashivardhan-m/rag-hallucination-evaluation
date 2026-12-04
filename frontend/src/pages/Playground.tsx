@@ -41,7 +41,7 @@ export const Playground: React.FC = () => {
   const [backend, setBackend] = useState(settings.llmBackend);
   const [model, setModel] = useState(settings.llmModel);
   const [topK, setTopK] = useState(settings.topK);
-  const [retrievalMode, setRetrievalMode] = useState<'semantic' | 'hybrid'>(settings.retrievalMode);
+  const [retrievalMode, setRetrievalMode] = useState<'semantic' | 'bm25' | 'hybrid'>(settings.retrievalMode);
   const [useReranking, setUseReranking] = useState(settings.useReranking);
 
   // Execution states
