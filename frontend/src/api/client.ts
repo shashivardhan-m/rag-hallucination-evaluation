@@ -21,7 +21,6 @@ import type {
   ExperimentRun,
   AnalyticsSummary,
   ModelComparison,
-  MetricTimeSeries,
   AppSettings,
 } from '../types';
 
@@ -39,6 +38,11 @@ export function getErrorMessage(error: unknown): string {
     const detail = error.response?.data?.detail;
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail)) return detail.map((d: { msg: string }) => d.msg).join(', ');
+    if (detail && typeof detail === 'object') {
+      const msg = (detail as { message?: unknown }).message;
+      if (typeof msg === 'string' && msg.trim()) return msg;
+      return JSON.stringify(detail);
+    }
     return error.message;
   }
   if (error instanceof Error) return error.message;

@@ -239,8 +239,8 @@ This work makes four concrete research contributions to the study of hallucinati
 
 ## 6. Architecture & Platform Reproducibility
 
-- **Codebase:** Fully integrated FastAPI backend with React 18 / TypeScript frontend, FAISS vector index, native BM25Okapi, CrossEncoder reranking, and NLI DeBERTa evaluation.
-- **Automated Verification:** See `pytest backend/tests/ -v -m "not paid_api"` (81 automated unit and integration checks).
+- **Codebase:** Fully integrated FastAPI backend with React 19 / TypeScript frontend, FAISS vector index, native BM25Okapi, CrossEncoder reranking, and NLI DeBERTa evaluation.
+- **Automated Verification:** See `cd backend && python3 -m pytest tests/ -v -m "not paid_api"` (79 automated unit and integration checks, plus `backend/tests/integration_test.py` live server smoke test).
 - **Data Integrity:** Offline simulation summaries are stored in `backend/data/experiments/comprehensive_research_summary.json`; real non-LLM retrieval and NLI judge validation outputs are stored in `backend/data/experiments/shared_corpus_retrieval_results.json` and `backend/data/benchmarks/judge_validation_report.json`.
 
 *End of Research Contribution Document.*

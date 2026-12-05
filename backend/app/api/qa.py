@@ -110,7 +110,7 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
     model_name = (rag_res.model if rag_res else None) or (standard_res.model if standard_res else "default")
 
     settings = get_settings()
-    model_used_label = model_name if effective_backend == "simulation" else f"{effective_backend}:{model_name}"
+    model_used_label = f"{effective_backend}:{model_name}"
     db_session = QASession(
         id=session_id,
         question=payload.question,
@@ -169,7 +169,7 @@ async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=res.latency_ms,
         rag_latency_ms=0.0,
         top_k=0,
-        model_used=res.model if res.backend == "simulation" else f"{res.backend}:{res.model}",
+        model_used=f"{res.backend}:{res.model}",
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used="[]",
     )
@@ -217,7 +217,7 @@ async def ask_rag_only(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=0.0,
         rag_latency_ms=res.latency_ms,
         top_k=payload.top_k,
-        model_used=res.model if res.backend == "simulation" else f"{res.backend}:{res.model}",
+        model_used=f"{res.backend}:{res.model}",
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used=json.dumps(docs_used),
     )

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import get_settings, resolve_backend_path
 from app.database import get_db
 from app.models.db_models import (
     Document,
@@ -20,7 +20,6 @@ from app.models.db_models import (
     Experiment,
     QASession,
 )
-from app.utils.metrics_utils import format_metrics_report
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 settings = get_settings()
@@ -169,9 +168,6 @@ async def export_data_json(db: Session = Depends(get_db)):
 @router.get("/report/text")
 async def generate_research_report(db: Session = Depends(get_db)):
     """Generate a factual, provenance-tagged research report from live DB state and verified artifacts."""
-    from app.models.db_models import EvaluationResult, QASession
-    from sqlalchemy import func
-
     total_docs = db.query(Document).count()
     total_chunks = db.query(DocumentChunk).count()
     total_qa = db.query(QASession).count()
@@ -180,8 +176,8 @@ async def generate_research_report(db: Session = Depends(get_db)):
     avg_faith = db.query(func.avg(EvaluationResult.metric_value)).filter(EvaluationResult.metric_name == "faithfulness").scalar()
     avg_halluc = db.query(func.avg(EvaluationResult.metric_value)).filter(EvaluationResult.metric_name == "hallucination_rate").scalar()
 
-    exp_dir = Path(settings.EXPERIMENTS_PATH)
-    bench_dir = Path(settings.EXPERIMENTS_PATH).parent / "benchmarks"
+    exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
+    bench_dir = exp_dir.parent / "benchmarks"
 
     def _read_json(p: Path) -> Optional[Dict[str, Any]]:
         if not p.exists():

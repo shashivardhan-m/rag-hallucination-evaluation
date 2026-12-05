@@ -407,3 +407,53 @@ def test_fair_five_way_comparison_and_empty_retrieval(tmp_path: Path, monkeypatc
     empty_store = FAISSVectorStore.create_isolated()
     assert empty_store.get_stats()["total_documents"] == 0
     assert empty_store.search(np.zeros(768, dtype=np.float32), top_k=5) == []
+
+
+def test_unsupported_claim_rate_and_simulation_session_tagging():
+    """Verify unsupported_claim_rate reflects claim status and simulation sessions are tagged."""
+    import scripts.run_real_experiment as runner
+    from app.core.evaluator import get_evaluator
+
+    evaluator = get_evaluator()
+    class _StubPipeline:
+        def answer_standard(self, question, model_config=None):
+            from app.models.schemas import AnswerResult
+            return AnswerResult(
+                answer="Paris was founded in 1999 by astronauts on Mars.",
+                latency_ms=1.0,
+                model="stub-model",
+                backend="groq",
+                retrieved_chunks=None,
+                token_usage={"prompt_tokens": 5, "completion_tokens": 8, "total_tokens": 13},
+            )
+
+    res = runner.run_condition(
+        rag_pipeline=_StubPipeline(),
+        evaluator=evaluator,
+        condition=("unaugmented_baseline", "Unaugmented Baseline (Closed-Book)", 0, "semantic", False),
+        question_id="q-unsup-1",
+        question="What is the capital of France?",
+        reference="Paris is the capital of France.",
+        gold_context=["France is a country in Western Europe whose capital is Paris."],
+        model_config={"backend": "groq", "model": "stub-model", "temperature": 0.0, "max_tokens": 64},
+        strict=True,
+    )
+    assert res["unsupported_claim_rate"] > 0.0
+
+    # Simulation QA session must be tagged as backend='simulation' in model comparison
+    sim_qa = client.post(
+        "/api/qa/ask",
+        json={
+            "question": "What is FAISS?",
+            "llm_backend": "simulation",
+            "llm_model": "llama3-8b-8192",
+            "run_standard": True,
+            "run_rag": False,
+        },
+    )
+    assert sim_qa.status_code == 200
+    comp = client.get("/api/analytics/model-comparison").json()["models"]
+    sim_rows = [m for m in comp if m["model"] == "simulation:llama3-8b-8192"]
+    assert sim_rows, f"Expected simulation:llama3-8b-8192 in model comparison, got {comp}"
+    assert sim_rows[0]["backend"] == "simulation"
+    assert sim_rows[0]["is_simulation"] is True

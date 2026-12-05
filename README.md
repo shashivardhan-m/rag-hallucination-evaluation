@@ -63,8 +63,9 @@ make test
 ### Benchmark Dataset Preparation, Shared-Corpus Retrieval, and NLI Validation
 
 ```bash
-# 1. Prepare disjoint 3-way RAGTruth splits (cal=25, val=25, test=100) + HaluEval QA (150)
-python3 backend/scripts/prepare_real_benchmarks.py --no-download   # omit --no-download on first run
+# 1. Regenerate disjoint 3-way RAGTruth splits (cal=25, val=25, test=100) + HaluEval QA (150)
+#    (Requires local ragtruth_processed_test.parquet & halueval_qa_data.json; pre-generated splits are already committed)
+python3 backend/scripts/prepare_real_benchmarks.py
 
 # 2. Validate NLI judge with separate calibration + independent validation
 make validate

@@ -195,7 +195,7 @@ export const ExperimentLab: React.FC = () => {
     ? selectedExperiment.runs.map((r, i) => ({
         index: i + 1,
         variableValue: String(r.variable_value),
-        faithfulness: r.metrics?.faithfulness ?? 0.8,
+        faithfulness: r.metrics?.faithfulness ?? 0,
         latency: Math.round(r.latency_ms),
       }))
     : [];

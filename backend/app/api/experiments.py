@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -10,11 +9,12 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import get_settings, resolve_backend_path
 from app.core.benchmarks import get_benchmark_registry
 from app.core.evaluator import get_evaluator
-from app.core.rag_pipeline import get_rag_pipeline
-from app.core.vector_store import get_vector_store
+from app.core.rag_pipeline import RAGPipeline, get_rag_pipeline
+from app.core.retriever import Retriever
+from app.core.vector_store import FAISSVectorStore, get_vector_store
 from app.database import get_db
 from app.models.db_models import Experiment
 from app.models.schemas import (
@@ -56,22 +56,27 @@ async def _run_experiment_pipeline(
     questions = list(config_dict.get("questions") or [])
     ref_answers = list(config_dict.get("reference_answers") or [])
     benchmark_items = []
+    active_pipeline = rag_pipeline
 
-    # If benchmark dataset specified, load from standard registry
+    # If benchmark dataset specified, load from standard registry into an isolated store
     if benchmark_id:
         benchmark_items = benchmark_registry.load_benchmark(benchmark_id)
         if not questions:
             questions = [it.question for it in benchmark_items]
             ref_answers = [it.ground_truth_answer for it in benchmark_items]
 
-        # Ingest benchmark passages if vector store has no documents
-        if len(vector_store.get_all_chunks()) == 0:
-            bench_docs = benchmark_registry.export_as_documents(benchmark_id)
+        bench_docs = benchmark_registry.export_as_documents(benchmark_id)
+        if bench_docs:
             from app.core.embeddings import get_embedding_manager
             em = get_embedding_manager()
+            isolated_store = FAISSVectorStore.create_isolated()
             texts = [d["content"] for d in bench_docs]
             embs = em.get_embeddings(texts)
-            vector_store.add_chunks(bench_docs, embs, document_id=f"benchmark_{benchmark_id}")
+            isolated_store.add_chunks(bench_docs, embs, document_id=f"benchmark_{benchmark_id}")
+            active_pipeline = RAGPipeline(
+                retriever=Retriever(vector_store=isolated_store, embedding_manager=em),
+                embedding_manager=em,
+            )
 
     if not ref_answers or len(ref_answers) < len(questions):
         ref_answers = ref_answers + [None] * (len(questions) - len(ref_answers))
@@ -125,13 +130,12 @@ async def _run_experiment_pipeline(
                     # Directly query LLM with perturbed context
                     if not perturbed_chunks:
                         rag_res = await asyncio.to_thread(
-                            rag_pipeline.answer_standard,
+                            active_pipeline.answer_standard,
                             question=question,
                             model_config=model_config,
                         )
                         context_texts = []
                     else:
-                        from app.utils.text_utils import format_context_for_prompt
                         from app.core.rag_pipeline import RAG_SYSTEM_PROMPT
                         ctx_str = "\n\n".join(perturbed_chunks)
                         rag_prompt = (
@@ -142,7 +146,7 @@ async def _run_experiment_pipeline(
                             f"User Question: {question}\n\n"
                             f"Provide your answer grounded strictly in the context above:"
                         )
-                        client = rag_pipeline._resolve_client(model_config)
+                        client = active_pipeline._resolve_client(model_config)
                         ans, lat = await asyncio.to_thread(
                             client.generate,
                             prompt=rag_prompt,
@@ -161,7 +165,7 @@ async def _run_experiment_pipeline(
                 else:
                     # Standard live RAG retrieval pipeline
                     rag_res = await asyncio.to_thread(
-                        rag_pipeline.answer_with_rag,
+                        active_pipeline.answer_with_rag,
                         question=question,
                         top_k=curr_top_k,
                         retrieval_mode=curr_mode,
@@ -338,7 +342,7 @@ async def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(ge
         db.refresh(db_exp)
 
         # Save to disk
-        exp_dir = Path(settings.EXPERIMENTS_PATH)
+        exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
         exp_dir.mkdir(parents=True, exist_ok=True)
         with open(exp_dir / f"{exp_id}.json", "w") as f:
             json.dump(results, f, indent=2)
@@ -432,7 +436,7 @@ async def delete_experiment(exp_id: str, db: Session = Depends(get_db)):
     if not e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Experiment {exp_id} not found")
 
-    disk_file = Path(settings.EXPERIMENTS_PATH) / f"{exp_id}.json"
+    disk_file = resolve_backend_path(settings.EXPERIMENTS_PATH) / f"{exp_id}.json"
     if disk_file.exists():
         disk_file.unlink()
 

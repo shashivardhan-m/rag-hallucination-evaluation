@@ -345,7 +345,7 @@ export const Evaluation: React.FC = () => {
               <option value="">-- Choose a past Q&A session --</option>
               {sessions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.question.slice(0, 45)}... ({new Date(s.session_time || Date.now()).toLocaleTimeString()})
+                  {s.question.slice(0, 45)}... ({s.session_time ? new Date(s.session_time).toLocaleTimeString() : 'Unknown time'})
                 </option>
               ))}
             </select>

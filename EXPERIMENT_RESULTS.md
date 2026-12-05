@@ -42,7 +42,7 @@ All historical reports are preserved side-by-side to provide an auditable engine
 | Report Artifact | Split Protocol | $N$ | Threshold (Source) | Accuracy | Macro F1 | Cohen's $\kappa$ (95% CI) | Confusion Matrix (`TN/FP/FN/TP`) |
 |---|---|---:|---|---:|---:|---:|---|
 | `judge_validation_report_baseline.json` | Pre-fix historical 50-item run | 50 | `0.70` (default) | 56.0% | 0.454 | 0.120 `[-0.155, 0.395]` | `25 / 0 / 22 / 3` |
-| `judge_validation_report_v2_50item.json` | Post-fix 50-item run (windowed NLI + label fix) | 50 | `0.70` (`validation_only`) | 88.0% | 0.880 | 0.760 | `—` *(50-item transitional checkpoint)* |
+| `judge_validation_report_v2_50item.json` | Post-fix 50-item run (windowed NLI + label fix) | 50 | `0.70` (`validation_only`) | 88.0% | 0.880 | 0.760 | `22 / 3 / 3 / 22` *(50-item transitional checkpoint)* |
 | `judge_validation_report.json` | **3-Way Disjoint Protocol** (`cal=25`, `val=25`) | **25** *(indep. val)* | **`0.70`** (`calibrated_on_separate_dev_split`) | **88.0%** `[70.04%, 95.83%]` | **0.880** `[0.7243, 1.000]` | **0.760** `[0.506, 1.000]` | **`11 / 1 / 2 / 11`** |
 
 ### Detailed Independent Validation Metrics (`judge_validation_report.json`, $N = 25$)

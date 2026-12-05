@@ -6,8 +6,9 @@ Conditions (temperature=0.0, deterministic, shared bge-base-en-v1.5 embeddings):
   2. Dense RAG         (K=1)                      -> answer_with_rag(top_k=1, mode=semantic)
   3. Dense RAG         (K=3)                      -> answer_with_rag(top_k=3, mode=semantic)
   4. Dense RAG         (K=5)                      -> answer_with_rag(top_k=5, mode=semantic)
-  5. Hybrid RAG        (K=5)                      -> answer_with_rag(top_k=5, mode=hybrid)
-  6. Hybrid RAG + XEnc (K=5)                      -> answer_with_rag(top_k=5, mode=hybrid,
+  5. BM25 RAG          (K=5)                      -> answer_with_rag(top_k=5, mode=bm25)
+  6. Hybrid RAG        (K=5)                      -> answer_with_rag(top_k=5, mode=hybrid)
+  7. Hybrid RAG + XEnc (K=5)                      -> answer_with_rag(top_k=5, mode=hybrid,
                                                     use_reranking=True)
 
 Outputs: real_benchmark_raw.jsonl + real_benchmark_summary.json
@@ -535,7 +536,8 @@ def run_condition(
         unsupported_or_contradicted = sum(
             1
             for c in claims
-            if str(c.get("label", "")).lower() in ("unsupported", "contradicted", "contradiction")
+            if str(c.get("status") or c.get("label") or "").lower()
+            in ("unsupported", "contradicted", "contradiction")
         )
         unsupported_claim_rate = round(float(unsupported_or_contradicted / len(claims)), 4)
     else:

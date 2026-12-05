@@ -125,14 +125,21 @@ def run_smoke_test() -> bool:
     session_id = None
     rag_text = ""
     if not HAS_LLM:
-        skip("Q&A test", "No LLM API key set. Set GROQ_API_KEY to test LLM calls.")
+        skip("Live Q&A test", "No LLM API key set. Verifying fail-closed 503 + explicit simulation.")
         try:
-            r = requests.post(
+            r_unconf = requests.post(
                 f"{BASE}/api/qa/ask",
                 json={"question": "What is faithfulness?", "top_k": 2},
                 timeout=30,
             )
-            check("Q&A endpoint responds", r.status_code == 200, str(r.status_code))
+            check("Unconfigured Q&A fails closed (HTTP 503)", r_unconf.status_code == 503, str(r_unconf.status_code))
+
+            r = requests.post(
+                f"{BASE}/api/qa/ask",
+                json={"question": "What is faithfulness?", "top_k": 2, "llm_backend": "simulation"},
+                timeout=30,
+            )
+            check("Explicit simulation Q&A responds HTTP 200", r.status_code == 200, str(r.status_code))
             if r.status_code == 200:
                 resp = r.json()
                 session_id = resp.get("session_id")

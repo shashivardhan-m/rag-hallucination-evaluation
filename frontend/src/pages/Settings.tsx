@@ -66,6 +66,8 @@ export const Settings: React.FC = () => {
         if (remote.llm_backend) setBackend(remote.llm_backend);
         if (remote.llm_model) setModel(remote.llm_model);
         if (remote.embedding_model) setEmbeddingModel(remote.embedding_model);
+        if (remote.reranker_model) setRerankerModel(remote.reranker_model);
+        if (remote.ollama_base_url) setOllamaUrl(remote.ollama_base_url);
         if (remote.chunk_size != null) setChunkSize(remote.chunk_size);
         if (remote.chunk_overlap != null) setChunkOverlap(remote.chunk_overlap);
         if (remote.top_k != null) setTopK(remote.top_k);
@@ -123,16 +125,28 @@ export const Settings: React.FC = () => {
       settings.setUseReranking(useReranking);
 
       // 2. Persist to API
-      await settingsAPI.update({
+      const payload: Record<string, any> = {
         llm_backend: backend,
         llm_model: model,
         embedding_model: embeddingModel,
+        reranker_model: rerankerModel,
         chunk_size: chunkSize,
         chunk_overlap: chunkOverlap,
         top_k: topK,
         retrieval_mode: retrievalMode,
         use_reranking: useReranking,
-      });
+      };
+      if (ollamaUrl.trim()) {
+        payload.ollama_base_url = ollamaUrl.trim();
+      }
+      if (apiKey.trim()) {
+        if (backend === 'openai') {
+          payload.openai_api_key = apiKey.trim();
+        } else {
+          payload.groq_api_key = apiKey.trim();
+        }
+      }
+      await settingsAPI.update(payload);
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
@@ -149,12 +163,12 @@ export const Settings: React.FC = () => {
     setReindexSuccess(false);
     setError(null);
     try {
-      // Simulate/trigger re-index via settings sync
-      await settingsAPI.update({ embedding_model: embeddingModel });
+      settings.setEmbeddingModel(embeddingModel);
+      await settingsAPI.update({ embedding_model: embeddingModel, reranker_model: rerankerModel });
       setReindexSuccess(true);
       setTimeout(() => setReindexSuccess(false), 4000);
     } catch (err) {
-      setError(`Re-indexing error: ${getErrorMessage(err)}`);
+      setError(`Settings update error: ${getErrorMessage(err)}`);
     } finally {
       setIsReindexing(false);
     }
@@ -453,7 +467,9 @@ export const Settings: React.FC = () => {
 
           <div className="flex items-center gap-2">
             {reindexSuccess && (
-              <span className="text-xs text-emerald-400 font-medium">Re-index started!</span>
+              <span className="text-xs text-emerald-400 font-medium">
+                Model defaults saved (re-upload docs to re-embed).
+              </span>
             )}
             <button
               type="button"
@@ -462,7 +478,7 @@ export const Settings: React.FC = () => {
               className="btn btn-secondary btn-sm flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isReindexing ? 'animate-spin' : ''}`} />
-              <span>Re-index Vector Store</span>
+              <span>Save Model Defaults</span>
             </button>
           </div>
         </div>

@@ -136,6 +136,7 @@ async def compare_models(db: Session = Depends(get_db)):
             "model_name": display_model,
             "model": m,
             "backend": parsed_backend,
+            "is_simulation": parsed_backend == "simulation",
             "session_count": count,
             "num_sessions": count,
             "avg_standard_latency_ms": round(float(avg_std_lat), 2),
@@ -220,11 +221,10 @@ def _load_json_if_exists(path: Any) -> Optional[Dict[str, Any]]:
 @router.get("/hallucination-taxonomy")
 async def get_hallucination_taxonomy(db: Session = Depends(get_db)):
     """Retrieve fine-grained error taxonomy breakdown from completed experiments (or simulation if clearly flagged)."""
-    from pathlib import Path
-    from app.config import get_settings
+    from app.config import get_settings, resolve_backend_path
 
     settings = get_settings()
-    exp_dir = Path(settings.EXPERIMENTS_PATH)
+    exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
 
     real_summary = _load_json_if_exists(exp_dir / "real_benchmark_summary.json")
     sim_summary = _load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
@@ -283,11 +283,10 @@ async def get_hallucination_taxonomy(db: Session = Depends(get_db)):
 @router.get("/research-findings")
 async def get_research_findings():
     """Retrieve available experimental findings, strictly separating real non-LLM / LLM results from offline simulations."""
-    from pathlib import Path
-    from app.config import get_settings
+    from app.config import get_settings, resolve_backend_path
 
     settings = get_settings()
-    exp_dir = Path(settings.EXPERIMENTS_PATH)
+    exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
 
     shared_corpus_data = _load_json_if_exists(exp_dir / "shared_corpus_retrieval_results.json")
     real_llm_data = _load_json_if_exists(exp_dir / "real_benchmark_summary.json")

@@ -245,11 +245,17 @@ export interface AppSettings {
   llm_backend: string;
   llm_model: string;
   embedding_model: string;
+  reranker_model?: string;
   chunk_size: number;
   chunk_overlap: number;
   top_k: number;
   use_reranking: boolean;
   retrieval_mode: 'semantic' | 'bm25' | 'hybrid';
+  ollama_base_url?: string;
+  groq_api_key?: string;
+  openai_api_key?: string;
+  groq_key_set?: boolean;
+  openai_key_set?: boolean;
 }
 
 // ── API Errors ─────────────────────────────────────────────

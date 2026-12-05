@@ -25,9 +25,7 @@ export const Dashboard: React.FC = () => {
   const [recentSessions, setRecentSessions] = useState<QASession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastRefreshed, setLastRefreshed] = useState<string>(
-    new Date().toLocaleTimeString()
-  );
+  const [lastRefreshed, setLastRefreshed] = useState<string>('—');
 
   const fetchData = async () => {
     setLoading(true);

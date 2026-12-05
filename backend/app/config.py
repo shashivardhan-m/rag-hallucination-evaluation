@@ -5,7 +5,18 @@ from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_BACKEND_ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+_BACKEND_ROOT = Path(__file__).resolve().parent.parent
+_BACKEND_ENV_FILE = _BACKEND_ROOT / ".env"
+
+
+def resolve_backend_path(raw_path: str) -> Path:
+    """Resolve an absolute path or a relative path anchored to backend/ when absent from CWD."""
+    p = Path(raw_path)
+    if p.is_absolute():
+        return p
+    if p.exists():
+        return p
+    return _BACKEND_ROOT / p
 
 
 class Settings(BaseSettings):
