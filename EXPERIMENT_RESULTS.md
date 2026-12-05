@@ -59,8 +59,14 @@ All historical reports are preserved side-by-side to provide an auditable engine
 ## 3. End-to-End Live External-LLM Benchmark Status
 
 - **Current Status:** **Pending External Provider Credentials / Local Pull Model.**
-- **Environment Audit:** `GROQ_API_KEY` and `OPENAI_API_KEY` are unset, `groq` SDK is absent, and `ollama list` returned zero pulled models. Per strict fail-closed integrity rules, simulation results were never substituted.
-- **How to Execute the Fair 5-Way Comparison (`unaugmented_baseline`, `dense_rag_k5`, `bm25_rag_k5`, `hybrid_rag_k5`, `hybrid_reranker_k5` + `K=1,3`):**
+- **Methodological Separation (`v1.1.0`):** `run_real_experiment.py` and `evaluate_answer_against_evidence()` now report four metrics independently without combining them into a single composite score:
+  1. **Gold-Evidence Factual Support (`gold_evidence_factual_support`):** Claim-level NLI support measured strictly against the benchmark gold passages for both closed-book baseline and RAG conditions (`evidence_basis = "gold_evidence"`).
+  2. **Retrieved-Context Faithfulness (`retrieved_context_faithfulness`):** Claim-level NLI support measured strictly against the exact retrieved passages passed to the LLM for RAG conditions (`evidence_basis = "retrieved_context"`), explicitly returning `0.0` with `retrieved_context_status = "empty_retrieval"` when retrieval is empty (never falling back to gold passages), and marked `N/A` (`null` / `not_applicable_closed_book`) for the closed-book baseline.
+  3. **Retrieval Relevance:** Standalone `recall_at_k`, `precision_at_k`, `mrr`, `ndcg_at_k` against the shared corpus (`Section 1`).
+  4. **Answer Correctness:** Reference-answer similarity and token F1.
+- **Raw Artifact Recalculation Check:** Inspection of `backend/data/experiments/` confirms `real_benchmark_raw.jsonl` contains `0` bytes (`real_benchmark_summary.json` is an archived simulation with `"llm_backend": "simulation"`), so no valid live-LLM raw outputs exist to recalculate. Historical simulation outputs remain preserved untouched (`Section 4`).
+- **Environment Audit:** `GROQ_API_KEY` and `OPENAI_API_KEY` are unset, `groq` SDK is absent, and `ollama list` returned zero pulled models. Per strict fail-closed integrity rules, simulation results are never substituted; live external-LLM comparison remains **pending**.
+- **How to Execute the Fair Comparison (`unaugmented_baseline`, `dense_rag_k5`, `bm25_rag_k5`, `hybrid_rag_k5`, `hybrid_reranker_k5` + `K=1,3`):**
   ```bash
   export GROQ_API_KEY="your-key"
   python3 backend/scripts/run_real_experiment.py \

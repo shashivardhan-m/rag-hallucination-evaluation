@@ -70,6 +70,7 @@ class RetrievedChunk(BaseModel):
     chunk_id: str
     document_id: str
     question_id: Optional[str] = None
+    provenance: Optional[str] = None
     filename: str
     chunk_index: int
     content: str

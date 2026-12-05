@@ -83,6 +83,7 @@ class Retriever:
             chunk_id=chunk_id,
             document_id=str(item.get("document_id", "")),
             question_id=item.get("question_id"),
+            provenance=item.get("provenance"),
             filename=str(item.get("filename", "Unknown")),
             chunk_index=int(item.get("chunk_index", 0)),
             content=str(item.get("content", "")),

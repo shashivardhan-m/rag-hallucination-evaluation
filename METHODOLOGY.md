@@ -34,15 +34,19 @@ This document defines the exact, reproducible engineering and statistical method
    - **End-to-End QA Modes (`backend/scripts/run_real_experiment.py`):**
      - Supports both `--retrieval-scope isolated` (each query retrieves within its `question_id` partition) and `--retrieval-scope shared_corpus` (queries retrieve from the shared un-filtered corpus across all sampled held-out passages).
 
-5. **Claim-Level NLI Evaluation (`backend/app/core/evaluator.py`)**
+5. **Claim-Level NLI Evaluation & Metric Separation (`backend/app/core/evaluator.py`)**
    - Splits generated answers into sentential claims (`split_into_sentences`).
    - Evaluates each claim against individual evidence passages and multi-sentence sliding context windows (`CrossEncoder("cross-encoder/nli-deberta-v3-small")`) with three-way probabilities (`Entailment`, `Neutral`, `Contradiction`), using centralized thresholds in `backend/app/config.py`:
      - `NLI_ENTAILMENT_THRESHOLD = 0.45`
      - `NLI_CONTRADICTION_THRESHOLD = 0.45`
      - `FAITHFULNESS_THRESHOLD = 0.70` (calibrated strictly on separate calibration split)
    - Distinguishes explicit abstentions via answerability scoring (`ANSWERABILITY_SIMILARITY_THRESHOLD = 0.50`, `ANSWERABILITY_KEYWORD_OVERLAP_THRESHOLD = 0.25`) into `appropriate_abstention` vs. `unnecessary_abstention`.
-   - Computes composite Answer Correctness against ground-truth reference answers (when available) as:
-     $$\text{Answer Correctness} = 0.50 \cdot \text{FactualF1} + 0.30 \cdot \text{SemanticSim} + 0.20 \cdot \text{ROUGE-L}_{F_1}$$
+   - **Strict Separation of Four Evaluation Dimensions (never combined into a single composite):**
+     1. **Gold-Evidence Factual Support (`gold_evidence_factual_support`):** Evaluates answer claims against the benchmark's `gold_context` passages identically for both closed-book and RAG conditions so cross-condition factual grounding is compared on a common evidence standard (`evidence_basis = "gold_evidence"`).
+     2. **Retrieved-Context Faithfulness (`retrieved_context_faithfulness` / `context_faithfulness`):** Evaluates RAG answer claims strictly against the exact retrieved chunks supplied to the generator (`evidence_basis = "retrieved_context"`). When a RAG condition retrieves zero chunks, gold passages are *never* substituted (`retrieved_context_status = "empty_retrieval"`, `evidence_basis = "empty_retrieved_context"`). For the closed-book baseline (`unaugmented_baseline`), retrieved-context faithfulness is explicitly recorded as **not applicable** (`retrieved_context_applicable = false`, `status = "not_applicable_closed_book"`).
+     3. **Retrieval Relevance (`Recall@K`, `Precision@K`, `MRR@K`, `nDCG@K`, `HitRate@K`):** Measures ranking quality of retrieved passage IDs (`retrieved_passage_ids` with provenance tracking) against ground-truth `relevant_ids` (or cosine-similarity proxies only when IDs are unavailable).
+     4. **Answer Correctness (`answer_correctness`):** Evaluates alignment against a ground-truth `reference_answer` (when available) as:
+        $$\text{Answer Correctness} = 0.50 \cdot \text{FactualF1} + 0.30 \cdot \text{SemanticSim} + 0.20 \cdot \text{ROUGE-L}_{F_1}$$
 
 6. **LLM Gateway & Fail-Closed Real Inference (`backend/app/core/llm_client.py`, `backend/app/core/rag_pipeline.py`)**
    - Supports `groq`, `openai`, `ollama`, `huggingface`, and explicit `simulation` (disallowed when `strict_real_inference=True`).

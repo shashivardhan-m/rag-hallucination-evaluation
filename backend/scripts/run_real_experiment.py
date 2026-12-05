@@ -51,7 +51,7 @@ from app.utils.text_utils import to_repo_relative_path
 EXPERIMENTS_DIR = backend_root / "data" / "experiments"
 BENCHMARK_DIR = backend_root / "data" / "benchmarks"
 
-EXPERIMENT_IMPLEMENTATION_VERSION = "1.0.0"
+EXPERIMENT_IMPLEMENTATION_VERSION = "1.1.0"
 FAITHFUL_THRESHOLD = get_settings().FAITHFULNESS_THRESHOLD
 _SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
 
@@ -440,11 +440,13 @@ def initialize_knowledge_base(
         document_id = f"benchmark_{bench}_{q_id}"
         filename = f"{bench}_{q_id}.txt"
         passages = _flatten_passages(it.get("gold_context", []))
+        provenance = str(it.get("provenance") or "sourced")
         for idx, passage in enumerate(passages):
             chunks.append({
                 "id": f"{q_id}_gold_{idx}",
                 "document_id": document_id,
                 "question_id": q_id,
+                "provenance": provenance,
                 "filename": filename,
                 "chunk_index": idx,
                 "content": passage,
@@ -497,11 +499,12 @@ def run_condition(
             question=question,
             answer=ans_res.answer,
             evidence_chunks=gold_passages,
-            retrieved_chunks=[],
+            retrieved_chunks=None,
             reference=ref_clean,
             retrieved_ids=None,
             relevant_ids=relevant_ids or None,
             strict=strict,
+            is_rag_condition=False,
         )
     else:
         ans_res = rag_pipeline.answer_with_rag(
@@ -518,18 +521,26 @@ def run_condition(
         eval_out = evaluator.evaluate_answer_against_evidence(
             question=question,
             answer=ans_res.answer,
-            evidence_chunks=gold_passages if gold_passages else ctx_texts,
+            evidence_chunks=gold_passages,
             retrieved_chunks=ctx_texts,
             reference=ref_clean,
             retrieved_ids=retrieved_ids or None,
             relevant_ids=relevant_ids or None,
             strict=strict,
+            is_rag_condition=True,
         )
 
     metrics = eval_out.get("metrics", {})
+    details = eval_out.get("details", {})
     f_score = float(metrics.get("faithfulness", 0.0))
     b_flag = 1 if f_score >= f_threshold else 0
-    details = eval_out.get("details", {})
+
+    gold_support = details.get("gold_evidence_factual_support")
+    gold_b_flag = (1 if float(gold_support) >= f_threshold else 0) if gold_support is not None else None
+
+    ctx_faith = details.get("retrieved_context_faithfulness")
+    ctx_b_flag = (1 if float(ctx_faith) >= f_threshold else 0) if ctx_faith is not None else None
+    ctx_applicable = bool(details.get("retrieved_context_applicable", key != "unaugmented_baseline"))
 
     claims = details.get("claims_analysis") or []
     if claims:
@@ -597,11 +608,13 @@ def run_condition(
             "evaluator_used_fallback": bool(details.get("used_heuristic_fallback", False)),
         },
         "errors": None,
+        "retrieved_passage_ids": retrieved_ids,
         "retrieved_chunks": [
             {
                 "chunk_id": c.chunk_id,
                 "document_id": c.document_id,
                 "question_id": getattr(c, "question_id", question_id),
+                "provenance": getattr(c, "provenance", None) or "sourced",
                 "filename": c.filename,
                 "chunk_index": c.chunk_index,
                 "content": c.content,
@@ -614,6 +627,18 @@ def run_condition(
         "metrics": metrics,
         "error_taxonomy": eval_out.get("error_taxonomy", {}),
         "details": details,
+        "evidence_bases": {
+            "gold_evidence_factual_support": details.get("gold_evidence_basis", details.get("evidence_basis")),
+            "retrieved_context_faithfulness": details.get("retrieved_context_evidence_basis"),
+            "retrieval_relevance": details.get("retrieval_evaluation_mode"),
+            "answer_correctness": "reference_answer" if ref_clean else "unavailable",
+        },
+        "gold_evidence_factual_support": gold_support,
+        "gold_evidence_faithful_binary": gold_b_flag,
+        "retrieved_context_applicable": ctx_applicable,
+        "retrieved_context_status": details.get("retrieved_context_status"),
+        "retrieved_context_faithfulness": ctx_faith,
+        "retrieved_context_faithful_binary": ctx_b_flag,
         "faithfulness": f_score,
         "faithful_binary": b_flag,
     }
@@ -812,6 +837,13 @@ def run_experiment_suite(
         condition_keys = [c[0] for c in active_conditions]
         condition_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
+        condition_gold_support: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_gold_qids: dict[str, list[str]] = {k: [] for k in condition_keys}
+        condition_gold_binary: dict[str, list[int]] = {k: [] for k in condition_keys}
+        condition_ctx_faithfulness: dict[str, list[float]] = {k: [] for k in condition_keys}
+        condition_ctx_qids: dict[str, list[str]] = {k: [] for k in condition_keys}
+        condition_empty_retrieval_count: dict[str, int] = {k: 0 for k in condition_keys}
+        condition_ctx_unsupported_rate: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_appropriate_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
         condition_unnecessary_abstention: dict[str, list[float]] = {k: [] for k in condition_keys}
@@ -894,6 +926,22 @@ def run_experiment_suite(
                     rq_dict = result.get("retrieval_quality", {})
                     condition_faithfulness[key].append(f_score)
                     condition_binary[key].append(b_flag)
+                    g_val = result.get("gold_evidence_factual_support")
+                    if g_val is not None:
+                        condition_gold_support[key].append(float(g_val))
+                        condition_gold_qids[key].append(q_id)
+                        condition_gold_binary[key].append(
+                            int(result.get("gold_evidence_faithful_binary", 1 if float(g_val) >= f_threshold else 0))
+                        )
+                    ctx_val = result.get("retrieved_context_faithfulness")
+                    if ctx_val is not None:
+                        condition_ctx_faithfulness[key].append(float(ctx_val))
+                        condition_ctx_qids[key].append(q_id)
+                        condition_ctx_unsupported_rate[key].append(
+                            float(m_dict.get("retrieved_context_unsupported_claim_rate", 1.0 - float(ctx_val)))
+                        )
+                    if result.get("retrieved_context_status") == "empty_retrieval":
+                        condition_empty_retrieval_count[key] += 1
                     condition_abstention[key].append(float(m_dict.get("abstention_rate", 0.0)))
                     condition_appropriate_abstention[key].append(float(m_dict.get("appropriate_abstention_rate", 0.0)))
                     condition_unnecessary_abstention[key].append(float(m_dict.get("unnecessary_abstention_rate", 0.0)))
@@ -965,6 +1013,32 @@ def run_experiment_suite(
 
             faith_mean = float(np.mean(f_scores)) if f_scores else 0.0
             halluc_rate = 1.0 - faith_mean
+
+            gold_scores = condition_gold_support[key]
+            gold_mean = float(np.mean(gold_scores)) if gold_scores else None
+            gold_halluc = (1.0 - gold_mean) if gold_mean is not None else None
+            gold_boot = (
+                question_clustered_bootstrap(condition_gold_qids[key], gold_scores, n_bootstraps=n_bootstraps)
+                if gold_scores
+                else None
+            )
+
+            is_rag = key != "unaugmented_baseline"
+            ctx_scores = condition_ctx_faithfulness[key]
+            if is_rag and ctx_scores:
+                ctx_boot = question_clustered_bootstrap(condition_ctx_qids[key], ctx_scores, n_bootstraps=n_bootstraps)
+                ctx_mean = float(np.mean(ctx_scores))
+                ctx_halluc = 1.0 - ctx_mean
+                ctx_ci = [ctx_boot["ci_lower"], ctx_boot["ci_upper"]]
+                ctx_formatted_ci = ctx_boot["formatted_percent_95ci"]
+                ctx_unsup = round(float(np.mean(condition_ctx_unsupported_rate[key])), 4)
+            else:
+                ctx_mean = None
+                ctx_halluc = None
+                ctx_ci = None
+                ctx_formatted_ci = "N/A (Closed-Book)" if not is_rag else "N/A"
+                ctx_unsup = None
+
             abstention_rate = float(np.mean(abs_scores)) if abs_scores else 0.0
             appropriate_abstention_rate = float(np.mean(app_abs_scores)) if app_abs_scores else 0.0
             unnecessary_abstention_rate = float(np.mean(unn_abs_scores)) if unn_abs_scores else 0.0
@@ -976,6 +1050,17 @@ def run_experiment_suite(
             results_summary.append({
                 "condition": key,
                 "condition_name": next((c[1] for c in active_conditions if c[0] == key), key),
+                "gold_evidence_factual_support_mean": round(gold_mean, 4) if gold_mean is not None else None,
+                "gold_evidence_hallucination_rate": round(gold_halluc, 4) if gold_halluc is not None else None,
+                "gold_evidence_bootstrap_95ci": [gold_boot["ci_lower"], gold_boot["ci_upper"]] if gold_boot else None,
+                "gold_evidence_formatted_ci": gold_boot["formatted_percent_95ci"] if gold_boot else "N/A",
+                "retrieved_context_applicable": is_rag,
+                "retrieved_context_faithfulness_mean": round(ctx_mean, 4) if ctx_mean is not None else None,
+                "retrieved_context_hallucination_rate": round(ctx_halluc, 4) if ctx_halluc is not None else None,
+                "retrieved_context_unsupported_claim_rate": ctx_unsup,
+                "retrieved_context_bootstrap_95ci": ctx_ci,
+                "retrieved_context_formatted_ci": ctx_formatted_ci,
+                "empty_retrieval_count": condition_empty_retrieval_count[key] if is_rag else 0,
                 "faithfulness_mean": round(faith_mean, 4),
                 "hallucination_rate": round(halluc_rate, 4),
                 "unsupported_claim_rate": round(float(np.mean(condition_unsupported_claim_rate[key])), 4) if condition_unsupported_claim_rate[key] else 0.0,
@@ -1011,16 +1096,18 @@ def run_experiment_suite(
 
         print("\n### Real-Model RAG Hallucination Benchmark: Empirical Findings\n")
         print(
-            "| System Configuration | Faithfulness (Mean) | Clustered Bootstrap 95% CI | "
-            "Hallucination Rate | Abstention Rate | Appropriate Abstention | McNemar p vs. Baseline | Holm Adj. p |"
+            "| System Configuration | Gold Support (Mean) | Gold Support 95% CI | "
+            "Retrieved-Context Faithfulness | Context 95% CI | Abstention Rate | McNemar p (Gold vs. Baseline) | Holm Adj. p |"
         )
         print("|---|---|---|---|---|---|---|---|")
         for r in results_summary:
-            f_str = f"{r['faithfulness_mean'] * 100:.1f}%"
-            h_str = f"{r['hallucination_rate'] * 100:.1f}%"
+            g_mean = r.get("gold_evidence_factual_support_mean")
+            g_str = f"{g_mean * 100:.1f}%" if g_mean is not None else f"{r['faithfulness_mean'] * 100:.1f}%"
+            g_ci = r.get("gold_evidence_formatted_ci") or r["formatted_ci"]
+            c_mean = r.get("retrieved_context_faithfulness_mean")
+            c_str = f"{c_mean * 100:.1f}%" if c_mean is not None else "N/A (Closed-Book)"
+            c_ci = r.get("retrieved_context_formatted_ci") or "N/A (Closed-Book)"
             a_str = f"{r['abstention_rate'] * 100:.1f}%"
-            aa_str = f"{r['appropriate_abstention_rate'] * 100:.1f}%"
-            ci_str = r["formatted_ci"]
             if "holm_adjusted_p_value" in r:
                 raw_p = f"{r['mcnemar_p_value']:.4f}"
                 adj_p = (
@@ -1031,7 +1118,7 @@ def run_experiment_suite(
             else:
                 raw_p = "Ref"
                 adj_p = "Ref"
-            print(f"| {r['condition_name']} | {f_str} | {ci_str} | {h_str} | {a_str} | {aa_str} | {raw_p} | {adj_p} |")
+            print(f"| {r['condition_name']} | {g_str} | {g_ci} | {c_str} | {c_ci} | {a_str} | {raw_p} | {adj_p} |")
 
         summary = {
             "status": "completed",

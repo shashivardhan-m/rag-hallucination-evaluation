@@ -1133,13 +1133,20 @@ class HallucinationEvaluator:
         retrieved_ids: Optional[List[str]] = None,
         relevant_ids: Optional[List[str]] = None,
         strict: Optional[bool] = None,
+        is_rag_condition: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
-        Fair common evaluation for both closed-book baseline and RAG answers.
+        Evaluate an answer with strict separation between:
+        1. Gold-Evidence Factual Support (against benchmark gold evidence when supplied).
+        2. Retrieved-Context Faithfulness (for RAG conditions against the exact retrieved context;
+           N/A for closed-book baseline; never substitutes gold passages when retrieval is empty).
+        3. Retrieval Relevance (rank-sensitive ID or proxy IR metrics).
+        4. Answer Correctness (against reference answer when available).
         """
         clean_evidence = [c.strip() for c in (evidence_chunks or []) if isinstance(c, str) and c.strip()]
         clean_retrieved = [c.strip() for c in (retrieved_chunks or []) if isinstance(c, str) and c.strip()]
         ref_text = reference.strip() if isinstance(reference, str) and reference.strip() else ""
+        rag_mode = bool(clean_retrieved) if is_rag_condition is None else bool(is_rag_condition)
 
         if clean_evidence:
             common_evidence = clean_evidence
@@ -1173,7 +1180,7 @@ class HallucinationEvaluator:
 
         has_gt_ids = bool(retrieved_ids and relevant_ids)
         if not clean_retrieved:
-            retrieval_eval_mode = "none"
+            retrieval_eval_mode = "empty_retrieval" if rag_mode else "none"
             is_retrieval_proxy = False
         elif has_gt_ids:
             retrieval_eval_mode = "ground_truth_ids"
@@ -1210,6 +1217,8 @@ class HallucinationEvaluator:
             "retrieval_precision": round(ret_precision, 4),
             "proxy_retrieval_precision": round(ret_precision, 4),
         }
+        if evidence_basis == "gold_evidence":
+            metrics["gold_evidence_factual_support"] = round(faithfulness, 4)
 
         if has_gt_ids and retrieved_ids and relevant_ids:
             rel_set = set(relevant_ids)
@@ -1221,19 +1230,48 @@ class HallucinationEvaluator:
             metrics["proxy_mrr"] = round(mrr_score, 4)
             metrics["proxy_ndcg"] = round(ndcg_score, 4)
 
-        if clean_retrieved:
-            if common_evidence == clean_retrieved:
-                metrics["context_faithfulness"] = round(faithfulness, 4)
-            else:
+        # Independent Metric 2: Retrieved-Context Faithfulness (RAG only; never substitutes gold evidence)
+        retrieved_context_faithfulness_val: Optional[float] = None
+        retrieved_context_status = "not_applicable_closed_book"
+        retrieved_context_evidence_basis = "not_applicable"
+        ctx_breakdown: Optional[Dict[str, Any]] = None
+
+        if rag_mode:
+            if not clean_retrieved:
+                retrieved_context_status = "empty_retrieval"
+                retrieved_context_evidence_basis = "empty_retrieved_context"
                 ctx_breakdown = self.compute_claim_breakdown(
                     answer=answer,
-                    context_chunks=clean_retrieved,
-                    context_precision=ctx_precision,
+                    context_chunks=[],
+                    context_precision=0.0,
                     question=question,
-                    reference=ref_text or None,
+                    reference=None,
                     strict=strict,
                 )
-                metrics["context_faithfulness"] = round(ctx_breakdown["faithfulness"], 4)
+            else:
+                retrieved_context_status = "evaluated"
+                retrieved_context_evidence_basis = "retrieved_context"
+                if evidence_basis == "retrieved_context" or common_evidence == clean_retrieved:
+                    ctx_breakdown = claim_breakdown
+                else:
+                    ctx_breakdown = self.compute_claim_breakdown(
+                        answer=answer,
+                        context_chunks=clean_retrieved,
+                        context_precision=ctx_precision,
+                        question=question,
+                        reference=ref_text or None,
+                        strict=strict,
+                    )
+
+            retrieved_context_faithfulness_val = round(float(ctx_breakdown["faithfulness"]), 4)
+            metrics["retrieved_context_faithfulness"] = retrieved_context_faithfulness_val
+            metrics["context_faithfulness"] = retrieved_context_faithfulness_val
+            metrics["retrieved_context_supported_claim_rate"] = round(float(ctx_breakdown["supported_claim_rate"]), 4)
+            metrics["retrieved_context_contradiction_rate"] = round(float(ctx_breakdown["contradiction_rate"]), 4)
+            metrics["retrieved_context_unsupported_claim_rate"] = round(float(ctx_breakdown["unsupported_claim_rate"]), 4)
+            metrics["retrieved_context_hallucination_rate"] = round(
+                self.compute_hallucination_rate(retrieved_context_faithfulness_val), 4
+            )
 
         if ref_text:
             correctness_dict = self.compute_answer_correctness(answer, ref_text, strict=strict)
@@ -1259,8 +1297,46 @@ class HallucinationEvaluator:
         if has_gt_ids:
             retrieval_metric_classification["ground_truth_retrieval_precision"] = "ground_truth_ids"
 
+        metric_provenance = {
+            "gold_evidence_factual_support": {
+                "applicable": evidence_basis == "gold_evidence",
+                "evidence_basis": evidence_basis,
+                "num_chunks": len(common_evidence),
+                "score": round(faithfulness, 4) if evidence_basis == "gold_evidence" else None,
+            },
+            "retrieved_context_faithfulness": {
+                "applicable": rag_mode,
+                "status": retrieved_context_status,
+                "evidence_basis": retrieved_context_evidence_basis,
+                "num_chunks": len(clean_retrieved),
+                "score": retrieved_context_faithfulness_val,
+            },
+            "retrieval_relevance": {
+                "mode": retrieval_eval_mode,
+                "is_proxy": is_retrieval_proxy,
+                "num_retrieved": len(clean_retrieved),
+            },
+            "answer_correctness": {
+                "applicable": bool(ref_text),
+                "evidence_basis": "reference_answer" if ref_text else "unavailable",
+            },
+        }
+
         details = {
             "evidence_basis": evidence_basis,
+            "gold_evidence_basis": evidence_basis,
+            "gold_evidence_factual_support": round(faithfulness, 4) if evidence_basis == "gold_evidence" else None,
+            "retrieved_context_applicable": rag_mode,
+            "retrieved_context_status": retrieved_context_status,
+            "retrieved_context_evidence_basis": retrieved_context_evidence_basis,
+            "retrieved_context_faithfulness": retrieved_context_faithfulness_val,
+            "retrieved_context_claims_count": ctx_breakdown.get("total_claims", 0) if ctx_breakdown else None,
+            "retrieved_context_supported_claims_count": ctx_breakdown.get("supported_claims_count", 0) if ctx_breakdown else None,
+            "retrieved_context_contradiction_claims_count": ctx_breakdown.get("contradiction_claims_count", 0) if ctx_breakdown else None,
+            "retrieved_context_unsupported_claims_count": ctx_breakdown.get("unsupported_claims_count", 0) if ctx_breakdown else None,
+            "retrieved_context_claims_analysis": ctx_breakdown.get("claims_analysis", []) if ctx_breakdown else None,
+            "retrieved_context_error_taxonomy": ctx_breakdown.get("taxonomy_proportions", {}) if ctx_breakdown else None,
+            "metric_provenance": metric_provenance,
             "retrieval_evaluation_mode": retrieval_eval_mode,
             "is_retrieval_proxy": is_retrieval_proxy,
             "retrieval_metric_classification": retrieval_metric_classification,
@@ -1301,6 +1377,7 @@ class HallucinationEvaluator:
         relevant_ids: Optional[List[str]] = None,
         evidence_chunks: Optional[List[str]] = None,
         strict: Optional[bool] = None,
+        is_rag_condition: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Compute all applicable reference-free, reference-based, and error taxonomy metrics."""
         return self.evaluate_answer_against_evidence(
@@ -1312,6 +1389,7 @@ class HallucinationEvaluator:
             retrieved_ids=retrieved_ids,
             relevant_ids=relevant_ids,
             strict=strict,
+            is_rag_condition=is_rag_condition,
         )
 
 

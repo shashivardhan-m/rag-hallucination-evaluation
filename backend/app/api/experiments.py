@@ -174,22 +174,22 @@ async def _run_experiment_pipeline(
                     )
                     context_texts = [c.content for c in rag_res.retrieved_chunks or []]
 
-                # Evaluate metrics & fine-grained taxonomy against true evidence when available
-                gold_evidence = (
-                    list(benchmark_item.gold_context)
-                    if context_condition in ("gold", "distractor", "irrelevant", "none")
-                    and benchmark_item is not None
+                # Evaluate metrics & fine-grained taxonomy with explicit gold vs retrieved separation
+                has_bench_gold = (
+                    benchmark_item is not None
                     and getattr(benchmark_item, "gold_context", None)
-                    else context_texts
                 )
+                gold_evidence = list(benchmark_item.gold_context) if has_bench_gold else None
+                is_rag = context_condition != "none"
                 eval_output = await asyncio.to_thread(
                     evaluator.evaluate_answer_against_evidence,
                     question=question,
                     answer=rag_res.answer,
                     evidence_chunks=gold_evidence,
-                    retrieved_chunks=context_texts,
+                    retrieved_chunks=context_texts if is_rag else None,
                     reference=ref,
                     strict=False,
+                    is_rag_condition=is_rag,
                 )
 
                 m = eval_output.get("metrics", {})

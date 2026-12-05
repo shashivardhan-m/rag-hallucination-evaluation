@@ -33,6 +33,7 @@ This document records the scientific, architectural, and environmental limitatio
 7. **Cross-Encoder CPU Latency**
    - Re-scoring $3 \times K = 15$ candidates with `ms-marco-MiniLM-L-6-v2` increases average per-query retrieval latency on CPU from `79.66 ms` (Dense) to `360.08 ms` (Hybrid+Rerank at $K=5$).
 
-8. **Runtime Settings Persistence & Single-Turn Scope**
-   - `PATCH /api/settings` mutates Pydantic `Settings` in memory; changes reset when the FastAPI worker restarts unless written to `.env`.
-   - All QA and benchmark evaluators target single-turn question answering rather than multi-turn conversational coreference drift.
+9. **Gold-Evidence vs. Retrieved-Context Divergence & Empty Retrieval**
+   - A RAG answer can be factually supported by benchmark gold evidence while unfaithful to the passages actually retrieved (e.g., parametric recall compensating for missed retrieval), or conversely faithful to distractor passages while unsupported by gold evidence. Consequently, `gold_evidence_factual_support` and `retrieved_context_faithfulness` must always be read independently alongside `retrieval_relevance` and `answer_correctness`.
+   - When retrieval returns zero passages in a RAG condition, `retrieved_context_faithfulness` evaluates against an empty context (scoring `0.0` for ungrounded answers and `1.0` only for explicit abstention) without substituting gold passages; closed-book baselines mark retrieved-context faithfulness `N/A`.
+   - End-to-end live-LLM measurements separating these two axes remain pending external provider credentials (`GROQ_API_KEY`, `OPENAI_API_KEY`) or pulled local `ollama` weights.

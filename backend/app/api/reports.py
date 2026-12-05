@@ -238,12 +238,17 @@ async def generate_research_report(db: Session = Depends(get_db)):
             f"- **Backend / Model:** `{real_llm.get('controlled_settings', {}).get('llm_backend')}` / `{real_llm.get('controlled_settings', {}).get('llm_model')}`",
             f"- **Questions Evaluated:** {real_llm.get('total_questions_evaluated', 0)}",
             "",
-            "| Condition | Faithfulness Mean | 95% CI | Hallucination Rate | McNemar p vs Baseline |",
-            "|---|---:|---|---:|---:|",
+            "| Condition | Gold Support Mean | Gold 95% CI | Context Faithfulness | Context 95% CI | McNemar p (Gold vs Baseline) |",
+            "|---|---:|---|---:|---|---:|",
         ])
         for r in real_llm.get("condition_results", []):
+            g_mean = r.get("gold_evidence_factual_support_mean", r.get("faithfulness_mean", 0.0))
+            g_ci = r.get("gold_evidence_formatted_ci") or r.get("formatted_ci", "N/A")
+            c_mean = r.get("retrieved_context_faithfulness_mean")
+            c_str = f"{c_mean:.4f}" if c_mean is not None else "N/A (Closed-Book)"
+            c_ci = r.get("retrieved_context_formatted_ci") or "N/A"
             sections.append(
-                f"| {r['condition_name']} | {r['faithfulness_mean']:.4f} | {r['formatted_ci']} | {r['hallucination_rate']:.4f} | {r.get('mcnemar_p_value', 1.0):.4f} |"
+                f"| {r['condition_name']} | {g_mean:.4f} | {g_ci} | {c_str} | {c_ci} | {r.get('mcnemar_p_value', 1.0):.4f} |"
             )
     else:
         sections.append("- **Pending External Credentials / Ollama Model:** No completed real external-LLM benchmark summary is available yet.")

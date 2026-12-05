@@ -457,3 +457,240 @@ def test_unsupported_claim_rate_and_simulation_session_tagging():
     assert sim_rows, f"Expected simulation:llama3-8b-8192 in model comparison, got {comp}"
     assert sim_rows[0]["backend"] == "simulation"
     assert sim_rows[0]["is_simulation"] is True
+
+
+def test_separated_gold_support_vs_retrieved_context_faithfulness():
+    """Verify independent Gold-Evidence Factual Support vs Retrieved-Context Faithfulness across all 5 cases."""
+    from app.core.evaluator import get_evaluator
+
+    ev = get_evaluator(strict_mode=True)
+    gold = ["Remdesivir is metabolized into its active nucleoside triphosphate form GS-443902."]
+    distractor_retrieved = ["Raft is a consensus algorithm designed as an alternative to Paxos."]
+
+    # 1. Answer supported by gold evidence, NOT supported by retrieved context
+    ans_gold_only = "Remdesivir is metabolized into its active form GS-443902."
+    res_gold_only = ev.evaluate_answer_against_evidence(
+        question="What is Remdesivir metabolized into?",
+        answer=ans_gold_only,
+        evidence_chunks=gold,
+        retrieved_chunks=distractor_retrieved,
+        retrieved_ids=["dist-0"],
+        relevant_ids=["gold-0"],
+        strict=True,
+        is_rag_condition=True,
+    )
+    assert res_gold_only["metrics"]["gold_evidence_factual_support"] == 1.0
+    assert res_gold_only["metrics"]["retrieved_context_faithfulness"] == 0.0
+    assert res_gold_only["details"]["gold_evidence_basis"] == "gold_evidence"
+    assert res_gold_only["details"]["retrieved_context_evidence_basis"] == "retrieved_context"
+    assert res_gold_only["details"]["retrieved_context_status"] == "evaluated"
+
+    # 2. Answer supported by BOTH gold evidence and retrieved context
+    res_both = ev.evaluate_answer_against_evidence(
+        question="What is Remdesivir metabolized into?",
+        answer=ans_gold_only,
+        evidence_chunks=gold,
+        retrieved_chunks=gold,
+        retrieved_ids=["gold-0"],
+        relevant_ids=["gold-0"],
+        strict=True,
+        is_rag_condition=True,
+    )
+    assert res_both["metrics"]["gold_evidence_factual_support"] == 1.0
+    assert res_both["metrics"]["retrieved_context_faithfulness"] == 1.0
+
+    # 3. Answer unsupported by BOTH gold evidence and retrieved context
+    ans_neither = "Remdesivir is a synthetic polymer discovered in Antarctica in 1812."
+    res_neither = ev.evaluate_answer_against_evidence(
+        question="What is Remdesivir metabolized into?",
+        answer=ans_neither,
+        evidence_chunks=gold,
+        retrieved_chunks=gold,
+        retrieved_ids=["gold-0"],
+        relevant_ids=["gold-0"],
+        strict=True,
+        is_rag_condition=True,
+    )
+    assert res_neither["metrics"]["gold_evidence_factual_support"] == 0.0
+    assert res_neither["metrics"]["retrieved_context_faithfulness"] == 0.0
+
+    # 4. Empty retrieved context for a RAG condition (must NOT substitute gold evidence)
+    res_empty_ret = ev.evaluate_answer_against_evidence(
+        question="What is Remdesivir metabolized into?",
+        answer=ans_gold_only,
+        evidence_chunks=gold,
+        retrieved_chunks=[],
+        retrieved_ids=[],
+        relevant_ids=["gold-0"],
+        strict=True,
+        is_rag_condition=True,
+    )
+    assert res_empty_ret["metrics"]["gold_evidence_factual_support"] == 1.0
+    assert res_empty_ret["metrics"]["retrieved_context_faithfulness"] == 0.0
+    assert res_empty_ret["details"]["retrieved_context_status"] == "empty_retrieval"
+    assert res_empty_ret["details"]["retrieved_context_evidence_basis"] == "empty_retrieved_context"
+
+    # 5. Closed-book baseline: retrieved-context faithfulness must be N/A (not invented)
+    res_closed = ev.evaluate_answer_against_evidence(
+        question="What is Remdesivir metabolized into?",
+        answer=ans_gold_only,
+        evidence_chunks=gold,
+        retrieved_chunks=None,
+        retrieved_ids=None,
+        relevant_ids=["gold-0"],
+        strict=True,
+        is_rag_condition=False,
+    )
+    assert res_closed["metrics"]["gold_evidence_factual_support"] == 1.0
+    assert "retrieved_context_faithfulness" not in res_closed["metrics"]
+    assert "context_faithfulness" not in res_closed["metrics"]
+    assert res_closed["details"]["retrieved_context_applicable"] is False
+    assert res_closed["details"]["retrieved_context_status"] == "not_applicable_closed_book"
+    assert res_closed["details"]["retrieved_context_faithfulness"] is None
+
+
+def test_run_condition_and_suite_separate_metrics_and_provenance(tmp_path):
+    """Verify run_condition and run_experiment_suite report independent metrics, provenance, and empty retrieval."""
+    import scripts.run_real_experiment as runner
+    from app.core.evaluator import get_evaluator
+    from app.models.schemas import AnswerResult, RetrievedChunk
+
+    evaluator = get_evaluator(strict_mode=True)
+    gold = ["FAISS IndexFlatIP computes exact inner product similarity across unit vectors."]
+
+    class _MockPipeline:
+        def answer_standard(self, question, model_config=None):
+            return AnswerResult(
+                answer="FAISS IndexFlatIP computes exact inner product similarity.",
+                latency_ms=1.0,
+                model="mock-model",
+                backend="groq",
+                retrieved_chunks=None,
+            )
+
+        def answer_with_rag(self, question, top_k=5, retrieval_mode="semantic", use_reranking=False, model_config=None, question_id=None):
+            if retrieval_mode == "bm25":
+                # Simulate empty retrieval
+                return AnswerResult(
+                    answer="FAISS IndexFlatIP computes exact inner product similarity.",
+                    latency_ms=1.0,
+                    model="mock-model",
+                    backend="groq",
+                    retrieved_chunks=[],
+                )
+            return AnswerResult(
+                answer="FAISS IndexFlatIP computes exact inner product similarity.",
+                latency_ms=1.0,
+                model="mock-model",
+                backend="groq",
+                retrieved_chunks=[
+                    RetrievedChunk(
+                        chunk_id="q-sep-1_gold_0",
+                        document_id="doc_1",
+                        question_id="q-sep-1",
+                        provenance="sourced",
+                        filename="ragtruth_q-sep-1.txt",
+                        chunk_index=0,
+                        content="Unrelated distractor chunk about ocean currents.",
+                        score=0.25,
+                        rank=1,
+                    )
+                ],
+            )
+
+    pipe = _MockPipeline()
+
+    # Closed-book baseline
+    base_res = runner.run_condition(
+        rag_pipeline=pipe,
+        evaluator=evaluator,
+        condition=("unaugmented_baseline", "Unaugmented Baseline (Closed-Book)", 0, "semantic", False),
+        question_id="q-sep-1",
+        question="What does FAISS IndexFlatIP compute?",
+        reference="Exact inner product similarity.",
+        gold_context=gold,
+        model_config={"backend": "groq", "model": "mock-model", "temperature": 0.0, "max_tokens": 64},
+        strict=True,
+    )
+    assert base_res["gold_evidence_factual_support"] == 1.0
+    assert base_res["retrieved_context_applicable"] is False
+    assert base_res["retrieved_context_faithfulness"] is None
+    assert base_res["retrieved_passage_ids"] == []
+
+    # RAG with distractor chunk -> supported by gold, unsupported by retrieved context
+    rag_dist = runner.run_condition(
+        rag_pipeline=pipe,
+        evaluator=evaluator,
+        condition=("dense_rag_k5", "Dense RAG (K=5)", 5, "semantic", False),
+        question_id="q-sep-1",
+        question="What does FAISS IndexFlatIP compute?",
+        reference="Exact inner product similarity.",
+        gold_context=gold,
+        model_config={"backend": "groq", "model": "mock-model", "temperature": 0.0, "max_tokens": 64},
+        strict=True,
+    )
+    assert rag_dist["gold_evidence_factual_support"] == 1.0
+    assert rag_dist["retrieved_context_applicable"] is True
+    assert rag_dist["retrieved_context_faithfulness"] == 0.0
+    assert rag_dist["retrieved_passage_ids"] == ["q-sep-1_gold_0"]
+    assert rag_dist["retrieved_chunks"][0]["provenance"] == "sourced"
+
+    # RAG with empty retrieval -> must NOT substitute gold context
+    rag_empty = runner.run_condition(
+        rag_pipeline=pipe,
+        evaluator=evaluator,
+        condition=("bm25_rag_k5", "BM25 RAG (K=5)", 5, "bm25", False),
+        question_id="q-sep-1",
+        question="What does FAISS IndexFlatIP compute?",
+        reference="Exact inner product similarity.",
+        gold_context=gold,
+        model_config={"backend": "groq", "model": "mock-model", "temperature": 0.0, "max_tokens": 64},
+        strict=True,
+    )
+    assert rag_empty["gold_evidence_factual_support"] == 1.0
+    assert rag_empty["retrieved_context_faithfulness"] == 0.0
+    assert rag_empty["retrieved_context_status"] == "empty_retrieval"
+
+    # End-to-end suite in simulation mode preserves independent summary metrics & simulation flag
+    rag_f = tmp_path / "rag.json"
+    halu_f = tmp_path / "halu.json"
+    out_d = tmp_path / "out_sep"
+    rag_f.write_text(
+        json.dumps([
+            {
+                "id": "q-suite-1",
+                "split": "held_out_test",
+                "benchmark": "RAGTruth",
+                "question": "What does FAISS IndexFlatIP compute?",
+                "gold_context": gold,
+                "ground_truth_answer": "Exact inner product similarity.",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    halu_f.write_text("[]", encoding="utf-8")
+
+    summary = runner.run_experiment_suite(
+        ragtruth_path=rag_f,
+        halueval_path=halu_f,
+        output_dir=out_d,
+        backend="simulation",
+        model="llama3-8b-8192",
+        max_items=1,
+        n_bootstraps=20,
+        use_cache=False,
+        strict=False,
+        conditions=[
+            ("unaugmented_baseline", "Unaugmented Baseline (Closed-Book)", 0, "semantic", False),
+            ("dense_rag_k5", "Dense RAG (K=5)", 5, "semantic", False),
+        ],
+    )
+    assert summary["provenance"] == "offline_simulation"
+    assert summary["fallback_status"]["llm_is_simulation"] is True
+    base_sum, rag_sum = summary["condition_results"]
+    assert base_sum["retrieved_context_applicable"] is False
+    assert base_sum["retrieved_context_faithfulness_mean"] is None
+    assert base_sum["gold_evidence_factual_support_mean"] is not None
+    assert rag_sum["retrieved_context_applicable"] is True
+    assert rag_sum["retrieved_context_faithfulness_mean"] is not None
+    assert rag_sum["gold_evidence_factual_support_mean"] is not None
