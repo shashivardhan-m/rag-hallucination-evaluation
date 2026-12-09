@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r backend/requirements.txt
+
+    - name: Verify Backend Imports & FastAPI App Startup
+      run: |
+        cd backend
+        python -c "from app.main import app; from app.config import get_settings; print('App title:', app.title)"
+
+    - name: Run Pytest Unit & Mocked Real-Inference Integration Suite
+      run: |
+        cd backend
+        python -m pytest tests/ -v -m "not paid_api"
+
+    - name: Validate NLI Judge (Strict NLI, Cohen's Kappa)
+      run: |
+        python backend/scripts/validate_judge.py --strict
+
+    - name: Run Simulation Benchmark Suite (Offline/Non-Real-LLM)
+      run: |
+        python backend/scripts/run_benchmark.py

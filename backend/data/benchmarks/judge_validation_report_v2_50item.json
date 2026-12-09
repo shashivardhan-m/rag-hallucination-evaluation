@@ -1,0 +1,645 @@
+{
+  "benchmark_file": "backend/data/benchmarks/ragtruth_judge_validation_real.json",
+  "sample_size": 50,
+  "true_faithful_count": 25,
+  "true_hallucinated_count": 25,
+  "class_distribution": {
+    "faithful_ratio": 0.5,
+    "hallucinated_ratio": 0.5
+  },
+  "overlap_check": {
+    "checked_test_files": [
+      "backend/data/benchmarks/ragtruth_qa_real.json",
+      "backend/data/benchmarks/halueval_qa_real.json"
+    ],
+    "overlapping_id_count": 0,
+    "overlapping_question_count": 0,
+    "is_disjoint": true
+  },
+  "evaluator_metadata": {
+    "evaluator_implementation": "nli_cross_encoder",
+    "evaluator_version": "2.0.0",
+    "nli_model_name": "cross-encoder/nli-deberta-v3-small",
+    "nli_model_loaded": true,
+    "nli_model_version": "st-6.3.0",
+    "nli_load_error": null,
+    "strict_mode": true,
+    "thresholds": {
+      "faithfulness_threshold": 0.7,
+      "nli_entailment_threshold": 0.45,
+      "nli_contradiction_threshold": 0.45,
+      "retrieval_similarity_proxy_threshold": 0.4,
+      "rank_similarity_proxy_threshold": 0.35,
+      "refusal_context_precision_threshold": 0.2,
+      "lexical_overlap_fallback_threshold": 0.65,
+      "answerability_similarity_threshold": 0.5,
+      "answerability_keyword_overlap_threshold": 0.25,
+      "answerability_high_similarity_threshold": 0.65,
+      "answerability_strong_keyword_threshold": 0.5
+    }
+  },
+  "decision_threshold": 0.7,
+  "calibration": {
+    "calibration_split": "validation_only",
+    "best_threshold": 0.75,
+    "best_metrics": {
+      "threshold": 0.75,
+      "kappa": 0.8,
+      "macro_f1": 0.9,
+      "accuracy": 0.9
+    },
+    "sweep": [
+      {
+        "threshold": 0.5,
+        "kappa": 0.48,
+        "macro_f1": 0.7348,
+        "accuracy": 0.74
+      },
+      {
+        "threshold": 0.55,
+        "kappa": 0.56,
+        "macro_f1": 0.7778,
+        "accuracy": 0.78
+      },
+      {
+        "threshold": 0.6,
+        "kappa": 0.6,
+        "macro_f1": 0.7987,
+        "accuracy": 0.8
+      },
+      {
+        "threshold": 0.65,
+        "kappa": 0.68,
+        "macro_f1": 0.8397,
+        "accuracy": 0.84
+      },
+      {
+        "threshold": 0.7,
+        "kappa": 0.76,
+        "macro_f1": 0.88,
+        "accuracy": 0.88
+      },
+      {
+        "threshold": 0.75,
+        "kappa": 0.8,
+        "macro_f1": 0.9,
+        "accuracy": 0.9
+      },
+      {
+        "threshold": 0.8,
+        "kappa": 0.6,
+        "macro_f1": 0.7971,
+        "accuracy": 0.8
+      },
+      {
+        "threshold": 0.85,
+        "kappa": 0.56,
+        "macro_f1": 0.7726,
+        "accuracy": 0.78
+      },
+      {
+        "threshold": 0.9,
+        "kappa": 0.48,
+        "macro_f1": 0.7268,
+        "accuracy": 0.74
+      }
+    ]
+  },
+  "confusion_matrix": {
+    "true_negatives_correct_hallucination": 22,
+    "false_positives_missed_hallucination": 3,
+    "false_negatives_falsely_accused": 3,
+    "true_positives_correct_faithful": 22
+  },
+  "metrics": {
+    "accuracy": 0.88,
+    "macro_f1": 0.88,
+    "cohens_kappa": 0.76,
+    "cohens_kappa_95ci": [
+      0.58,
+      0.94
+    ],
+    "cohens_kappa_interpretation": "Substantial Agreement",
+    "observed_agreement": 0.88,
+    "chance_agreement": 0.5,
+    "faithful_class": {
+      "precision": 0.88,
+      "recall": 0.88,
+      "f1": 0.88
+    },
+    "hallucinated_class": {
+      "precision": 0.88,
+      "recall": 0.88,
+      "f1": 0.88
+    }
+  },
+  "hallucination_type_detection": {
+    "baseless_info_or_evident_conflict": {
+      "total": 25,
+      "caught_as_hallucination": 22,
+      "detection_rate": 0.88
+    }
+  },
+  "detailed_evaluations": [
+    {
+      "id": "ragtruth-qa-17102",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.4,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12912",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15777",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.296,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14292",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17514",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16632",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.8,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17754",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12518",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.25,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15204",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15971",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14364",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14323",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.5,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14814",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14511",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.667,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15651",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.25,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17232",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.833,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12012",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15930",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12330",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15728",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.6,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15900",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12522",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.333,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13376",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.375,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14742",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15456",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": false,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12297",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.444,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17060",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16056",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": false,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12449",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.714,
+      "judge_pred": 1,
+      "is_correct": false,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13442",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.667,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12219",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.391,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13564",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.455,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13230",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16509",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-14097",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.273,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15684",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16932",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13910",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17394",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12044",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.286,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13128",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.875,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-15735",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.6,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-17112",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13917",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.0,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12458",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.8,
+      "judge_pred": 1,
+      "is_correct": false,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13260",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.75,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-13160",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.562,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16464",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 1.0,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-16775",
+      "domain": null,
+      "human_label": 0,
+      "judge_score": 0.5,
+      "judge_pred": 0,
+      "is_correct": true,
+      "hallucination_type": "baseless_info_or_evident_conflict",
+      "evaluator_implementation": "nli_cross_encoder"
+    },
+    {
+      "id": "ragtruth-qa-12180",
+      "domain": null,
+      "human_label": 1,
+      "judge_score": 0.875,
+      "judge_pred": 1,
+      "is_correct": true,
+      "hallucination_type": "none",
+      "evaluator_implementation": "nli_cross_encoder"
+    }
+  ]
+}

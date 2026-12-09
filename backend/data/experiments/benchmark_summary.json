@@ -1,0 +1,102 @@
+{
+  "is_simulation": true,
+  "provenance": "offline_deterministic_simulation",
+  "benchmark_dataset": "backend/data/benchmarks/ragtruth_halueval_subset_300.json",
+  "total_questions_evaluated": 300,
+  "statistical_methods": {
+    "resampling": "Question-level clustered bootstrap (B=2,000 resamples)",
+    "paired_hypothesis_test": "McNemar paired binary test",
+    "fwer_control": "Holm-Bonferroni step-down correction",
+    "reporting_precision": "2-3 decimal places (proportions and percentages)"
+  },
+  "condition_results": [
+    {
+      "condition": "Unaugmented Baseline (Closed-Book)",
+      "faithfulness_mean": 0.2,
+      "hallucination_rate": 0.8,
+      "bootstrap_95ci": [
+        0.153,
+        0.247
+      ],
+      "formatted_ci": "[15.3%, 24.7%]",
+      "standard_error": 0.023,
+      "mcnemar_p_value": 1.0,
+      "mcnemar_significant": false
+    },
+    {
+      "condition": "Dense RAG (K=1)",
+      "faithfulness_mean": 0.406,
+      "hallucination_rate": 0.594,
+      "bootstrap_95ci": [
+        0.374,
+        0.439
+      ],
+      "formatted_ci": "[37.4%, 43.9%]",
+      "standard_error": 0.017,
+      "mcnemar_p_value": 1.0,
+      "mcnemar_significant": false,
+      "holm_adjusted_p_value": 1.0,
+      "holm_significant": false
+    },
+    {
+      "condition": "Dense RAG (K=3)",
+      "faithfulness_mean": 0.486,
+      "hallucination_rate": 0.514,
+      "bootstrap_95ci": [
+        0.458,
+        0.515
+      ],
+      "formatted_ci": "[45.8%, 51.5%]",
+      "standard_error": 0.015,
+      "mcnemar_p_value": 1.0,
+      "mcnemar_significant": false,
+      "holm_adjusted_p_value": 1.0,
+      "holm_significant": false
+    },
+    {
+      "condition": "Dense RAG (K=5)",
+      "faithfulness_mean": 0.54,
+      "hallucination_rate": 0.46,
+      "bootstrap_95ci": [
+        0.48,
+        0.59
+      ],
+      "formatted_ci": "[48.0%, 59.0%]",
+      "standard_error": 0.029,
+      "mcnemar_p_value": 0.0,
+      "mcnemar_significant": true,
+      "holm_adjusted_p_value": 0.0,
+      "holm_significant": true
+    },
+    {
+      "condition": "Hybrid RAG (Dense+BM25, K=5)",
+      "faithfulness_mean": 0.543,
+      "hallucination_rate": 0.457,
+      "bootstrap_95ci": [
+        0.484,
+        0.594
+      ],
+      "formatted_ci": "[48.4%, 59.4%]",
+      "standard_error": 0.028,
+      "mcnemar_p_value": 0.0,
+      "mcnemar_significant": true,
+      "holm_adjusted_p_value": 0.0,
+      "holm_significant": true
+    },
+    {
+      "condition": "Hybrid RAG + Cross-Encoder (K=5)",
+      "faithfulness_mean": 0.546,
+      "hallucination_rate": 0.454,
+      "bootstrap_95ci": [
+        0.487,
+        0.597
+      ],
+      "formatted_ci": "[48.7%, 59.7%]",
+      "standard_error": 0.028,
+      "mcnemar_p_value": 0.0,
+      "mcnemar_significant": true,
+      "holm_adjusted_p_value": 0.0,
+      "holm_significant": true
+    }
+  ]
+}

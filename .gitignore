@@ -1,0 +1,52 @@
+# Environments & Secrets
+.env
+*.env
+!.env.example
+venv/
+env/
+ENV/
+.venv/
+
+# Python & Testing Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node & Frontend
+node_modules/
+frontend/dist/
+frontend/build/
+.npm
+.eslintcache
+*.tsbuildinfo
+
+# Data, Vector Stores & SQLite
+*.db
+*.db-journal
+/data/
+backend/data/benchmarks/ragtruth_processed_test.parquet
+backend/data/benchmarks/halueval_qa_data.json
+backend/data/research.db
+backend/data/research.db*
+backend/data/faiss_index/
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/experiments/*
+!backend/data/experiments/.gitkeep
+!backend/data/experiments/*.json
+!backend/data/experiments/*.jsonl
+
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
