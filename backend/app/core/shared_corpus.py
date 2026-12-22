@@ -28,7 +28,7 @@ from app.utils.statistical_tests import (
 )
 from app.utils.text_utils import clean_text, to_repo_relative_path
 
-SHARED_CORPUS_BENCHMARK_VERSION = "1.0.0"
+SHARED_CORPUS_BENCHMARK_VERSION = "2.0.0"
 
 RETRIEVAL_STRATEGIES: List[Tuple[str, str, str, bool]] = [
     ("bm25", "BM25 Sparse Retrieval", "bm25", False),
@@ -79,6 +79,7 @@ def build_shared_corpus_benchmark(
     synthetic_distractors: Optional[Sequence[Dict[str, Any]]] = None,
     seed: int = 42,
     max_queries: Optional[int] = None,
+    sourced_distractors: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> SharedCorpusBenchmark:
     """
     Build a deterministic shared-corpus retrieval benchmark without query-ID filtering.
@@ -99,19 +100,12 @@ def build_shared_corpus_benchmark(
 
     # Sort deterministically before shuffling/selecting
     ordered_items = sorted(benchmark_items, key=lambda x: str(x.get("id", "")))
-    if max_queries is not None and max_queries < len(ordered_items):
-        rng = random.Random(seed)
-        shuffled = list(ordered_items)
-        rng.shuffle(shuffled)
-        # Keep deterministic balanced benchmark order if both RAGTruth & HaluEval exist
-        selected_items = sorted(shuffled[:max_queries], key=lambda x: str(x.get("id", "")))
-    else:
-        selected_items = ordered_items
+    # Always index the full pool, even for small query samples.
 
     # Verify zero overlap against exclusion items (calibration / judge validation sets)
     leaking_ids: List[str] = []
     leaking_qs: List[str] = []
-    for it in selected_items:
+    for it in ordered_items:
         qid = str(it.get("id", ""))
         qnorm = _normalize_text(str(it.get("question", "")))
         if qid in excluded_ids:
@@ -131,7 +125,7 @@ def build_shared_corpus_benchmark(
     source_ids: List[str] = []
     skipped_duplicates = 0
 
-    for idx, it in enumerate(selected_items):
+    for idx, it in enumerate(ordered_items):
         qid = str(it.get("id") or f"query-{idx}")
         q_text = str(it.get("question", "")).strip()
         q_norm = _normalize_text(q_text)
@@ -188,6 +182,29 @@ def build_shared_corpus_benchmark(
                 "relevant_count": len(rel_ids),
             })
 
+    if max_queries is not None:
+        if max_queries <= 0:
+            raise ValueError("max_queries must be positive")
+        random.Random(seed).shuffle(queries)
+        queries = sorted(queries[:max_queries], key=lambda q: q["question_id"])
+
+    extra_count = 0
+    for item in sourced_distractors or []:
+        source = item["source_id"]
+        text = item["content"].strip()
+        norm = _normalize_text(text)
+        digest = _sha256_str(norm)
+        if not norm or norm in excluded_passages or digest in content_hash_to_chunk:
+            continue
+        cid = f"sc_{digest[:12]}"
+        chunk = {"id": cid, "chunk_id": cid, "content": text, "source_id": source,
+                 "document_id": source, "benchmark": "HaluEval", "filename": source,
+                 "provenance": "sourced", "content_sha256": digest, "chunk_index": 0}
+        content_hash_to_chunk[digest] = chunk
+        corpus_chunks.append(chunk)
+        source_ids.append(source)
+        extra_count += 1
+
     # Optional explicitly labeled synthetic distractors (kept separate from sourced provenance)
     synthetic_count = 0
     for s_idx, syn in enumerate(synthetic_distractors or []):
@@ -236,6 +253,7 @@ def build_shared_corpus_benchmark(
         "corpus_size": len(set(source_ids)),
         "chunk_count": len(corpus_chunks_shuffled),
         "query_count": len(queries),
+        "sourced_distractor_count": extra_count,
         "duplicate_passages_deduplicated": skipped_duplicates,
         "source_ids_count": len(set(source_ids)),
         "source_ids_sample": sorted(set(source_ids))[:10],
@@ -268,6 +286,7 @@ def evaluate_shared_corpus_retrieval(
     summary_output_path: Optional[Path] = None,
     embedding_manager: Optional[EmbeddingManager] = None,
     reranker: Optional[Reranker] = None,
+    bm25_only: bool = False,
 ) -> Dict[str, Any]:
     """
     Evaluate BM25, Dense, Hybrid, and Hybrid+CrossEncoder retrieval on the shared corpus
@@ -278,20 +297,31 @@ def evaluate_shared_corpus_retrieval(
         raise ValueError("k_values must contain at least one positive integer")
     max_k = max(k_sorted)
 
-    em = embedding_manager or get_embedding_manager(strict_mode=strict)
-    emb_meta = em.get_metadata(ensure_loaded=True, strict=strict)
-    rr = reranker or get_reranker(strict_mode=strict)
-    rr_meta = rr.get_metadata(ensure_loaded=True, strict=strict)
+    strategies = RETRIEVAL_STRATEGIES
+    if bm25_only:
+        strategies = [row for row in strategies if row[0] == "bm25"]
+        emb_meta = rr_meta = None
 
-    vector_store = FAISSVectorStore.create_isolated()
-    texts = [c["content"] for c in corpus_benchmark.corpus_chunks]
-    embeddings = em.get_embeddings(texts, strict=strict)
-    vector_store.add_chunks(
-        corpus_benchmark.corpus_chunks,
-        embeddings,
-        document_id="shared_corpus",
-    )
-    retriever = Retriever(vector_store=vector_store, embedding_manager=em, reranker=rr)
+        class PassageStore:
+            def get_all_chunks(self):
+                return corpus_benchmark.corpus_chunks
+
+        retriever = Retriever(vector_store=PassageStore())
+    else:
+        em = embedding_manager or get_embedding_manager(strict_mode=strict)
+        emb_meta = em.get_metadata(ensure_loaded=True, strict=strict)
+        rr = reranker or get_reranker(strict_mode=strict)
+        rr_meta = rr.get_metadata(ensure_loaded=True, strict=strict)
+
+        vector_store = FAISSVectorStore.create_isolated()
+        texts = [c["content"] for c in corpus_benchmark.corpus_chunks]
+        embeddings = em.get_embeddings(texts, strict=strict)
+        vector_store.add_chunks(
+            corpus_benchmark.corpus_chunks,
+            embeddings,
+            document_id="shared_corpus",
+        )
+        retriever = Retriever(vector_store=vector_store, embedding_manager=em, reranker=rr)
 
     chunk_prov_map = {c["id"]: c["provenance"] for c in corpus_benchmark.corpus_chunks}
     raw_rows: List[Dict[str, Any]] = []
@@ -305,7 +335,7 @@ def evaluate_shared_corpus_retrieval(
             "hit_rate": [],
             "latency_ms": [],
         }
-        for strat_key, _, _, _ in RETRIEVAL_STRATEGIES
+        for strat_key, _, _, _ in strategies
         for k in k_sorted
     }
     q_ids_for_boot = [q["question_id"] for q in corpus_benchmark.queries]
@@ -325,95 +355,59 @@ def evaluate_shared_corpus_retrieval(
             "strategies": {},
         }
 
-        for strat_key, strat_name, mode, use_rerank in RETRIEVAL_STRATEGIES:
+        for strat_key, strat_name, mode, use_rerank in strategies:
             strat_by_k: Dict[str, Any] = {}
-            if not use_rerank:
-                # Non-reranked retrievers are prefix-consistent, so fetch once at max_k
-                t0 = time.perf_counter()
-                retrieved = retriever.retrieve(
-                    query=q_text,
-                    top_k=max_k,
-                    mode=mode,
-                    use_reranking=False,
-                    document_id=None,
-                    question_id=None,
-                )
-                latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-                ret_ids = [c.chunk_id for c in retrieved]
-                rels = [1 if cid in rel_set else 0 for cid in ret_ids]
-                for k in k_sorted:
-                    rels_k = rels[:k]
-                    rec_k = safe_divide(sum(rels_k), total_rel)
-                    prec_k = safe_divide(sum(rels_k), k)
-                    mrr_k = compute_mrr(rels_k, k=k)
-                    ndcg_k = compute_ndcg(rels_k, k=k, total_relevant=total_rel)
-                    hit_k = compute_hit_rate(rels_k, k=k)
-                    metrics_k = {
-                        "recall": round(rec_k, 4),
-                        "precision": round(prec_k, 4),
-                        "mrr": round(mrr_k, 4),
-                        "ndcg": round(ndcg_k, 4),
-                        "hit_rate": round(hit_k, 4),
-                        "latency_ms": latency_ms,
-                    }
-                    strat_by_k[str(k)] = {
-                        "retrieved_ids": ret_ids[:k],
-                        "retrieved_provenance": [chunk_prov_map.get(cid, "unknown") for cid in ret_ids[:k]],
-                        "metrics": metrics_k,
-                    }
-                    for mk, mv in metrics_k.items():
-                        series[(strat_key, k)][mk].append(mv)
-            else:
-                # Reranked hybrid uses fetch_k = 3 * k per target k
-                for k in k_sorted:
-                    t0 = time.perf_counter()
-                    retrieved = retriever.retrieve(
-                        query=q_text,
-                        top_k=k,
-                        mode=mode,
-                        use_reranking=True,
-                        document_id=None,
-                        question_id=None,
-                    )
-                    latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-                    ret_ids = [c.chunk_id for c in retrieved]
-                    rels_k = [1 if cid in rel_set else 0 for cid in ret_ids]
-                    rec_k = safe_divide(sum(rels_k), total_rel)
-                    prec_k = safe_divide(sum(rels_k), k)
-                    mrr_k = compute_mrr(rels_k, k=k)
-                    ndcg_k = compute_ndcg(rels_k, k=k, total_relevant=total_rel)
-                    hit_k = compute_hit_rate(rels_k, k=k)
-                    metrics_k = {
-                        "recall": round(rec_k, 4),
-                        "precision": round(prec_k, 4),
-                        "mrr": round(mrr_k, 4),
-                        "ndcg": round(ndcg_k, 4),
-                        "hit_rate": round(hit_k, 4),
-                        "latency_ms": latency_ms,
-                    }
-                    strat_by_k[str(k)] = {
-                        "retrieved_ids": ret_ids,
-                        "metrics": metrics_k,
-                    }
-                    for mk, mv in metrics_k.items():
-                        series[(strat_key, k)][mk].append(mv)
-
+            # One ranked list per query and strategy. All K values share its candidate budget.
+            t0 = time.perf_counter()
+            retrieved = retriever.retrieve(
+                query=q_text,
+                top_k=max_k,
+                mode=mode,
+                use_reranking=use_rerank,
+                document_id=None,
+                question_id=None,
+            )
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+            ret_ids = [c.chunk_id for c in retrieved]
+            rels = [1 if cid in rel_set else 0 for cid in ret_ids]
+            for k in k_sorted:
+                rels_k = rels[:k]
+                rec_k = safe_divide(sum(rels_k), total_rel)
+                prec_k = safe_divide(sum(rels_k), k)
+                mrr_k = compute_mrr(rels_k, k=k)
+                ndcg_k = compute_ndcg(rels_k, k=k, total_relevant=total_rel)
+                hit_k = compute_hit_rate(rels_k, k=k)
+                metrics_k = {
+                    "recall": round(rec_k, 4),
+                    "precision": round(prec_k, 4),
+                    "mrr": round(mrr_k, 4),
+                    "ndcg": round(ndcg_k, 4),
+                    "hit_rate": round(hit_k, 4),
+                    "latency_ms": latency_ms,
+                }
+                strat_by_k[str(k)] = {
+                    "retrieved_ids": ret_ids[:k],
+                    "retrieved_provenance": [chunk_prov_map.get(cid, "unknown") for cid in ret_ids[:k]],
+                    "metrics": metrics_k,
+                }
+                for mk, mv in metrics_k.items():
+                    series[(strat_key, k)][mk].append(mv)
             q_row["strategies"][strat_key] = strat_by_k
         raw_rows.append(q_row)
 
     strategy_summaries: List[Dict[str, Any]] = []
     for k in k_sorted:
-        dense_hits = [int(h >= 1.0) for h in series[("dense", k)]["hit_rate"]]
+        dense_hits = [] if bm25_only else [int(h >= 1.0) for h in series[("dense", k)]["hit_rate"]]
         p_vals_vs_dense: List[float] = []
         comp_keys: List[str] = []
         per_k_entries: List[Dict[str, Any]] = []
 
-        for strat_key, strat_name, mode, use_rerank in RETRIEVAL_STRATEGIES:
+        for strat_key, strat_name, mode, use_rerank in strategies:
             s_data = series[(strat_key, k)]
             hit_bin = [int(h >= 1.0) for h in s_data["hit_rate"]]
             rec_boot = question_clustered_bootstrap(q_ids_for_boot, s_data["recall"], n_bootstraps=n_bootstraps, seed=seed)
             ndcg_boot = question_clustered_bootstrap(q_ids_for_boot, s_data["ndcg"], n_bootstraps=n_bootstraps, seed=seed)
-            if strat_key != "dense":
+            if strat_key != "dense" and not bm25_only:
                 mcn = mcnemar_test(dense_hits, hit_bin)
                 p_vals_vs_dense.append(mcn["p_value"])
                 comp_keys.append(strat_key)
@@ -433,7 +427,7 @@ def evaluate_shared_corpus_retrieval(
                 "ndcg_95ci": [ndcg_boot["ci_lower"], ndcg_boot["ci_upper"]],
                 "hit_rate_at_k": round(float(np.mean(s_data["hit_rate"])), 4),
                 "avg_latency_ms": round(float(np.mean(s_data["latency_ms"])), 2),
-                "mcnemar_hit_p_vs_dense": mcn["p_value"],
+                "mcnemar_hit_p_vs_dense": None if bm25_only else mcn["p_value"],
             })
 
         holm_adj = holm_bonferroni_correction(p_vals_vs_dense)
@@ -452,6 +446,8 @@ def evaluate_shared_corpus_retrieval(
         "embedding_metadata": emb_meta,
         "reranker_metadata": rr_meta,
         "k_values": k_sorted,
+        "reranker_candidate_limit": None if bm25_only else 3 * max_k,
+        "latency_protocol": "One max-K retrieval per strategy per query. Smaller K values are prefixes.",
         "results": strategy_summaries,
     }
 

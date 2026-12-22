@@ -95,6 +95,7 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
                 top_k=payload.top_k,
                 retrieval_mode=payload.retrieval_mode,
                 use_reranking=payload.use_reranking,
+                rerank_multiplier=payload.rerank_multiplier,
                 model_config=model_config,
                 document_id=payload.document_id,
             )
@@ -199,6 +200,7 @@ async def ask_rag_only(payload: QARequest, db: Session = Depends(get_db)):
             top_k=payload.top_k,
             retrieval_mode=payload.retrieval_mode,
             use_reranking=payload.use_reranking,
+            rerank_multiplier=payload.rerank_multiplier,
             model_config=model_config,
             document_id=payload.document_id,
         )

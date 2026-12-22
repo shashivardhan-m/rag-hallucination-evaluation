@@ -189,7 +189,11 @@ async def generate_research_report(db: Session = Depends(get_db)):
             return None
 
     shared_corpus = _read_json(exp_dir / "shared_corpus_retrieval_results.json")
+    if not shared_corpus:
+        shared_corpus = _read_json(exp_dir / "shared_corpus_bm25_results.json")
     judge_val = _read_json(bench_dir / "judge_validation_report.json")
+    if judge_val and not judge_val.get("benchmark_file", "").endswith("ragtruth_judge_fresh.json"):
+        judge_val = None
     real_llm = _read_json(exp_dir / "real_benchmark_summary.json")
     sim_data = _read_json(exp_dir / "comprehensive_research_summary.json")
 
@@ -208,7 +212,8 @@ async def generate_research_report(db: Session = Depends(get_db)):
     if shared_corpus and shared_corpus.get("results"):
         meta = shared_corpus.get("corpus_metadata", {})
         sections.extend([
-            f"- **Provenance:** Real `BAAI/bge-base-en-v1.5`, `BM25Okapi`, and `cross-encoder/ms-marco-MiniLM-L-6-v2` (`query_id_filtering={meta.get('query_id_filtering', False)}`)",
+            f"- **Strategies:** {', '.join(sorted({r['strategy'] for r in shared_corpus['results']}))}",
+            f"- **Query ID filtering:** {meta.get('query_id_filtering')} | **Strict mode:** {shared_corpus.get('strict_mode')}",
             f"- **Scale:** {meta.get('query_count', 0)} queries across {meta.get('corpus_size', 0)} source docs ({meta.get('chunk_count', 0)} chunks)",
             "",
             "| K | Strategy | Recall@K | Precision@K | MRR@K | nDCG@K | HitRate@K | Latency (ms) |",
@@ -232,7 +237,7 @@ async def generate_research_report(db: Session = Depends(get_db)):
     else:
         sections.append("- Not executed yet (`judge_validation_report.json` not found).")
 
-    sections.extend(["", "---", "", "## 3. Live External-LLM End-to-End Benchmark"])
+    sections.extend(["", "---", "", "## 3. End-to-End LLM Benchmark"])
     if real_llm and real_llm.get("status") == "completed" and not (real_llm.get("fallback_status") or {}).get("llm_is_simulation", False):
         sections.extend([
             f"- **Backend / Model:** `{real_llm.get('controlled_settings', {}).get('llm_backend')}` / `{real_llm.get('controlled_settings', {}).get('llm_model')}`",

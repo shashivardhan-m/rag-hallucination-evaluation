@@ -38,7 +38,7 @@ fi
 echo ""
 echo "⚡ Starting FastAPI backend on http://localhost:8000 ..."
 cd "$BACKEND_DIR"
-uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+LOCAL_DEVELOPMENT=true uvicorn app.main:app --host 127.0.0.1 --port 8000 &
 BACKEND_PID=$!
 echo "   Backend PID: $BACKEND_PID"
 

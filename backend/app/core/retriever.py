@@ -60,7 +60,7 @@ from app.core.vector_store import FAISSVectorStore, get_vector_store
 from app.models.schemas import RetrievedChunk
 from app.utils.text_utils import clean_text
 
-RETRIEVAL_ALGORITHM_VERSION = "1.0.0"
+RETRIEVAL_ALGORITHM_VERSION = "1.2.0"
 
 
 class Retriever:
@@ -75,6 +75,16 @@ class Retriever:
         self.vector_store = vector_store or get_vector_store()
         self.embedding_manager = embedding_manager or get_embedding_manager()
         self.reranker = reranker or get_reranker()
+        self._sparse_cache = None
+
+    def _sparse_scores(self, query, chunks):
+        # Reuse only an identical ordered corpus, including any active filters.
+        contents = tuple(c.get("content", "") for c in chunks)
+        cached = self._sparse_cache
+        if cached is None or cached[0] != contents:
+            cached = (contents, BM25Okapi([clean_text(t).lower().split() for t in contents]))
+            self._sparse_cache = cached
+        return cached[1].get_scores(clean_text(query).lower().split())
 
     def _to_retrieved_chunk(self, item: Dict[str, Any], rank: int) -> RetrievedChunk:
         """Convert a raw dictionary to a validated RetrievedChunk schema."""
@@ -154,13 +164,7 @@ class Retriever:
         if not all_chunks:
             return []
 
-        tokenized_corpus = [
-            clean_text(c.get("content", "")).lower().split()
-            for c in all_chunks
-        ]
-        bm25 = BM25Okapi(tokenized_corpus)
-        query_tokens = clean_text(query).lower().split()
-        bm25_raw_scores = bm25.get_scores(query_tokens)
+        bm25_raw_scores = self._sparse_scores(query, all_chunks)
 
         # Min-max scale to [0, 1] for normalized output score representation
         min_b = float(np.min(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
@@ -217,13 +221,7 @@ class Retriever:
             semantic_scores[self._chunk_key(r)] = max(0.0, float(r.get("score", 0.0)))
 
         # 2. BM25 Lexical Scores
-        tokenized_corpus = [
-            clean_text(c.get("content", "")).lower().split()
-            for c in all_chunks
-        ]
-        bm25 = BM25Okapi(tokenized_corpus)
-        query_tokens = clean_text(query).lower().split()
-        bm25_raw_scores = bm25.get_scores(query_tokens)
+        bm25_raw_scores = self._sparse_scores(query, all_chunks)
 
         # Min-max scale BM25 scores to [0, 1]
         min_b = float(np.min(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
@@ -262,6 +260,7 @@ class Retriever:
         use_reranking: bool = False,
         document_id: Optional[str] = None,
         question_id: Optional[str] = None,
+        rerank_multiplier: int = 3,
     ) -> List[RetrievedChunk]:
         """
         Main retrieval interface supporting:
@@ -271,8 +270,9 @@ class Retriever:
         With optional cross-encoder reranking applied to candidate pools.
         Enforces strict question-level isolation when question_id is provided.
         """
-        # Retrieve extra candidates if reranking is enabled (3x top_k)
-        fetch_k = top_k * 3 if use_reranking else top_k
+        if rerank_multiplier not in (1, 2, 3):
+            raise ValueError("rerank_multiplier must be 1, 2 or 3")
+        fetch_k = top_k * rerank_multiplier if use_reranking else top_k
         m = mode.lower().strip()
 
         if m in ("bm25", "sparse", "lexical"):

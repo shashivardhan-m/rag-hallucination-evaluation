@@ -376,6 +376,11 @@ class LLMClient:
         try:
             full_prompt = f"System: {system_prompt}\nUser: {prompt}\nAssistant:" if system_prompt else prompt
             tokenizer = self._hf_pipeline.tokenizer
+            if isinstance(getattr(tokenizer, "chat_template", None), str) and tokenizer.chat_template:
+                messages = [{"role": "user", "content": prompt}]
+                if system_prompt:
+                    messages.insert(0, {"role": "system", "content": system_prompt})
+                full_prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
             model_cfg = getattr(self._hf_pipeline.model, "config", None)
             max_ctx = (
                 getattr(model_cfg, "max_position_embeddings", None)
@@ -396,6 +401,7 @@ class LLMClient:
 
             gen_kwargs: Dict[str, Any] = {
                 "max_new_tokens": effective_max_new,
+                "return_full_text": False,
                 "do_sample": temperature > 0.0,
                 "pad_token_id": tokenizer.eos_token_id,
             }
@@ -404,7 +410,7 @@ class LLMClient:
 
             outputs = self._hf_pipeline(full_prompt, **gen_kwargs)
             raw_text = outputs[0]["generated_text"]
-            gen_part = raw_text[len(full_prompt):].strip() if raw_text.startswith(full_prompt) else raw_text.strip()
+            gen_part = raw_text.strip()
             try:
                 p_tokens = len(tokenizer.encode(full_prompt, add_special_tokens=False))
                 c_tokens = len(tokenizer.encode(gen_part, add_special_tokens=False))

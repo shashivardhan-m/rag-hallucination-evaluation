@@ -13,9 +13,9 @@
     "source_url": "https://huggingface.co/datasets/wandb/RAGTruth-processed",
     "file": "data/test-00000-of-00001.parquet",
     "source_sha256": "2fc4fb703ea47ee0d4ab6110b86312f94fdf0bda157bc6ee67c7e61fb90d3bbd",
-    "split_provenance": "The calibration, independent judge_validation, and held_out_test subsets are separately sampled from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) using seeded disjoint question-group partitioning; they are not separate official dataset splits.",
+    "split_provenance": "The calibration, historical judge_validation, and held_out_test subsets are separately sampled from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) using seeded disjoint question-group partitioning; they are not separate official dataset splits.",
     "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded disjoint sampling",
-    "description": "Expert-annotated RAG hallucination benchmark from which disjoint calibration, independent judge_validation, and held_out_test subsets are separately sampled.",
+    "description": "Expert-annotated RAG hallucination benchmark from which disjoint calibration, historical judge_validation, and held_out_test subsets are separately sampled.",
     "calibration_count": 25,
     "calibration_class_distribution": {
       "faithful_count": 16,

@@ -49,6 +49,7 @@ export interface RetrievalQuery {
   top_k?: number;
   mode?: 'semantic' | 'bm25' | 'hybrid';
   use_reranking?: boolean;
+  rerank_multiplier?: number;
 }
 
 export interface RetrievalResult {
@@ -74,6 +75,7 @@ export interface QARequest {
   top_k?: number;
   retrieval_mode?: 'semantic' | 'bm25' | 'hybrid';
   use_reranking?: boolean;
+  rerank_multiplier?: number;
   llm_backend?: string;
   llm_model?: string;
   reference_answer?: string;

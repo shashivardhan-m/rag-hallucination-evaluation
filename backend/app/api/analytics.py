@@ -289,6 +289,8 @@ async def get_research_findings():
     exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
 
     shared_corpus_data = _load_json_if_exists(exp_dir / "shared_corpus_retrieval_results.json")
+    if not shared_corpus_data:
+        shared_corpus_data = _load_json_if_exists(exp_dir / "shared_corpus_bm25_results.json")
     real_llm_data = _load_json_if_exists(exp_dir / "real_benchmark_summary.json")
     sim_data = _load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
 
@@ -305,12 +307,12 @@ async def get_research_findings():
         best_mrr_row = max(k5_rows, key=lambda r: r.get("mrr_at_k", 0.0), default=None)
         answers["shared_corpus_retrieval"] = {
             "question": "Which retrieval strategy ranks gold evidence highest in a shared un-filtered corpus (K=5)?",
-            "provenance": "real_embedding_and_reranker_evaluation",
+            "provenance": "sparse_only" if not shared_corpus_data.get("embedding_metadata") else "retrieval_evaluation",
             "is_simulation": False,
             "conclusion": (
                 f"Across N={shared_corpus_data.get('corpus_metadata', {}).get('query_count', 0)} held-out queries "
                 f"and {shared_corpus_data.get('corpus_metadata', {}).get('chunk_count', 0)} shared chunks without question_id filtering: "
-                f"highest Recall@5 was {best_recall_row['strategy_name']} ({best_recall_row['recall_at_k']:.4f}), "
+                f"among the {len(k5_rows)} evaluated strategies, highest Recall@5 was {best_recall_row['strategy_name']} ({best_recall_row['recall_at_k']:.4f}), "
                 f"while highest MRR@5 was {best_mrr_row['strategy_name']} ({best_mrr_row['mrr_at_k']:.4f})."
                 if best_recall_row and best_mrr_row
                 else "Shared-corpus retrieval results loaded."
@@ -330,9 +332,9 @@ async def get_research_findings():
         "is_simulation": False,
         "status": "completed" if real_llm_completed else "unavailable",
         "conclusion": (
-            f"Completed strict real-LLM run across {real_llm_data.get('total_questions_evaluated', 0)} questions."
+            f"Completed LLM run across {real_llm_data.get('total_questions_evaluated', 0)} questions."
             if real_llm_completed
-            else "No completed live external-LLM benchmark is present (configure GROQ_API_KEY, OPENAI_API_KEY, or a local Ollama model and run run_real_experiment.py --strict)."
+            else "Run run_real_experiment.py --strict with a local or hosted model to generate a comparison."
         ),
     }
 

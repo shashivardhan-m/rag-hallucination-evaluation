@@ -287,7 +287,7 @@ def test_experiment_cache_invalidates_on_max_tokens_context_and_model(tmp_path):
         max_tokens=256,
         strict=False,
     )
-    raw_file = out_dir / "real_benchmark_raw.jsonl"
+    raw_file = out_dir / "simulation_benchmark_raw.jsonl"
     row1 = json.loads(raw_file.read_text(encoding="utf-8").strip())
     assert s1["status"] == "completed"
     assert row1["config_hash"] == s1["config_hash"]
@@ -684,9 +684,11 @@ def test_run_real_experiment_prevents_accidental_simulation(tmp_path):
         "--n-bootstraps", "10",
         "--no-cache",
     ])
-    summary = json.loads((out_dir / "real_benchmark_summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((out_dir / "simulation_benchmark_summary.json").read_text(encoding="utf-8"))
     assert summary["status"] == "completed"
     assert summary["fallback_status"]["llm_is_simulation"] is True
+    assert summary["retrieval_scope"] == "shared_corpus"
+    assert not (out_dir / "real_benchmark_summary.json").exists()
 
 
 def test_validate_judge_defaults_to_strict_nli_and_stops_on_failure(tmp_path, monkeypatch, isolated_singletons):
@@ -750,7 +752,7 @@ def test_cache_invalidates_on_prompt_retrieval_pipeline_and_experiment_versions(
     )
     halu_file.write_text("[]", encoding="utf-8")
 
-    raw_file = out_dir / "real_benchmark_raw.jsonl"
+    raw_file = out_dir / "simulation_benchmark_raw.jsonl"
     base_summary = run_real_experiment.run_experiment_suite(
         ragtruth_path=rag_file,
         halueval_path=halu_file,
@@ -886,7 +888,7 @@ def test_balanced_seeded_dataset_sampling_includes_both_datasets(tmp_path):
     assert summary["evaluated_benchmarks"] == ["RAGTruth", "HaluEval"]
     assert summary["dataset_selection"]["selected_counts"] == {"RAGTruth": 3, "HaluEval": 3}
     assert summary["experiment_config"]["dataset_selection"]["selected_counts"] == {"RAGTruth": 3, "HaluEval": 3}
-    raw_rows = [json.loads(l) for l in (out_dir / "real_benchmark_raw.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    raw_rows = [json.loads(l) for l in (out_dir / "simulation_benchmark_raw.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     assert len(raw_rows) == 6
     assert {r["benchmark"] for r in raw_rows} == {"RAGTruth", "HaluEval"}
 
@@ -1002,7 +1004,7 @@ def test_portable_repo_relative_report_paths(tmp_path):
     outside_file = tmp_path / "local.json"
     assert to_repo_relative_path(outside_file, repo_root=repo_root) == str(outside_file)
 
-    val_report = json.loads((BACKEND_ROOT / "data" / "benchmarks" / "judge_validation_report.json").read_text(encoding="utf-8"))
+    val_report = json.loads((BACKEND_ROOT / "data" / "benchmarks" / "judge_validation_report_legacy25.json").read_text(encoding="utf-8"))
     assert not str(val_report["benchmark_file"]).startswith("/")
     assert all(not str(p).startswith("/") for p in val_report["overlap_check"]["checked_test_files"])
 

@@ -1,12 +1,13 @@
 """FastAPI application entry point, lifecycle management, CORS, and routing."""
 
 import logging
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.security import HTTPBasic
 
 from app.api import (
     analytics,
@@ -49,7 +50,7 @@ async def lifespan(app: FastAPI):
     # 2. Initialize database schema
     try:
         init_db()
-        logger.info("Database initialized successfully at %s", settings.DATABASE_URL)
+        logger.info("Database initialized successfully.")
     except Exception as e:
         logger.error("Failed to initialize database: %s", str(e))
 
@@ -88,7 +89,7 @@ app = FastAPI(
 )
 
 # CORS Middleware
-origins = settings.CORS_ORIGINS if settings.CORS_ORIGINS else ["*"]
+origins = settings.CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -107,8 +108,7 @@ async def global_exception_handler(request: Request, exc: Exception):
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
             "error": "Internal Server Error",
-            "detail": str(exc),
-            "type": type(exc).__name__,
+            "detail": "Request failed. Check server logs.",
             "path": str(request.url.path),
         },
     )
@@ -125,13 +125,44 @@ app.include_router(analytics.router, prefix=api_prefix)
 app.include_router(reports.router, prefix=api_prefix)
 app.include_router(settings_api.router, prefix=api_prefix)
 
-# Mount static uploads directory if exists
-uploads_path = Path(settings.UPLOADS_PATH)
-uploads_path.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(uploads_path)), name="uploads")
+# Uploads are private files. Only authenticated API routes expose document data.
+basic = HTTPBasic(auto_error=False)
+
+
+@app.middleware("http")
+async def protect_workspace(request: Request, call_next):
+    """One trusted operator per deployment. Apply the same boundary to every data path."""
+    if request.url.path == "/health":
+        return await call_next(request)
+    origin = request.headers.get("origin")
+    if origin and origin not in settings.CORS_ORIGINS and origin != str(request.base_url).rstrip("/"):
+        return JSONResponse({"detail": "Origin denied"}, status_code=403)
+    if request.method == "OPTIONS" and origin and "access-control-request-method" in request.headers:
+        return await call_next(request)
+    password = settings.WORKSPACE_PASSWORD
+    if password.strip():
+        try:
+            credentials = await basic(request)
+        except HTTPException:
+            credentials = None
+        if not (credentials and credentials.username == "researcher" and
+                secrets.compare_digest(credentials.password.encode(), password.encode())):
+            return JSONResponse({"detail": "Workspace sign-in required"}, status_code=401,
+                                headers={"WWW-Authenticate": 'Basic realm="RAG workspace"'})
+    elif not (settings.LOCAL_DEVELOPMENT and request.client
+              and request.client.host in {"127.0.0.1", "::1"}
+              and request.url.hostname in {"localhost", "127.0.0.1", "::1"}):
+        return JSONResponse({"detail": "Workspace access disabled"}, status_code=403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/health", tags=["Health"])
+async def liveness():
+    return {"status": "healthy"}
+
+
 @app.get("/api/health", tags=["Health"])
 async def health_check():
     """Service health and component status check."""

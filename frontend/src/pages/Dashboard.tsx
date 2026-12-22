@@ -45,14 +45,19 @@ export const Dashboard: React.FC = () => {
       }
 
       if (tsData.status === 'fulfilled') {
-        setTimeSeries(tsData.value?.points || []);
+        setTimeSeries(tsData.value);
       }
 
       if (sessionsData.status === 'fulfilled') {
-        setRecentSessions(sessionsData.value?.sessions || []);
+        setRecentSessions(sessionsData.value);
       }
 
-      setLastRefreshed(new Date().toLocaleTimeString());
+      const failure = [sumData, tsData, sessionsData].find(result => result.status === 'rejected');
+      if (failure?.status === 'rejected') {
+        setError(getErrorMessage(failure.reason));
+      } else {
+        setLastRefreshed(new Date().toLocaleTimeString());
+      }
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -315,11 +320,6 @@ export const Dashboard: React.FC = () => {
                 key: 'faithfulness',
                 color: 'var(--color-accent-primary)',
                 label: 'Faithfulness',
-              },
-              {
-                key: 'answer_relevance',
-                color: 'var(--color-teal)',
-                label: 'Relevance',
               },
             ]}
             height={260}

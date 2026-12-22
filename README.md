@@ -1,106 +1,67 @@
-# RAG Hallucination Evaluation Platform
+# RAG hallucination evaluation
 
-A full-stack, reproducible research framework for evaluating retrieval quality and factual faithfulness in Retrieval-Augmented Generation (RAG) relative to closed-book LLM generation, featuring shared-corpus retrieval benchmarking, claim-level NLI verification, fail-closed inference guarantees, and paired statistical hypothesis testing.
+Compare closed-book answers with retrieval-augmented answers. The evaluator checks every answer against the same gold evidence. For RAG answers it also scores agreement with the passages the generator actually saw.
 
-> **Documentation Index:**  
-> [`AUDIT_REPORT.md`](AUDIT_REPORT.md) (full engineering & scientific audit) · [`METHODOLOGY.md`](METHODOLOGY.md) (pipeline, metrics, 3-way split protocol, statistical tests) · [`EXPERIMENT_RESULTS.md`](EXPERIMENT_RESULTS.md) (verified outputs & provenance) · [`LIMITATIONS.md`](LIMITATIONS.md) (known caveats & scope constraints)
+[Results and evidence](EXPERIMENT_RESULTS.md) · [Methodology](METHODOLOGY.md) · [Limitations](LIMITATIONS.md) · [Benchmark runs](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/workflows/benchmark.yml)
 
----
+## What changed
 
-## 1. Current Project Status & Scientific Integrity Separation
+- The dashboard consumes the arrays returned by the API client. CI runs the TypeScript compiler and Vite on every push to main and every pull request to main.
+- Uploaded files are private. One deployment serves one trusted workspace. Settings changes are validated as a group.
+- The experiment runner uses shared retrieval by default, even in a small generation sample. Both retrieval modes use a separate index so experiments cannot clear the live document store.
+- The retrieval benchmark includes 2,000 sourced passages for 250 questions. The new BM25 baseline measured **85.07% Recall@5**.
+- The judge holdout has 100 human-labelled responses drawn from new question groups. The earlier 88% figure reused questions from previous evaluations.
+- Simulation runs write separate files. The benchmark workflow checks the raw evidence before uploading its results.
 
-| Stream | Status | Provenance & Evidence |
-|---|---|---|
-| **Core RAG & Evaluation Platform** | **Implemented & Tested** | FastAPI backend, React/TypeScript UI, FAISS `IndexFlatIP` + `BM25Okapi` + `ms-marco-MiniLM-L-6-v2` reranking + `nli-deberta-v3-small` judge (`pytest backend/tests/ -m "not paid_api"`, `vite build`, `tsc -b`, `oxlint`) |
-| **Shared-Corpus Retrieval Benchmark** | **Completed (Real Models)** | `N = 250` held-out queries (`450` sourced chunks, `query_id_filtering = false`) with real `BAAI/bge-base-en-v1.5`, `BM25Okapi`, and `ms-marco-MiniLM-L-6-v2` ([`shared_corpus_retrieval_results.json`](backend/data/experiments/shared_corpus_retrieval_results.json)) |
-| **NLI Judge Validation (3-Way Disjoint)** | **Completed (Real NLI Model)** | Calibrated strictly on `ragtruth_calibration_real.json` (`N=25`); independently validated on `ragtruth_judge_validation_real.json` (`N=25`): **88.0% Accuracy**, **0.880 Macro F1**, **$\kappa = 0.760$** ([`judge_validation_report.json`](backend/data/benchmarks/judge_validation_report.json)) |
-| **End-to-End External-LLM Comparison** | **Pending Provider Credentials / Pull Model** | Harness supports fair 5-way comparison + `K=1,3` ablations (`run_real_experiment.py --strict`); blocked locally because `GROQ_API_KEY`, `OPENAI_API_KEY`, and pulled Ollama models are absent. Never backfilled with simulation |
-| **Offline Simulation Archive** | **Archived (`is_simulation = true`)** | Synthetic/template runs (`run_benchmark.py`, historical `benchmark_summary.json`, `comprehensive_research_summary.json`) kept solely for CI/harness verification—**not empirical LLM evidence** |
+## Local setup
 
----
-
-## 2. Summary of Verified Non-LLM Empirical Results
-
-### Shared-Corpus Retrieval (`query_id_filtering = false`, $N = 250$ Held-Out Queries, $K = 5$)
-
-| Strategy | Recall@5 (95% CI) | Precision@5 | MRR@5 | nDCG@5 | HitRate@5 | Avg Latency |
-|---|---:|---:|---:|---:|---:|---:|
-| **BM25 Sparse Retrieval** | 0.8853 `[0.853, 0.920]` | 0.3024 | 0.9214 | 0.8781 | 0.9600 | 26.23 ms |
-| **Dense Retrieval (`BAAI/bge-base-en-v1.5`)** | **0.9907** `[0.979, 0.999]` | **0.3560** | 0.9940 | **0.9895** | 0.9960 | 79.66 ms |
-| **Weighted Hybrid (`bm25_weight=0.35`)** | 0.9747 `[0.959, 0.988]` | 0.3448 | 0.9833 | 0.9687 | 0.9960 | 98.45 ms |
-| **Hybrid + Cross-Encoder Rerank** | 0.9840 `[0.973, 0.992]` | 0.3504 | **1.0000** | 0.9877 | **1.0000** | 360.08 ms |
-
-### NLI Faithfulness Judge Validation (`cross-encoder/nli-deberta-v3-small`)
-
-- **Pre-fix baseline (`judge_validation_report_baseline.json`, $N=50$):** Accuracy `56.0%`, Macro F1 `0.454`, $\kappa = 0.120$ `[-0.155, 0.395]`.
-- **Independent 3-way post-fix validation (`judge_validation_report.json`, $N=25$ held out from `N=25` calibration split):** Threshold calibrated at `0.70` -> **Accuracy `88.0%` `[70.04%, 95.83%]`**, **Macro F1 `0.880` `[0.7243, 1.000]`**, **Cohen's $\kappa = 0.760$ `[0.506, 1.000]`** (`TN=11, FP=1, FN=2, TP=11`), zero ID/question overlap across calibration, validation, and held-out test files (`sources.json`).
-
-See [`EXPERIMENT_RESULTS.md`](EXPERIMENT_RESULTS.md) for complete tables ($K=1,3,5$), per-class precision/recall, uncertainty counts, and exact commands.
-
----
-
-## 3. Architecture & Implemented Pipelines
-
-- **Backend (`backend/app/`):** FastAPI application providing document ingestion (`/api/documents`), retrieval search (`/api/retrieval`), real-inference QA (`/api/qa`), NLI evaluation (`/api/evaluation`), automated ablations (`/api/experiments`), analytics (`/api/analytics`), runtime settings (`/api/settings`), and live provenance-aware markdown/CSV/JSON exports (`/api/reports`).
-- **Frontend (`frontend/src/`):** React 19 + TypeScript + Vite interactive UI with Document Manager, QA Playground, Evidence Panel, Claim-Level Evaluator, Experiment Lab, Analytics, and Settings.
-- **Fair Multi-Condition Experiment Runner (`backend/scripts/run_real_experiment.py`):** Evaluates `unaugmented_baseline`, `dense_rag_k1`, `dense_rag_k3`, `dense_rag_k5`, `bm25_rag_k5`, `hybrid_rag_k5`, and `hybrid_reranker_k5` with `--retrieval-scope isolated|shared_corpus`, deterministic `temperature = 0.0`, config-hashed caching, token/cost/latency tracking, clustered bootstrap 95% CIs, exact/continuity-corrected two-argument `mcnemar_test(y_baseline, y_treatment)`, and Holm-Bonferroni correction. Independently reports **Gold-Evidence Factual Support** (common gold basis across closed-book and RAG), **Retrieved-Context Faithfulness** (exact retrieved chunks for RAG; `N/A` for closed-book; no gold substitution on empty retrieval), **Retrieval Relevance**, and **Answer Correctness** (see [`METHODOLOGY.md`](METHODOLOGY.md)).
-
----
-
-## 4. Quick Start & Reproducible Workflows
-
-### Backend Setup & Verification
+Use Python 3.11 or 3.12 and Node.js 24. The first model run downloads weights. The local LLM path needs no paid API key.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-
-# Run full offline test suite (no paid external API keys required)
+python3 -m venv backend/venv
+source backend/venv/bin/activate
+python -m pip install --upgrade pip
+# Linux CPU example
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r backend/requirements.txt
+(cd frontend && npm ci && npm run build)
 make test
-```
-
-### Benchmark Dataset Preparation, Shared-Corpus Retrieval, and NLI Validation
-
-```bash
-# 1. Regenerate disjoint 3-way RAGTruth splits (cal=25, val=25, test=100) + HaluEval QA (150)
-#    (Requires local ragtruth_processed_test.parquet & halueval_qa_data.json; pre-generated splits are already committed)
-python3 backend/scripts/prepare_real_benchmarks.py
-
-# 2. Validate NLI judge with separate calibration + independent validation
-make validate
-
-# 3. Run shared-corpus retrieval evaluation across BM25, Dense, Hybrid, and Hybrid+Rerank
-make evaluate-shared-corpus
-```
-
-### Running the Full External-LLM Experiment
-
-Configure `GROQ_API_KEY`, `OPENAI_API_KEY`, or pull an Ollama model, then run:
-
-```bash
-make benchmark-real REAL_BACKEND=groq REAL_MODEL=llama3-8b-8192 REAL_MAX_ITEMS=60 REAL_SEED=42
-```
-
-For shared-corpus end-to-end LLM comparison:
-
-```bash
-python3 backend/scripts/run_real_experiment.py \
-  --backend groq --model llama3-8b-8192 \
-  --max-items 60 --retrieval-scope shared_corpus --strict
-```
-
-### Launching Full Stack UI & Backend Locally
-
-```bash
 ./start.sh
 ```
 
-- Frontend UI: `http://localhost:5173`
-- Backend API Docs: `http://localhost:8000/docs`
+Open [the dashboard](http://localhost:5173) or [the API documentation](http://127.0.0.1:8000/docs). The startup script enables loopback development access. A configured password takes precedence.
 
----
+## Private deployment
 
-## 5. License
+The backend denies workspace requests by default. Set `WORKSPACE_PASSWORD` to a unique secret in the server environment. Keep `LOCAL_DEVELOPMENT=false` and use the HTTP Basic username `researcher`. Serve the compiled frontend and API on the same HTTPS origin. Restrict `CORS_ORIGINS` to the deployed origin. Only the minimal `/health` endpoint is public. Never serve the uploads directory or run the development proxy publicly.
 
-Distributed under the MIT License.
+A password grants full access to that workspace. Use separate service instances and separate database, upload, index and experiment storage for different users. The app has no per-user accounts within an instance.
+
+## Reproduce the measurements
+
+Run from the repository root with the virtual environment active. The prepared inputs are included.
+
+```bash
+make validate
+python backend/scripts/evaluate_shared_corpus.py --bm25-only
+make evaluate-shared-corpus
+python backend/scripts/run_real_experiment.py \
+  --backend huggingface --model HuggingFaceTB/SmolLM2-135M-Instruct \
+  --max-items 60 --seed 42 --max-tokens 96 --strict --no-cache
+```
+
+The last command runs seven conditions on a balanced sample of 60 questions. Remove `--max-items 60` to use all 250. The generation corpus contains the original 450 passages. The retrieval-only sweep adds 1,550 HaluEval passages. Use `--retrieval-scope isolated` only to diagnose behavior with question-specific evidence.
+
+The **Benchmark evidence** workflow runs the judge, four retrieval strategies and real generation on changes to benchmark inputs or on manual dispatch. It publishes each verified result as a separate artifact. The regular CI job also tests the simulation harness.
+
+For a smaller reranking budget use the Playground selector or set `rerank_multiplier` to 1, 2 or 3 in a search or QA request. At K=5 these limits score 5, 10 or 15 candidates respectively. The benchmark default is 3.
+
+## Source data
+
+[Extension provenance](backend/data/benchmarks/extension_sources.json) records source hashes, class balance and overlap with earlier runs. To regenerate the extension, obtain the processed RAGTruth [train](https://huggingface.co/datasets/wandb/RAGTruth-processed/resolve/main/data/train-00000-of-00001.parquet) and [test](https://huggingface.co/datasets/wandb/RAGTruth-processed/resolve/main/data/test-00000-of-00001.parquet) files and [HaluEval QA](https://raw.githubusercontent.com/RUCAIBox/HaluEval/main/data/qa_data.json).
+
+```bash
+python backend/scripts/prepare_extension.py --train train.parquet --test test.parquet --halu qa_data.json
+```
+
+The dataset preparation script checks hashes before writing files. The older `prepare_real_benchmarks.py` regenerates the original splits only. Source datasets and model weights retain their respective terms. See [LICENSE](LICENSE) for the project code.

@@ -268,6 +268,8 @@ def main() -> None:
         test_size=args.test_size,
         seed=args.seed,
     )
+    if (len(rag_items), len(rag_cal), len(rag_judge)) != (args.test_size, args.cal_size, args.val_size):
+        raise ValueError("Not enough unique QA groups for requested split sizes. Use prepare_extension.py for fresh validation.")
     rag_path = BENCH_DIR / "ragtruth_qa_real.json"
     with open(rag_path, "w", encoding="utf-8") as f:
         json.dump(rag_items, f, indent=2, ensure_ascii=False)
@@ -287,7 +289,7 @@ def main() -> None:
     n_hall = sum(1 for j in rag_judge if j["human_ground_truth"] == 0)
     n_faith = sum(1 for j in rag_judge if j["human_ground_truth"] == 1)
     n_total = len(rag_judge)
-    print(f"Wrote {n_total} independent RAGTruth human-labelled validation items -> {judge_path}")
+    print(f"Wrote {n_total} historical RAGTruth human-labelled validation items -> {judge_path}")
     print(f"  Validation faithful: {n_faith} | hallucinated: {n_hall}")
 
     hue_items = load_halueval_qa(max_items=args.halueval_size, seed=args.seed)
@@ -321,14 +323,14 @@ def main() -> None:
             "file": "data/test-00000-of-00001.parquet",
             "source_sha256": _file_sha256(RAGTRUTH_PARQUET),
             "split_provenance": (
-                "The calibration, independent judge_validation, and held_out_test subsets are separately sampled "
+                "The calibration, historical judge_validation, and held_out_test subsets are separately sampled "
                 "from the same official RAGTruth source test file (data/test-00000-of-00001.parquet) "
                 "using seeded disjoint question-group partitioning; they are not separate official dataset splits."
             ),
             "filtering": "task_type == 'QA' and quality == 'good'; grouped by normalized question before seeded disjoint sampling",
             "description": (
                 "Expert-annotated RAG hallucination benchmark from which disjoint calibration, "
-                "independent judge_validation, and held_out_test subsets are separately sampled."
+                "historical judge_validation, and held_out_test subsets are separately sampled."
             ),
             "calibration_count": len(rag_cal),
             "calibration_class_distribution": {

@@ -32,6 +32,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Evaluate retrieval strategies over a shared multi-question corpus.")
     parser.add_argument("--ragtruth", type=str, default=str(BENCHMARK_DIR / "ragtruth_qa_real.json"))
     parser.add_argument("--halueval", type=str, default=str(BENCHMARK_DIR / "halueval_qa_real.json"))
+    parser.add_argument("--distractors", type=Path, default=BENCHMARK_DIR / "halueval_distractors.json")
+    parser.add_argument("--bm25-only", action="store_true", help="Run just the sparse baseline without loading neural models.")
+    parser.add_argument("--original-pool", action="store_true", help="Exclude extra HaluEval passages.")
     parser.add_argument("--outdir", type=str, default=str(EXPERIMENTS_DIR))
     parser.add_argument("--k-values", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--max-queries", type=int, default=None)
@@ -48,25 +51,29 @@ def main(argv: list[str] | None = None) -> None:
     for val_name in (
         "ragtruth_calibration_real.json",
         "ragtruth_judge_validation_real.json",
+        "ragtruth_judge_fresh.json",
         "judge_validation_100.json",
     ):
         exclusion_items.extend(_load_json(BENCHMARK_DIR / val_name))
 
     corpus_bench = build_shared_corpus_benchmark(
         benchmark_items=all_items,
+        sourced_distractors=[] if args.original_pool else json.loads(args.distractors.read_text(encoding="utf8")),
         exclusion_items=exclusion_items,
         seed=args.seed,
         max_queries=args.max_queries,
     )
     out_dir = Path(args.outdir)
+    prefix = "shared_corpus_bm25" if args.bm25_only else "shared_corpus_retrieval"
     summary = evaluate_shared_corpus_retrieval(
+        bm25_only=args.bm25_only,
         corpus_benchmark=corpus_bench,
         k_values=args.k_values,
         strict=not args.non_strict,
         n_bootstraps=args.n_bootstraps,
         seed=args.seed,
-        raw_output_path=out_dir / "shared_corpus_retrieval_raw.jsonl",
-        summary_output_path=out_dir / "shared_corpus_retrieval_results.json",
+        raw_output_path=out_dir / f"{prefix}_raw.jsonl",
+        summary_output_path=out_dir / f"{prefix}_results.json",
     )
 
     meta = summary["corpus_metadata"]
@@ -85,7 +92,7 @@ def main(argv: list[str] | None = None) -> None:
             f"{r['precision_at_k']:.4f} | {r['mrr_at_k']:.4f} | {r['ndcg_at_k']:.4f} | "
             f"{r['hit_rate_at_k']:.4f} | {r['avg_latency_ms']:.2f} |"
         )
-    print(f"\nSaved summary -> {out_dir / 'shared_corpus_retrieval_results.json'}")
+    print(f"\nSaved summary -> {out_dir / (prefix + '_results.json')}")
 
 
 if __name__ == "__main__":

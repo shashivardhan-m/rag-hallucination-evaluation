@@ -24,7 +24,9 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "RAG Hallucination Evaluator"
     DEBUG: bool = False
-    CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+    WORKSPACE_PASSWORD: str = ""
+    LOCAL_DEVELOPMENT: bool = False
+    CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]
 
     # LLM Provider credentials & endpoints
     GROQ_API_KEY: str = ""

@@ -11,7 +11,7 @@ Conditions (temperature=0.0, deterministic, shared bge-base-en-v1.5 embeddings):
   7. Hybrid RAG + XEnc (K=5)                      -> answer_with_rag(top_k=5, mode=hybrid,
                                                     use_reranking=True)
 
-Outputs: real_benchmark_raw.jsonl + real_benchmark_summary.json
+Outputs: separate real_benchmark and simulation_benchmark raw/summary files
 with bootstrap CIs, McNemar paired tests, Holm-Bonferroni FWER correction.
 """
 from __future__ import annotations
@@ -37,10 +37,10 @@ import app.core.retriever as retriever_mod
 from app.core.embeddings import get_embedding_manager
 from app.core.evaluator import get_evaluator
 from app.core.llm_client import LLMProviderError
-from app.core.rag_pipeline import RAGPipeline, get_rag_pipeline
+from app.core.rag_pipeline import RAGPipeline
 from app.core.reranker import get_reranker
 from app.core.retriever import Retriever
-from app.core.vector_store import FAISSVectorStore, get_vector_store
+from app.core.vector_store import FAISSVectorStore
 from app.utils.statistical_tests import (
     holm_bonferroni_correction,
     mcnemar_test,
@@ -51,7 +51,7 @@ from app.utils.text_utils import to_repo_relative_path
 EXPERIMENTS_DIR = backend_root / "data" / "experiments"
 BENCHMARK_DIR = backend_root / "data" / "benchmarks"
 
-EXPERIMENT_IMPLEMENTATION_VERSION = "1.1.0"
+EXPERIMENT_IMPLEMENTATION_VERSION = "2.0.0"
 FAITHFUL_THRESHOLD = get_settings().FAITHFULNESS_THRESHOLD
 _SIMULATION_BACKENDS = ("simulation", "benchmark_simulation", "mock")
 
@@ -164,7 +164,7 @@ class DiskCache:
         evaluator_metadata: Dict[str, Any],
         faithful_threshold: float,
         component_versions: Optional[Dict[str, str]] = None,
-        retrieval_scope: str = "isolated",
+        retrieval_scope: str = "shared_corpus",
     ) -> str:
         cond_key, _cond_name, top_k, retrieval_mode, use_reranking = condition
         bm25_w = get_settings().DEFAULT_BM25_WEIGHT if retrieval_mode == "hybrid" else 0.0
@@ -428,7 +428,7 @@ def initialize_knowledge_base(
     vector_store: Optional[FAISSVectorStore] = None,
 ) -> Dict[str, Any]:
     """Index benchmark gold-context passages into the vector store with question_id metadata."""
-    store = vector_store if vector_store is not None else get_vector_store()
+    store = vector_store if vector_store is not None else FAISSVectorStore.create_isolated()
     store.clear()
     embedding_manager = get_embedding_manager(strict_mode=strict)
     embedding_metadata = embedding_manager.get_metadata(ensure_loaded=True, strict=strict)
@@ -457,6 +457,7 @@ def initialize_knowledge_base(
         print("WARNING: no context chunks to index; RAG conditions will retrieve nothing.")
         return embedding_metadata
     texts = [c["content"] for c in chunks]
+    print(f"Indexing {len(texts)} passages...", flush=True)
     embeddings = embedding_manager.get_embeddings(texts, strict=strict)
     store.add_chunks(chunks, embeddings, document_id="benchmark_corpus")
     print(
@@ -480,7 +481,7 @@ def run_condition(
     reranker_metadata: Optional[Dict[str, Any]] = None,
     evaluator_metadata: Optional[Dict[str, Any]] = None,
     faithful_threshold: Optional[float] = None,
-    question_isolation: bool = True,
+    question_isolation: bool = False,
 ) -> dict[str, Any]:
     """Run a single retrieval condition for one question and record full experiment metadata."""
     key, name, top_k, mode, rerank = condition
@@ -658,7 +659,7 @@ def run_experiment_suite(
     use_cache: bool = True,
     max_tokens: int = 256,
     strict: Optional[bool] = None,
-    retrieval_scope: str = "isolated",
+    retrieval_scope: str = "shared_corpus",
     conditions: Optional[list[tuple[str, str, int, str, bool]]] = None,
 ) -> dict[str, Any]:
     """Execute the full closed-book vs RAG evaluation on real benchmark data."""
@@ -674,8 +675,9 @@ def run_experiment_suite(
     active_conditions = conditions if conditions is not None else CONDITIONS
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    out_summary_file = output_dir / "real_benchmark_summary.json"
-    raw_file = output_dir / "real_benchmark_raw.jsonl"
+    prefix = "simulation_benchmark" if is_sim_backend else "real_benchmark"
+    out_summary_file = output_dir / f"{prefix}_summary.json"
+    raw_file = output_dir / f"{prefix}_raw.jsonl"
 
     experiment_config_hash = "uninitialized"
     controlled_settings: Dict[str, Any] = {
@@ -730,8 +732,14 @@ def run_experiment_suite(
             "sampling": dataset_selection,
         })
 
-        active_store = FAISSVectorStore.create_isolated() if scope_norm == "shared_corpus" else None
-        embedding_metadata = initialize_knowledge_base(items, strict=effective_strict, vector_store=active_store)
+        # Sampling controls generation cost. Do not shrink the shared search pool along with it.
+        corpus = items if question_isolation else (
+            _load_single_benchmark(ragtruth_path, "RAGTruth") +
+            _load_single_benchmark(halueval_path, "HaluEval")
+        )
+        active_store = FAISSVectorStore.create_isolated()
+        embedding_metadata = initialize_knowledge_base(corpus, strict=effective_strict, vector_store=active_store)
+        indexed_passages = len(active_store.get_all_chunks())
 
         reranker = get_reranker(strict_mode=effective_strict)
         reranker_metadata = reranker.get_metadata(ensure_loaded=True, strict=effective_strict)
@@ -739,18 +747,11 @@ def run_experiment_suite(
         evaluator = get_evaluator(strict_mode=effective_strict)
         evaluator_metadata = evaluator.get_metadata(ensure_loaded=True, strict=effective_strict)
 
-        if scope_norm == "shared_corpus":
-            shared_retriever = Retriever(
-                vector_store=active_store,
-                embedding_manager=get_embedding_manager(strict_mode=effective_strict),
-                reranker=reranker,
-            )
-            rag_pipeline = RAGPipeline(
-                retriever=shared_retriever,
-                embedding_manager=get_embedding_manager(strict_mode=effective_strict),
-            )
-        else:
-            rag_pipeline = get_rag_pipeline()
+        manager = get_embedding_manager(strict_mode=effective_strict)
+        rag_pipeline = RAGPipeline(
+            retriever=Retriever(vector_store=active_store, embedding_manager=manager, reranker=reranker),
+            embedding_manager=manager,
+        )
         model_config = {
             "backend": backend_norm,
             "model": model,
@@ -823,7 +824,7 @@ def run_experiment_suite(
 
         print("\n" + "=" * 75)
         print(
-            f"REAL-MODEL RAG HALLUCINATION EVALUATION (N = {len(items)} questions: "
+            f"{'SIMULATION' if is_sim_backend else 'REAL-MODEL'} RAG HALLUCINATION EVALUATION (N = {len(items)} questions: "
             f"RAGTruth={dataset_selection['selected_counts']['RAGTruth']}, "
             f"HaluEval={dataset_selection['selected_counts']['HaluEval']}, seed={seed})"
         )
@@ -980,8 +981,9 @@ def run_experiment_suite(
                     )
                     + "\n"
                 )
+                raw_handle.flush()
                 processed_count += 1
-                if (idx + 1) % 25 == 0:
+                if len(items) <= 25 or (idx + 1) % 25 == 0:
                     print(f"  Processed {idx + 1}/{len(items)} questions...")
 
         print(f"Logged {len(items)} raw evaluation trials to: {raw_file}")
@@ -1146,6 +1148,7 @@ def run_experiment_suite(
                 to_repo_relative_path(ragtruth_path),
                 to_repo_relative_path(halueval_path),
             ],
+            "indexed_passages": indexed_passages,
             "total_questions_evaluated": len(items),
             "controlled_settings": controlled_settings,
             "statistical_methods": {
@@ -1224,7 +1227,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser.add_argument(
         "--retrieval-scope",
         type=str,
-        default="isolated",
+        default="shared_corpus",
         choices=["isolated", "shared_corpus"],
         help="Whether RAG retrieval filters by question_id ('isolated') or searches the full corpus ('shared_corpus').",
     )

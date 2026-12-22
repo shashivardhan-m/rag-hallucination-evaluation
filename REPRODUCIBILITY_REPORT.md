@@ -1,3 +1,5 @@
+> **Historical document.** This describes a previous version. See [current results](EXPERIMENT_RESULTS.md) for the overlap audit, expanded benchmark and limitations.
+
 # Reproducibility & Technical Audit Report
 
 **Repository:** `rag-hallucination-evaluation` (`https://github.com/shashivardhan-m/rag-hallucination-evaluation.git`)  
@@ -31,7 +33,7 @@
 | 5 | `cd backend && python3 -m pytest tests/ -v -m "not paid_api"` *(baseline)* | `0` | `78 passed in 122.89s (0:02:02)` |
 | 6 | `cd backend && python3 -m pytest tests/ -v -m "not paid_api"` *(post-fix)* | `0` | `79 passed in 116.06s (0:01:56)` (includes new regression test `test_unsupported_claim_rate_and_simulation_session_tagging`) |
 | 7 | Ephemeral `uvicorn app.main:app` (isolated scratch DB/FAISS/uploads) + `python3 tests/integration_test.py` | `0` | `27/27 checks passed` (Health, Upload 22 chunks, List, Retrieval score `0.7587`, Fail-closed Q&A `HTTP 503`, Explicit simulation Q&A `HTTP 200`, Evaluation 20 metrics, Metric defs, Analytics, CSV/JSON export, Delete) |
-| 8 | `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 backend/scripts/validate_judge.py --strict --calibrate` | `0` | Reproduced `judge_validation_report.json` with **0 byte diff** vs `HEAD`: Calibrated threshold `0.70` on `ragtruth_calibration_real.json` (`N=25`); validated on `ragtruth_judge_validation_real.json` (`N=25`): **Accuracy `88.0%` (`22/25`)**, **Macro F1 `0.880`**, **Cohen's $\kappa = 0.760$ `[0.506, 1.000]`**, `TN=11, FP=1, FN=2, TP=11` |
+| 8 | `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 backend/scripts/validate_judge.py --strict --calibrate` | `0` | Reproduced `judge_validation_report_legacy25.json` with **0 byte diff** vs `HEAD`: Calibrated threshold `0.70` on `ragtruth_calibration_real.json` (`N=25`); validated on `ragtruth_judge_validation_real.json` (`N=25`): **Accuracy `88.0%` (`22/25`)**, **Macro F1 `0.880`**, **Cohen's $\kappa = 0.760$ `[0.506, 1.000]`**, `TN=11, FP=1, FN=2, TP=11` |
 | 9 | `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 backend/scripts/evaluate_shared_corpus.py` | `0` | Reproduced all IR metrics, CIs, McNemar $p$-values, and Holm-Bonferroni adjusted $p$-values identically across all 250 queries (`0` non-latency diffs in `shared_corpus_retrieval_raw.jsonl`); restored committed baseline files afterward so latency citations in docs stay aligned |
 | 10 | `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 backend/scripts/run_benchmark.py --outdir .../scratch/sim_check` | `0` | Simulation archive harness verified (`N=300`, `is_simulation=True`): Baseline `20.0%` -> Dense `K=5` `54.0%` -> Hybrid `K=5` `54.3%` -> Hybrid+Rerank `K=5` `54.6%` |
 | 11 | `python3 backend/scripts/run_real_experiment.py --backend groq --model llama3-8b-8192 --max-items 2 --retrieval-scope shared_corpus --strict --outdir .../scratch/real_blocked_check` | `1` | Fail-closed as required: `LLMProviderError: [groq/llama3-8b-8192] missing_credentials: GROQ_API_KEY is not configured for Groq backend.` |
@@ -108,7 +110,7 @@ Recalculated from `detailed_evaluations` and reproduced live with `validate_judg
 |---|---:|---:|---|---:|---:|---:|
 | `judge_validation_report_baseline.json` *(historical pre-fix)* | 50 | `0.70` | `25 / 0 / 22 / 3` | `56.0%` | `0.454` | `0.120` |
 | `judge_validation_report_v2_50item.json` *(historical 50-item)* | 50 | `0.70` | `22 / 3 / 3 / 22` | `88.0%` | `0.880` | `0.760` |
-| `judge_validation_report.json` *(3-way disjoint, reproduced live)* | **25** | **`0.70`** *(cal `N=25`)* | **`11 / 1 / 2 / 11`** | **`88.0%`** | **`0.880`** | **`0.760`** |
+| `judge_validation_report_legacy25.json` *(3-way disjoint, reproduced live)* | **25** | **`0.70`** *(cal `N=25`)* | **`11 / 1 / 2 / 11`** | **`88.0%`** | **`0.880`** | **`0.760`** |
 
 ### 5.3 Shared-Corpus Retrieval Evaluation (`query_id_filtering = False`, $N = 250$ Queries, $450$ Chunks)
 Recalculated from `shared_corpus_retrieval_raw.jsonl` (all means matched summary within `< 1e-4`) and reproduced live via `evaluate_shared_corpus.py` (`0` non-latency diffs across all 250 queries):
@@ -130,7 +132,7 @@ Recalculated from `shared_corpus_retrieval_raw.jsonl` (all means matched summary
 
 ### 5.4 Historical Simulation Archives (Strictly Non-Empirical for LLM Behavior)
 - `backend/data/experiments/benchmark_summary.json` (`is_simulation: true`, `N = 300`, recalculated from `benchmark_run_results.jsonl`): Baseline `0.2000`, Dense K=1 `0.4062`, Dense K=3 `0.4862`, Dense K=5 `0.5400`, Hybrid K=5 `0.5435`, Hybrid+Rerank K=5 `0.5456`.
-- `backend/data/experiments/real_benchmark_summary.json`: Historical simulation archive (`controlled_settings.llm_backend = "simulation"`, `N = 60`, lacks `status`/`provenance` keys, paired `real_benchmark_raw.jsonl` is `0` bytes; ignored by `/api/analytics/research-findings` and `/api/reports/report/text`). Preserved untouched.
+- `backend/data/experiments/legacy_simulation_summary.json`: Historical simulation archive (`controlled_settings.llm_backend = "simulation"`, `N = 60`, lacks `status`/`provenance` keys, paired `legacy_simulation_raw.jsonl` is `0` bytes; ignored by `/api/analytics/research-findings` and `/api/reports/report/text`). Preserved untouched.
 - `backend/data/experiments/comprehensive_research_summary.json` & `study_1`–`study_5`: Historical simulation archive (`RESEARCH_CONTRIBUTION.md`). Preserved untouched.
 
 ---
@@ -156,7 +158,7 @@ Previously, `run_condition()` in [backend/scripts/run_real_experiment.py](file:/
    - Empty retrieved context is scored explicitly as `0.0` (`retrieved_context_status = "empty_retrieval"`) without substituting gold passages; closed-book baselines record `retrieved_context_faithfulness = None` (`retrieved_context_applicable = False`, `retrieved_context_status = "not_applicable_closed_book"`).
    - Exact per-metric `evidence_basis` / `evidence_bases`, `retrieved_passage_ids`, and retrieved chunk `provenance` ([backend/app/models/schemas.py](file:///Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation/backend/app/models/schemas.py), [backend/app/core/retriever.py](file:///Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation/backend/app/core/retriever.py)) are recorded alongside separate Retrieval Relevance and Answer Correctness metrics without combining them into a single score.
 2. **Historical Artifacts & Recalculation Check:**
-   - Verified `backend/data/experiments/real_benchmark_raw.jsonl` is `0` bytes and `real_benchmark_summary.json` is an archived simulation (`"llm_backend": "simulation"`); no valid live-LLM raw outputs exist to recalculate, historical simulation files remain untouched, and end-to-end live-LLM comparison remains **pending** external credentials or pulled Ollama models.
+   - Verified `backend/data/experiments/legacy_simulation_raw.jsonl` is `0` bytes and `legacy_simulation_summary.json` is an archived simulation (`"llm_backend": "simulation"`); no valid live-LLM raw outputs exist to recalculate, historical simulation files remain untouched, and end-to-end live-LLM comparison remains **pending** external credentials or pulled Ollama models.
 3. **Verification & Regression Tests:**
    - Added `test_separated_gold_support_vs_retrieved_context_faithfulness` and `test_run_condition_and_suite_separate_metrics_and_provenance` in [backend/tests/test_shared_corpus_and_phase3.py](file:///Users/shashivardhanreddymallepally/Downloads/rag-hallucination-evaluation/backend/tests/test_shared_corpus_and_phase3.py), covering answers supported by gold evidence only, supported by both, unsupported by both, empty retrieved context, and closed-book baseline handling.
    - Executed `cd backend && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 -m pytest tests/ -v -m "not paid_api"`: **81 passed in 125.08s (exit code 0)**.

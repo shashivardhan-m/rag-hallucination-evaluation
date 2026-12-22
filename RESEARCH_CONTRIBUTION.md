@@ -1,3 +1,5 @@
+> **Historical document.** This describes a previous version. See [current results](EXPERIMENT_RESULTS.md) for the overlap audit, expanded benchmark and limitations.
+
 > **[HISTORICAL OFFLINE SIMULATION ARCHIVE — NOT LIVE EXTERNAL-LLM EVIDENCE]**  
 > This document summarizes an earlier offline synthetic/simulation run stored in `backend/data/experiments/comprehensive_research_summary.json` (executed on 5 synthetic/stub queries per condition with template-generated answers). For actual non-LLM retrieval and NLI judge validation metrics over the sourced 250-query held-out benchmarks, see root [`EXPERIMENT_RESULTS.md`](EXPERIMENT_RESULTS.md) and [`METHODOLOGY.md`](METHODOLOGY.md).
 
@@ -241,6 +243,6 @@ This work makes four concrete research contributions to the study of hallucinati
 
 - **Codebase:** Fully integrated FastAPI backend with React 19 / TypeScript frontend, FAISS vector index, native BM25Okapi, CrossEncoder reranking, and NLI DeBERTa evaluation.
 - **Automated Verification:** See `cd backend && python3 -m pytest tests/ -v -m "not paid_api"` (79 automated unit and integration checks, plus `backend/tests/integration_test.py` live server smoke test).
-- **Data Integrity:** Offline simulation summaries are stored in `backend/data/experiments/comprehensive_research_summary.json`; real non-LLM retrieval and NLI judge validation outputs are stored in `backend/data/experiments/shared_corpus_retrieval_results.json` and `backend/data/benchmarks/judge_validation_report.json`.
+- **Data Integrity:** Offline simulation summaries are stored in `backend/data/experiments/comprehensive_research_summary.json`; real non-LLM retrieval and NLI judge validation outputs are stored in `backend/data/experiments/shared_corpus_retrieval_results.json` and `backend/data/benchmarks/judge_validation_report_legacy25.json`.
 
 *End of Research Contribution Document.*

@@ -1,8 +1,9 @@
 """Pydantic v2 schemas for all API request and response data transfers."""
 
 from datetime import datetime
+import json
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 # ---------------------------------------------------------
@@ -19,6 +20,18 @@ class DocumentInfo(BaseModel):
     upload_time: datetime
     description: Optional[str] = None
     metadata_json: Optional[str] = "{}"
+
+    @field_validator("metadata_json")
+    @classmethod
+    def public_metadata(cls, value):
+        try:
+            metadata = json.loads(value or "{}")
+        except ValueError:
+            return "{}"
+        if not isinstance(metadata, dict):
+            return "{}"
+        metadata.pop("saved_path", None)
+        return json.dumps(metadata)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -84,6 +97,7 @@ class RetrievalQuery(BaseModel):
     top_k: int = Field(default=5, ge=1, le=50)
     mode: str = Field(default="semantic", description="Retrieval mode: 'semantic' or 'hybrid'")
     use_reranking: bool = False
+    rerank_multiplier: int = Field(default=3, ge=1, le=3)
     document_id: Optional[str] = None
 
 
@@ -117,6 +131,7 @@ class QARequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=50)
     retrieval_mode: str = Field(default="semantic", description="'semantic', 'bm25', or 'hybrid'")
     use_reranking: bool = False
+    rerank_multiplier: int = Field(default=3, ge=1, le=3)
     backend: Optional[str] = None
     model: Optional[str] = None
     llm_backend: Optional[str] = None

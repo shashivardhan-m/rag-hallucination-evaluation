@@ -1,0 +1,58 @@
+{
+  "seed": 42,
+  "historical_validation_size": 25,
+  "historical_overlap": {
+    "judge_validation_report_baseline.json": {
+      "reused_response_ids": [
+        "ragtruth-qa-12044",
+        "ragtruth-qa-12180",
+        "ragtruth-qa-12297",
+        "ragtruth-qa-13128",
+        "ragtruth-qa-13230",
+        "ragtruth-qa-13442",
+        "ragtruth-qa-13564",
+        "ragtruth-qa-13910",
+        "ragtruth-qa-13917",
+        "ragtruth-qa-15735",
+        "ragtruth-qa-16056",
+        "ragtruth-qa-16509",
+        "ragtruth-qa-16932",
+        "ragtruth-qa-17112",
+        "ragtruth-qa-17394"
+      ],
+      "reused_question_count": 25
+    },
+    "judge_validation_report_v2_50item.json": {
+      "reused_response_ids": [
+        "ragtruth-qa-12044",
+        "ragtruth-qa-12180",
+        "ragtruth-qa-12297",
+        "ragtruth-qa-13128",
+        "ragtruth-qa-13230",
+        "ragtruth-qa-13442",
+        "ragtruth-qa-13564",
+        "ragtruth-qa-13910",
+        "ragtruth-qa-13917",
+        "ragtruth-qa-15735",
+        "ragtruth-qa-16056",
+        "ragtruth-qa-16509",
+        "ragtruth-qa-16932",
+        "ragtruth-qa-17112",
+        "ragtruth-qa-17394"
+      ],
+      "reused_question_count": 25
+    }
+  },
+  "ragtruth_train": {
+    "url": "https://huggingface.co/datasets/wandb/RAGTruth-processed/resolve/main/data/train-00000-of-00001.parquet",
+    "sha256": "c14ae31ff459c829edc860bda034ee2dbc0a11107b7511195a32bb4ab1ee8000",
+    "size": 100,
+    "faithful": 50,
+    "sampling": "One good QA response per new question, preferring the less represented label. Project holdout from train."
+  },
+  "ragtruth_test_sha256": "2fc4fb703ea47ee0d4ab6110b86312f94fdf0bda157bc6ee67c7e61fb90d3bbd",
+  "halueval_sha256": "89ed139ec5e3a3169a0b30e45569ac1283846f76f27f7bb5e908ee6deed57e88",
+  "additional_passages": 1550,
+  "halueval_source": "https://raw.githubusercontent.com/RUCAIBox/HaluEval/main/data/qa_data.json",
+  "distractor_labels": "Unjudged competing passages. Other valid answers may exist."
+}

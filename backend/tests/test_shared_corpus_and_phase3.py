@@ -21,7 +21,14 @@ from app.core.vector_store import FAISSVectorStore
 from app.main import app
 
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000))
+
+
+@pytest.fixture(autouse=True)
+def local_workspace(monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "LOCAL_DEVELOPMENT", True)
+    monkeypatch.setattr(get_settings(), "WORKSPACE_PASSWORD", "")
 BENCHMARK_DIR = Path(__file__).resolve().parent.parent / "data" / "benchmarks"
 
 

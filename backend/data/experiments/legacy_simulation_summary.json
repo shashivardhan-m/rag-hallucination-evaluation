@@ -1,4 +1,6 @@
 {
+  "provenance": "offline_simulation",
+  "is_simulation": true,
   "benchmark_files": [
     "backend/data/benchmarks/ragtruth_qa_real.json",
     "backend/data/benchmarks/halueval_qa_real.json"

@@ -1,3 +1,5 @@
+> **Historical document.** This describes a previous version. See [current results](EXPERIMENT_RESULTS.md) for the overlap audit, expanded benchmark and limitations.
+
 # Repository Audit Report (`rag-hallucination-evaluation`)
 
 **Baseline commit audited:** `e9bdd01a4581ec707a73bd22f130725c43fa5ba9` (branch `main`)  
@@ -50,14 +52,14 @@
 - **Proposed correction:** Remove hardcoded fake reports from `reports.py` and `analytics.py` so API endpoints report strictly from live database/experiment records (or explicitly return `"no_real_experiments_recorded"` when none exist); label simulation outputs unmistakably (`is_simulation: true`, `provenance: "offline_simulation"`) across `run_benchmark.py`, `run_benchmarks.py`, and summary JSONs; remove fabricated claims from `RESEARCH_CONTRIBUTION.md`, tables, and docs without deleting historical JSON files.
 
 ### Finding 3 — Judge Validation History & Lack of Separate Calibration / Validation / Test Splits
-- **Exact file and function:** `backend/scripts/validate_judge.py:validate_nli_judge` (L135–315), `calibrate_threshold_on_validation` (L95–132); `backend/scripts/prepare_real_benchmarks.py:load_ragtruth_qa` (L69–175); `backend/data/benchmarks/judge_validation_report_baseline.json` vs `judge_validation_report.json`
+- **Exact file and function:** `backend/scripts/validate_judge.py:validate_nli_judge` (L135–315), `calibrate_threshold_on_validation` (L95–132); `backend/scripts/prepare_real_benchmarks.py:load_ragtruth_qa` (L69–175); `backend/data/benchmarks/judge_validation_report_baseline.json` vs `judge_validation_report_legacy25.json`
 - **Severity:** HIGH (Evaluation Methodology)
 - **Why it matters:**
   - Tracing both historical reports shows both ran on the same 50-item `ragtruth_judge_validation_real.json` (`25` faithful / `25` hallucinated, `cross-encoder/nli-deberta-v3-small`, threshold `0.70`):
     - `judge_validation_report_baseline.json` (`56.0%` acc, $\kappa = 0.120$, `3 TP / 25 TN / 0 FP / 22 FN`) ran *before* commit `e9bdd01` when `evaluator.py` concatenated multi-passage context into one string (`full_context`) and did not split multiline bullets.
-    - `judge_validation_report.json` (`88.0%` acc, $\kappa = 0.760$, `22 TP / 22 TN / 3 FP / 3 FN`) ran *after* `e9bdd01` (`_prepare_evidence_passages` + sentence-window check + multiline `split_into_sentences`) AND also ran `--calibrate` on those same 50 examples (`best_threshold=0.75`, $\kappa=0.80$).
+    - `judge_validation_report_legacy25.json` (`88.0%` acc, $\kappa = 0.760$, `22 TP / 22 TN / 3 FP / 3 FN`) ran *after* `e9bdd01` (`_prepare_evidence_passages` + sentence-window check + multiline `split_into_sentences`) AND also ran `--calibrate` on those same 50 examples (`best_threshold=0.75`, $\kappa=0.80$).
   - Calibration and validation still occurred on the **same 50-item file** rather than separate disjoint **calibration/development**, **independent validation**, and **held-out test** sets.
-- **Proposed correction:** Preserve `judge_validation_report_baseline.json` and `judge_validation_report.json` untouched as historical evidence; partition the 150 unique RAGTruth QA queries cleanly into disjoint **calibration/dev** (`25` items), **independent validation** (`25` items), and **final held-out test** (`100` items) splits (with explicit class balance reporting and overlap checks), calibrate threshold only on the calibration split, and evaluate locked thresholds once on the independent validation split with precision, recall, F1, confusion matrix, $\kappa$ + 95% CI, and uncertainty bounds.
+- **Proposed correction:** Preserve `judge_validation_report_baseline.json` and `judge_validation_report_legacy25.json` untouched as historical evidence; partition the 150 unique RAGTruth QA queries cleanly into disjoint **calibration/dev** (`25` items), **independent validation** (`25` items), and **final held-out test** (`100` items) splits (with explicit class balance reporting and overlap checks), calibrate threshold only on the calibration split, and evaluate locked thresholds once on the independent validation split with precision, recall, F1, confusion matrix, $\kappa$ + 95% CI, and uncertainty bounds.
 
 ### Finding 4 — Missing LLM Timeouts/Retries and Silent API Error Persistence
 - **Exact file and function:** `backend/app/core/llm_client.py:_generate_groq` (L170–200), `_generate_openai` (L202–236), `_generate_ollama` (L238–273); `backend/app/api/qa.py:ask_question` (L27–112); `backend/app/core/rag_pipeline.py:_resolve_client` (L45–71); `backend/app/config.py:Settings` (L62–66)

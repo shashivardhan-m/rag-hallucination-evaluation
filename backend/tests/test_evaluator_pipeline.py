@@ -278,14 +278,15 @@ def test_run_real_experiment_pipeline_and_disk_cache(tmp_path, vector_store):
         halueval_path=halu_file,
         output_dir=out_dir,
         backend="simulation",
+        retrieval_scope="isolated",
         model="llama3-8b-8192",
         max_items=2,
         n_bootstraps=50,
         use_cache=True,
     )
 
-    raw_file = out_dir / "real_benchmark_raw.jsonl"
-    summary_file = out_dir / "real_benchmark_summary.json"
+    raw_file = out_dir / "simulation_benchmark_raw.jsonl"
+    summary_file = out_dir / "simulation_benchmark_summary.json"
     cache_file = tmp_path / "cache" / "llm_cache.jsonl"
 
     assert raw_file.exists()
@@ -313,6 +314,7 @@ def test_run_real_experiment_pipeline_and_disk_cache(tmp_path, vector_store):
         halueval_path=halu_file,
         output_dir=out_dir,
         backend="simulation",
+        retrieval_scope="isolated",
         model="llama3-8b-8192",
         max_items=2,
         n_bootstraps=50,

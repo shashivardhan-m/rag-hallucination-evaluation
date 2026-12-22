@@ -117,6 +117,7 @@ class RAGPipeline:
         model_config: Optional[Dict[str, Any]] = None,
         document_id: Optional[str] = None,
         question_id: Optional[str] = None,
+        rerank_multiplier: int = 3,
     ) -> AnswerResult:
         """Answer a question strictly grounded on retrieved document chunks."""
         overall_start = time.perf_counter()
@@ -126,6 +127,7 @@ class RAGPipeline:
             top_k=top_k,
             mode=retrieval_mode,
             use_reranking=use_reranking,
+            rerank_multiplier=rerank_multiplier,
             document_id=document_id,
             question_id=question_id,
         )

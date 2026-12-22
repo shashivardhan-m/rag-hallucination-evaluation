@@ -44,6 +44,8 @@ export const Playground: React.FC = () => {
   const [retrievalMode, setRetrievalMode] = useState<'semantic' | 'bm25' | 'hybrid'>(settings.retrievalMode);
   const [useReranking, setUseReranking] = useState(settings.useReranking);
 
+  const [rerankMultiplier, setRerankMultiplier] = useState(3);
+
   // Execution states
   const [isLoading, setIsLoading] = useState(false);
   const [response, setResponse] = useState<QAResponse | null>(null);
@@ -74,6 +76,7 @@ export const Playground: React.FC = () => {
         top_k: topK,
         retrieval_mode: retrievalMode,
         use_reranking: useReranking,
+        rerank_multiplier: rerankMultiplier,
         llm_backend: backend,
         llm_model: model,
         reference_answer: referenceAnswer.trim() || undefined,
@@ -331,7 +334,7 @@ export const Playground: React.FC = () => {
                         Cross-Encoder Reranking
                       </span>
                       <p className="text-[10px] text-[var(--color-text-tertiary)]">
-                        Re-scores top-k using cross-encoder
+                        A smaller candidate pool reduces scoring time.
                       </p>
                     </div>
                     <input
@@ -341,6 +344,21 @@ export const Playground: React.FC = () => {
                       className="w-4 h-4 rounded accent-[var(--color-accent-primary)] cursor-pointer"
                     />
                   </div>
+
+                  {useReranking && (
+                    <label className="form-group">
+                      <span className="label">Passages to rerank</span>
+                      <select
+                        className="select text-xs py-1"
+                        value={rerankMultiplier}
+                        onChange={(event) => setRerankMultiplier(Number(event.target.value))}
+                      >
+                        <option value={1}>{topK} passages · reorder only</option>
+                        <option value={2}>{topK * 2} passages · 2× K</option>
+                        <option value={3}>{topK * 3} passages · 3× K (benchmark)</option>
+                      </select>
+                    </label>
+                  )}
 
                   {/* LLM Backend & Model */}
                   <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--color-border-subtle)]">

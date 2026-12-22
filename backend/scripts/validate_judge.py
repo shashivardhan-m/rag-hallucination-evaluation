@@ -13,7 +13,6 @@ import json
 import math
 import re
 import sys
-import types
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
@@ -22,12 +21,6 @@ import numpy as np
 backend_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(backend_dir))
 
-# Inject version check shim for transformers if needed
-if "transformers.dependency_versions_check" not in sys.modules:
-    shim = types.ModuleType("transformers.dependency_versions_check")
-    shim.dep_version_check = lambda *a, **k: None
-    sys.modules["transformers.dependency_versions_check"] = shim
-
 from app.config import get_settings
 from app.core.evaluator import EvaluatorModelLoadError, get_evaluator
 from app.utils.statistical_tests import cohens_kappa, format_stat
@@ -35,7 +28,10 @@ from app.utils.text_utils import to_repo_relative_path
 
 
 def resolve_default_validation_dataset(benchmarks_dir: Path) -> Path:
-    """Prefer the generated human-labelled RAGTruth validation split when present, else fall back to judge_validation_100.json."""
+    """Prefer the fresh RAGTruth holdout. Retain historical fixtures for legacy checkouts."""
+    fresh = benchmarks_dir / "ragtruth_judge_fresh.json"
+    if fresh.exists():
+        return fresh
     real_val = benchmarks_dir / "ragtruth_judge_validation_real.json"
     if real_val.exists():
         return real_val
@@ -237,6 +233,19 @@ def validate_nli_judge(
         benchmarks_dir / "ragtruth_qa_real.json",
         benchmarks_dir / "halueval_qa_real.json",
     ]
+    if dataset_path.name == "ragtruth_judge_fresh.json":
+        legacy = benchmarks_dir / "ragtruth_judge_validation_real.json"
+        held_out_paths = [*held_out_paths, legacy]
+        calibration_dataset_path = calibration_dataset_path or benchmarks_dir / "ragtruth_calibration_real.json"
+        for path in [*held_out_paths, calibration_dataset_path]:
+            if not path.is_file():
+                raise ValueError(f"Missing exclusion dataset: {path.name}")
+        if len(samples) != len({_normalize_question(s["question"]) for s in samples}):
+            raise ValueError("Repeated question in judge holdout")
+    if calibration_dataset_path is not None and calibration_dataset_path.resolve() == dataset_path.resolve():
+        raise ValueError("Calibration and validation must use separate datasets")
+    if calibrate and calibration_dataset_path is None:
+        raise ValueError("A separate calibration dataset is required for calibration")
     overlap_paths = list(held_out_paths)
     if calibration_dataset_path is not None and calibration_dataset_path.resolve() != dataset_path.resolve():
         overlap_paths.append(calibration_dataset_path)
@@ -426,7 +435,8 @@ def validate_nli_judge(
     for ht, data in type_breakdown.items():
         print(f"  • {ht:28s}: {data['caught_as_hallucination']}/{data['total']} detected ({data['detection_rate'] * 100:.1f}%)")
 
-    out_file = output_path or (dataset_path.parent / "judge_validation_report.json")
+    report_name = "judge_validation_report.json" if dataset_path.name == "ragtruth_judge_fresh.json" and strict else "judge_validation_custom.json"
+    out_file = output_path or (dataset_path.parent / report_name)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
@@ -440,7 +450,7 @@ def main() -> None:
         "--dataset",
         type=str,
         default=None,
-        help="Path to validation JSON file (defaults to ragtruth_judge_validation_real.json if present, else judge_validation_100.json).",
+        help="Path to validation JSON file (prefers ragtruth_judge_fresh.json).",
     )
     parser.add_argument("--threshold", type=float, default=None, help="Faithfulness classification threshold (defaults to Settings.FAITHFULNESS_THRESHOLD).")
     parser.add_argument("--output", type=str, default=None, help="Output report JSON path.")

@@ -9,7 +9,14 @@ from app.database import init_db
 # Initialize database schema for test runner
 init_db()
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000))
+
+
+@pytest.fixture(autouse=True)
+def local_workspace(monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "LOCAL_DEVELOPMENT", True)
+    monkeypatch.setattr(get_settings(), "WORKSPACE_PASSWORD", "")
 
 
 def test_health_endpoints():
@@ -72,6 +79,7 @@ def test_documents_lifecycle():
     doc_id = upload_data["id"]
     assert doc_id is not None
     assert upload_data["num_chunks"] >= 1
+    assert "saved_path" not in client.get(f"/api/documents/{doc_id}").text
 
     # List
     list_res = client.get("/api/documents")

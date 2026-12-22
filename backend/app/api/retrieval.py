@@ -34,6 +34,7 @@ async def search_chunks(payload: RetrievalQuery):
             top_k=payload.top_k,
             mode=payload.mode,
             use_reranking=payload.use_reranking,
+            rerank_multiplier=payload.rerank_multiplier,
             document_id=payload.document_id,
         )
     except Exception as e:

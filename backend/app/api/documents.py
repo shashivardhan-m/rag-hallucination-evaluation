@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import os
 import uuid
 from pathlib import Path
 from typing import Optional
@@ -270,8 +269,11 @@ async def delete_document(doc_id: str, db: Session = Depends(get_db)):
     try:
         meta = json.loads(doc.metadata_json or "{}")
         file_path = meta.get("saved_path")
-        if file_path and os.path.exists(file_path):
-            os.remove(file_path)
+        if file_path:
+            candidate = Path(file_path)
+            root = Path(settings.UPLOADS_PATH).resolve()
+            if candidate.resolve().parent == root and candidate.name.startswith(f"{doc.id}_"):
+                candidate.unlink(missing_ok=True)
     except Exception:
         pass
 

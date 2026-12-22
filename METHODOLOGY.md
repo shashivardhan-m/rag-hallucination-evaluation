@@ -12,7 +12,7 @@ This document defines the exact, reproducible engineering and statistical method
    - Segments documents into character-bounded overlapping chunks (`default_chunk_size = 512` chars, `default_chunk_overlap = 128` chars; `chunk_overlap >= 0` honored explicitly) along sentence boundaries, recording character length and approximate token counts (`estimate_tokens`).
 
 2. **Dense Embeddings & Vector Store (`backend/app/core/embeddings.py`, `backend/app/core/vector_store.py`)**
-   - Encodes passages and queries using `BAAI/bge-base-en-v1.5` (768-dimensional L2-normalized embeddings; `query_prefix` handled via `get_query_embedding`).
+   - Encodes passages and queries using `BAAI/bge-base-en-v1.5` (768-dimensional L2-normalized embeddings).
    - Indexes normalized vectors in FAISS `IndexFlatIP` (exact inner product = cosine similarity).
    - Supports both shared global singleton storage (FastAPI server) and non-mutating isolated stores (`FAISSVectorStore.create_isolated()`) for reproducible offline benchmark runs.
    - In `strict_mode=True`, loading failure raises immediately instead of falling back to deterministic hash embeddings.
@@ -23,16 +23,18 @@ This document defines the exact, reproducible engineering and statistical method
    - **Weighted Linear Hybrid Fusion (`mode="hybrid"`):** Min-max normalizes BM25 scores per query candidate set and computes linear fusion:
      $$\text{Score}_{\text{hybrid}} = (1 - w_{\text{bm25}}) \cdot \text{Cosine}_{\text{dense}} + w_{\text{bm25}} \cdot \text{BM25}_{\text{norm}}, \quad w_{\text{bm25}} = 0.35$$
      *(Note: The codebase implements weighted linear fusion, not Reciprocal Rank Fusion.)*
-   - **Two-Stage Cross-Encoder Reranking (`use_reranking=True`):** Retrieves a $3 \times K$ candidate pool from the base retriever, scores `[query, passage]` jointly with `cross-encoder/ms-marco-MiniLM-L-6-v2`, applies sigmoid probability normalization, and retains top-$K$.
+   - **Two-Stage Cross-Encoder Reranking (`use_reranking=True`):** By default retrieves a $3 \times K$ candidate pool from the base retriever, scores `[query, passage]` jointly with `cross-encoder/ms-marco-MiniLM-L-6-v2`, applies sigmoid probability normalization, and retains top-$K$.
 
 4. **Shared-Corpus Retrieval Benchmark vs. Question-Isolated Retrieval**
    - **Shared-Corpus Evaluation (`backend/app/core/shared_corpus.py`, `backend/scripts/evaluate_shared_corpus.py`):**
+     - Adds 1,550 unique HaluEval passages to the original pool of 450. They have no additional relevance judgments. Every query competes against the same 2,000 passages, including when sampling fewer queries. The `--original-pool` option omits the new passages.
+     - Each strategy ranks once at the largest K requested. The smaller K values use prefixes. For the standard sweep this reranks 15 candidates once instead of scoring 3, 9 and 15 separately. K=1 and K=3 reranker results therefore have a different candidate budget from historical runs. Latency measures a single maximum-K request.
      - Disables `question_id` filtering (`query_id_filtering=False`).
      - Indexes every held-out benchmark passage into one unified corpus after SHA-256 text deduplication (retaining multi-query ground-truth provenance mappings so duplicate passages across items count fairly).
      - Explicitly records `provenance` (`"sourced"` vs. `"synthetic"` — currently 100% `"sourced"`, `0` synthetic chunks) and verifies zero overlap against calibration and judge-validation splits before indexing.
      - Evaluates **BM25**, **Dense (BGE)**, **Hybrid**, and **Hybrid + Cross-Encoder** at $K \in \{1, 3, 5\}$ across Recall@K, Precision@K, MRR@K, nDCG@K, HitRate@K, and average retrieval latency.
    - **End-to-End QA Modes (`backend/scripts/run_real_experiment.py`):**
-     - Supports both `--retrieval-scope isolated` (each query retrieves within its `question_id` partition) and `--retrieval-scope shared_corpus` (queries retrieve from the shared un-filtered corpus across all sampled held-out passages).
+     - The default `shared_corpus` searches all passages in both input files (450 with the bundled QA files). The extra HaluEval passages are specific to the retrieval benchmark. Sampling limits affect generation only. Use `--retrieval-scope isolated` for a diagnostic with the answer sources preselected. Both modes use a separate in-memory store.
 
 5. **Claim-Level NLI Evaluation & Metric Separation (`backend/app/core/evaluator.py`)**
    - Splits generated answers into sentential claims (`split_into_sentences`).
@@ -55,20 +57,22 @@ This document defines the exact, reproducible engineering and statistical method
 
 ---
 
-## 2. Dataset Provenance & Leakage-Free 3-Way Partitioning
+## 2. Dataset provenance and historical overlap
 
 Generated deterministically by `backend/scripts/prepare_real_benchmarks.py` (`seed = 42`) and verified in `backend/data/benchmarks/sources.json`:
 
 1. **RAGTruth (`wandb/RAGTruth-processed`, `data/test-00000-of-00001.parquet`)**:
-   - Filtered to `task_type == "QA"` and `quality == "good"`, then grouped by normalized question text before partitioning so paraphrases or repeated responses for the same question never cross split boundaries.
+   - Filtered to `task_type == "QA"` and `quality == "good"`, then grouped by normalized question text before partitioning to group exact text matches after whitespace and case normalization. This does not detect paraphrases.
    - Partitioned into three **disjoint subsets from the same official file** (they are *not* separate official dataset splits):
      - **Calibration split (`ragtruth_calibration_real.json`, $N = 25$):** Used solely for threshold calibration (`16` faithful / `9` hallucinated).
-     - **Independent Judge Validation split (`ragtruth_judge_validation_real.json`, $N = 25$):** Held out from calibration; used strictly to evaluate NLI judge agreement (`13` faithful / `12` hallucinated).
+     - **Legacy judge split (`ragtruth_judge_validation_real.json`, $N = 25$):** Held out from calibration. All 25 questions also appeared in older judge reports (`13` faithful / `12` hallucinated).
      - **Held-out Evaluation split (`ragtruth_qa_real.json`, $N = 100$):** Used strictly as `{question, gold_context}` prompts for RAG/LLM benchmarking (`0` overlapping IDs or normalized questions with calibration/validation). Note: historical original model responses are preserved in `_source_output` for provenance only and are *never* scored as generated answers of a model under test.
 2. **HaluEval QA (`RUCAIBox/HaluEval`, `data/qa_data.json`)**:
    - Deduplicated by `sha256(knowledge + question)` and deterministically sampled with `seed = 42` into `halueval_qa_real.json` ($N = 150$), providing `{question, gold_context, ground_truth_answer}`.
 
 ---
+
+The current judge evaluation uses `ragtruth_judge_fresh.json`. The extension script takes good QA rows from the processed RAGTruth train file. It excludes previous questions, response IDs and matching source passages, then samples one response for each of 100 questions using seed 42 and preferring the less represented label. Fifty are faithful and 50 contain a labelled hallucination. This is a project-level holdout. Class balance was selected deliberately and cannot estimate real-world prevalence. The original 25 calibration examples remain separate.
 
 ## 3. Statistical Framework (`backend/app/utils/statistical_tests.py`)
 
