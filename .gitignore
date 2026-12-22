@@ -36,6 +36,7 @@ backend/data/benchmarks/halueval_qa_data.json
 backend/data/research.db
 backend/data/research.db*
 backend/data/faiss_index/
+backend/data/cache/
 backend/data/uploads/*
 !backend/data/uploads/.gitkeep
 backend/data/experiments/*

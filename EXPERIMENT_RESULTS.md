@@ -12,6 +12,19 @@ The pool contains 450 original passages and 1,550 additional HaluEval passages. 
 
 [BM25 summary](backend/data/experiments/shared_corpus_bm25_results.json) · [Per-question rankings](backend/data/experiments/shared_corpus_bm25_raw.jsonl)
 
+### Four strategies at K=5
+
+| Strategy | Recall | Precision | MRR | nDCG | Hit rate | Mean time |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.8507 | 0.2880 | 0.8943 | 0.8450 | 0.9320 | 7.63 ms |
+| Dense BGE | 0.9773 | 0.3528 | 0.9645 | 0.9634 | 0.9840 | 41.62 ms |
+| Hybrid | 0.9613 | 0.3400 | 0.9638 | 0.9493 | 0.9880 | 53.19 ms |
+| Hybrid with reranking | 0.9800 | 0.3480 | 0.9953 | 0.9816 | 1.0000 | 340.38 ms |
+
+[Verified run](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/runs/51005279794/job/157467890020) · [Full results](backend/data/experiments/shared_corpus_retrieval_results.json) · [Raw rankings](backend/data/experiments/shared_corpus_retrieval_raw.jsonl)
+
+Dense retrieval is the better default when latency matters. Reranking improved Recall@5 by 0.27 percentage points over dense retrieval and put a labelled passage in the top five for every query. It took about eight times as long on this runner. Timing comparisons use this four-strategy run only.
+
 The original [450-passage run](backend/data/experiments/original/shared_corpus_retrieval_results.json) measured 88.53% BM25 Recall@5 and 99.07% dense Recall@5. The expanded BM25 score is 3.46 percentage points lower. The historical dense result belongs to the smaller pool.
 
 The new reranking sweep scores up to 15 candidate pairs per query once and slices the ranking at K=1, 3 and 5. The old method scored up to 27 pairs across three requests. This reduces scoring work across the sweep. A single reranked query still incurs cross-encoder latency. Hardware and concurrent workloads affect measured wall times.

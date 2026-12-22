@@ -9,7 +9,7 @@ Compare closed-book answers with retrieval-augmented answers. The evaluator chec
 - The dashboard consumes the arrays returned by the API client. CI runs the TypeScript compiler and Vite on every push to main and every pull request to main.
 - Uploaded files are private. One deployment serves one trusted workspace. Settings changes are validated as a group.
 - The experiment runner uses shared retrieval by default, even in a small generation sample. Both retrieval modes use a separate index so experiments cannot clear the live document store.
-- The retrieval benchmark includes 2,000 sourced passages for 250 questions. The new BM25 baseline measured **85.07% Recall@5**.
+- The retrieval benchmark includes 2,000 sourced passages for 250 questions. Dense retrieval reached **97.73% Recall@5**. Hybrid with reranking reached **98.00%** and took 340 ms per query versus 42 ms for dense retrieval on the same runner.
 - The judge holdout has 100 human-labelled responses drawn from new question groups. The earlier 88% figure reused questions from previous evaluations.
 - Simulation runs write separate files. The benchmark workflow checks the raw evidence before uploading its results.
 
