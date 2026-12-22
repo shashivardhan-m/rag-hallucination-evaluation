@@ -1,14 +1,10 @@
 """Unit tests for RAGTruth & HaluEval benchmark loaders, statistical validation, and error taxonomy."""
 
-import pytest
-import numpy as np
-from app.core.benchmarks import get_benchmark_registry, BenchmarkRegistry
+from app.core.benchmarks import get_benchmark_registry
 from app.core.evaluator import HallucinationClassifier, get_evaluator
 from app.utils.metrics_utils import (
     compute_confidence_interval,
-    compute_bootstrap_ci,
     compute_statistical_comparison,
-    aggregate_metrics_with_stats,
     compute_rouge_l_native,
 )
 

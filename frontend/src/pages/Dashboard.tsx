@@ -27,31 +27,21 @@ export const Dashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<string>('—');
 
-  const fetchData = async () => {
+  const fetchDashboardSnapshot = async () =>
+    Promise.allSettled([
+      analyticsAPI.getSummary(),
+      analyticsAPI.getMetricsOverTime(20),
+      qaAPI.getSessions(5),
+    ]);
+
+  const handleRefresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [sumData, tsData, sessionsData] = await Promise.allSettled([
-        analyticsAPI.getSummary(),
-        analyticsAPI.getMetricsOverTime(20),
-        qaAPI.getSessions(5),
-      ]);
-
-      if (sumData.status === 'fulfilled') {
-        setSummary(sumData.value);
-      } else {
-        // Fallback or handle error
-        console.warn('Analytics summary fetch failed:', sumData.reason);
-      }
-
-      if (tsData.status === 'fulfilled') {
-        setTimeSeries(tsData.value);
-      }
-
-      if (sessionsData.status === 'fulfilled') {
-        setRecentSessions(sessionsData.value);
-      }
-
+      const [sumData, tsData, sessionsData] = await fetchDashboardSnapshot();
+      if (sumData.status === 'fulfilled') setSummary(sumData.value);
+      if (tsData.status === 'fulfilled') setTimeSeries(tsData.value);
+      if (sessionsData.status === 'fulfilled') setRecentSessions(sessionsData.value);
       const failure = [sumData, tsData, sessionsData].find(result => result.status === 'rejected');
       if (failure?.status === 'rejected') {
         setError(getErrorMessage(failure.reason));
@@ -66,7 +56,34 @@ export const Dashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    async function init() {
+      try {
+        const [sumData, tsData, sessionsData] = await fetchDashboardSnapshot();
+        if (!active) return;
+        if (sumData.status === 'fulfilled') {
+          setSummary(sumData.value);
+        } else {
+          console.warn('Analytics summary fetch failed:', sumData.reason);
+        }
+        if (tsData.status === 'fulfilled') setTimeSeries(tsData.value);
+        if (sessionsData.status === 'fulfilled') setRecentSessions(sessionsData.value);
+        const failure = [sumData, tsData, sessionsData].find(result => result.status === 'rejected');
+        if (failure?.status === 'rejected') {
+          setError(getErrorMessage(failure.reason));
+        } else {
+          setLastRefreshed(new Date().toLocaleTimeString());
+        }
+      } catch (err) {
+        if (active) setError(getErrorMessage(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Format bar chart data
@@ -84,7 +101,7 @@ export const Dashboard: React.FC = () => {
         },
         {
           name: 'Correctness',
-          value: summary.avg_answer_correctness ?? summary.avg_correctness ?? 0,
+          value: summary.avg_answer_correctness,
           fill: 'var(--color-sky)',
         },
         {
@@ -132,7 +149,7 @@ export const Dashboard: React.FC = () => {
           </span>
           <button
             type="button"
-            onClick={fetchData}
+            onClick={handleRefresh}
             disabled={loading}
             className="btn btn-secondary btn-sm flex items-center gap-1.5"
             title="Refresh dashboard metrics"
@@ -167,7 +184,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={fetchData}
+            onClick={handleRefresh}
             className="underline font-semibold hover:text-white"
           >
             Retry
@@ -256,8 +273,8 @@ export const Dashboard: React.FC = () => {
             ) : (
               <div className="flex items-baseline gap-2">
                 <span className="metric-value font-mono">
-                  {summary?.latency_improvement_pct != null
-                    ? `${summary.latency_improvement_pct > 0 ? '+' : ''}${summary.latency_improvement_pct.toFixed(1)}%`
+                  {summary && summary.avg_standard_latency_ms > 0 && summary.avg_rag_latency_ms > 0
+                    ? `${(((summary.avg_rag_latency_ms - summary.avg_standard_latency_ms) / summary.avg_standard_latency_ms) * 100) > 0 ? '+' : ''}${(((summary.avg_rag_latency_ms - summary.avg_standard_latency_ms) / summary.avg_standard_latency_ms) * 100).toFixed(1)}%`
                     : 'N/A'}
                 </span>
                 <span

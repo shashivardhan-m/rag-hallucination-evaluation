@@ -1,12 +1,10 @@
 """Comprehensive RAG hallucination and retrieval quality evaluation engine with fine-grained error taxonomy."""
 
 import logging
-import math
 import re
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
-import torch
 try:
     import sentence_transformers
     from sentence_transformers import CrossEncoder
@@ -314,10 +312,8 @@ class HallucinationEvaluator:
                 nli_model = self._get_nli_model(strict=strict)
                 if nli_model is not None and len(ref_clean.split()) >= 3:
                     try:
-                        scores = nli_model.predict([(full_context, ref_clean)])[0]
-                        exp_scores = np.exp(scores - np.max(scores))
-                        probs = exp_scores / np.sum(exp_scores)
-                        if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or int(np.argmax(probs)) == 1:
+                        probs = self._predict_nli_probs(nli_model, [(full_context, ref_clean)])
+                        if self._matches_nli_label(probs, 1, self.settings.NLI_ENTAILMENT_THRESHOLD):
                             reference_entailed = True
                     except Exception:
                         pass
@@ -492,6 +488,14 @@ class HallucinationEvaluator:
         raw_scores = np.atleast_2d(np.asarray(nli_model.predict(pairs), dtype=float))
         exp_scores = np.exp(raw_scores - np.max(raw_scores, axis=1, keepdims=True))
         return exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
+
+    @staticmethod
+    def _matches_nli_label(probs: np.ndarray, label_idx: int, threshold: float) -> bool:
+        """Return True if any NLI pair meets threshold or has argmax equal to label_idx."""
+        if probs.size == 0:
+            return False
+        best_idx = int(np.argmax(probs[:, label_idx]))
+        return float(probs[best_idx, label_idx]) >= threshold or int(np.argmax(probs[best_idx])) == label_idx
 
     def compute_claim_breakdown(
         self,
@@ -687,11 +691,8 @@ class HallucinationEvaluator:
             judge_source = "heuristic_fallback"
             if nli_model is not None and claim_idx in passage_probs_by_claim:
                 cp = passage_probs_by_claim[claim_idx]
-                best_entail_idx = int(np.argmax(cp[:, 1]))
-                max_entail_prob = float(cp[best_entail_idx, 1])
-                best_pred_idx = int(np.argmax(cp[best_entail_idx]))
                 # MNLI standard mapping: 0=contradiction, 1=entailment, 2=neutral
-                if max_entail_prob >= self.settings.NLI_ENTAILMENT_THRESHOLD or best_pred_idx == 1:
+                if self._matches_nli_label(cp, 1, self.settings.NLI_ENTAILMENT_THRESHOLD):
                     nli_label = "entailment"
                     judge_source = "nli"
                 else:
@@ -702,10 +703,7 @@ class HallucinationEvaluator:
                             win_probs = self._predict_nli_probs(
                                 nli_model, [(win, claim) for win in candidate_windows]
                             )
-                            best_win_idx = int(np.argmax(win_probs[:, 1]))
-                            win_entail_prob = float(win_probs[best_win_idx, 1])
-                            win_pred_idx = int(np.argmax(win_probs[best_win_idx]))
-                            if win_entail_prob >= self.settings.NLI_ENTAILMENT_THRESHOLD or win_pred_idx == 1:
+                            if self._matches_nli_label(win_probs, 1, self.settings.NLI_ENTAILMENT_THRESHOLD):
                                 nli_label = "entailment"
                                 judge_source = "nli_window"
                         except Exception as exc:
@@ -719,13 +717,11 @@ class HallucinationEvaluator:
                             judge_source = "heuristic_fallback"
 
                     if nli_label == "neutral" and judge_source != "heuristic_fallback":
-                        best_contra_idx = int(np.argmax(cp[:, 0]))
-                        max_contra_prob = float(cp[best_contra_idx, 0])
-                        contra_pred_idx = int(np.argmax(cp[best_contra_idx]))
-                        if max_contra_prob >= self.settings.NLI_CONTRADICTION_THRESHOLD or contra_pred_idx == 0:
+                        if self._matches_nli_label(cp, 0, self.settings.NLI_CONTRADICTION_THRESHOLD):
                             nli_label = "contradiction"
                         judge_source = "nli"
 
+            claim_err: Optional[str] = None
             if nli_label == "neutral":
                 claim_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", claim))
                 context_numbers = set(re.findall(r"\b\d+(?:\.\d+)?%?\b", full_context))
@@ -766,7 +762,7 @@ class HallucinationEvaluator:
                 })
             else:
                 unsupported_count += 1
-                err_type = HallucinationClassifier.classify_unsupported_claim(
+                err_type = claim_err or HallucinationClassifier.classify_unsupported_claim(
                     claim=claim,
                     context=full_context,
                     context_precision=context_precision,
@@ -981,10 +977,8 @@ class HallucinationEvaluator:
             is_entailed = False
             if nli_model is not None:
                 try:
-                    scores = nli_model.predict([(reference, claim)])[0]
-                    exp_scores = np.exp(scores - np.max(scores))
-                    probs = exp_scores / np.sum(exp_scores)
-                    if probs[1] >= self.settings.NLI_ENTAILMENT_THRESHOLD or int(np.argmax(probs)) == 1:
+                    probs = self._predict_nli_probs(nli_model, [(reference, claim)])
+                    if self._matches_nli_label(probs, 1, self.settings.NLI_ENTAILMENT_THRESHOLD):
                         is_entailed = True
                 except Exception as exc:
                     if effective_strict:

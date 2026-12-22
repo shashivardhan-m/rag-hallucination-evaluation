@@ -10,14 +10,13 @@ Usage:
 Pass GROQ_API_KEY in env to also test Q&A and Evaluation steps.
 """
 
-import sys
-import json
 import os
+import sys
 
 try:
-    import requests
+    import httpx
 except ImportError:
-    requests = None
+    httpx = None
 
 BASE = "http://localhost:8000"
 SAMPLE_DOC = os.path.join(
@@ -32,8 +31,8 @@ SKIP = "\033[93m⊘\033[0m"
 
 
 def run_smoke_test() -> bool:
-    if requests is None:
-        print("ERROR: 'requests' not installed. Run: pip install requests")
+    if httpx is None:
+        print("ERROR: 'httpx' not installed. Run: pip install httpx")
         return False
 
     results: list[tuple[str, bool, str]] = []
@@ -53,7 +52,7 @@ def run_smoke_test() -> bool:
     # ── 1. Health Check ───────────────────────────────────────────────────────────
     step("1. Health Check")
     try:
-        r = requests.get(f"{BASE}/health", timeout=10)
+        r = httpx.get(f"{BASE}/health", timeout=10)
         data = r.json()
         check("HTTP 200", r.status_code == 200)
         check("status == healthy", data.get("status") == "healthy", data.get("status", ""))
@@ -72,7 +71,7 @@ def run_smoke_test() -> bool:
         else:
             check("Sample doc exists", True)
             with open(SAMPLE_DOC, "rb") as f:
-                r = requests.post(
+                r = httpx.post(
                     f"{BASE}/api/documents/upload",
                     files={"file": ("rag_survey_excerpt.txt", f, "text/plain")},
                     data={"chunk_size": "400", "chunk_overlap": "80"},
@@ -92,7 +91,7 @@ def run_smoke_test() -> bool:
     # ── 3. List Documents ─────────────────────────────────────────────────────────
     step("3. List Documents")
     try:
-        r = requests.get(f"{BASE}/api/documents/", timeout=10)
+        r = httpx.get(f"{BASE}/api/documents/", timeout=10)
         check("HTTP 200", r.status_code == 200)
         docs = r.json().get("documents", [])
         check("At least 1 document listed", len(docs) >= 1, f"{len(docs)} docs")
@@ -102,7 +101,7 @@ def run_smoke_test() -> bool:
     # ── 4. Semantic Retrieval ─────────────────────────────────────────────────────
     step("4. Semantic Retrieval")
     try:
-        r = requests.post(
+        r = httpx.post(
             f"{BASE}/api/retrieval/search",
             json={"query": "What is hallucination rate in RAG?", "top_k": 3},
             timeout=30,
@@ -127,14 +126,14 @@ def run_smoke_test() -> bool:
     if not HAS_LLM:
         skip("Live Q&A test", "No LLM API key set. Verifying fail-closed 503 + explicit simulation.")
         try:
-            r_unconf = requests.post(
+            r_unconf = httpx.post(
                 f"{BASE}/api/qa/ask",
                 json={"question": "What is faithfulness?", "top_k": 2},
                 timeout=30,
             )
             check("Unconfigured Q&A fails closed (HTTP 503)", r_unconf.status_code == 503, str(r_unconf.status_code))
 
-            r = requests.post(
+            r = httpx.post(
                 f"{BASE}/api/qa/ask",
                 json={"question": "What is faithfulness?", "top_k": 2, "llm_backend": "simulation"},
                 timeout=30,
@@ -149,7 +148,7 @@ def run_smoke_test() -> bool:
             check("Q&A endpoint responds", False, str(e))
     else:
         try:
-            r = requests.post(
+            r = httpx.post(
                 f"{BASE}/api/qa/ask",
                 json={"question": "Define faithfulness as a hallucination metric.", "top_k": 3},
                 timeout=120,
@@ -176,7 +175,7 @@ def run_smoke_test() -> bool:
             "Faithfulness measures whether claims in the generated answer are entailed by the retrieved context. "
             "It is calculated as the proportion of supported claims over total claims."
         )
-        r = requests.post(
+        r = httpx.post(
             f"{BASE}/api/evaluation/evaluate",
             json={
                 "question": "Define faithfulness as a hallucination metric.",
@@ -206,7 +205,7 @@ def run_smoke_test() -> bool:
     # ── 7. Metric Definitions ─────────────────────────────────────────────────────
     step("7. Metric Definitions API")
     try:
-        r = requests.get(f"{BASE}/api/evaluation/metrics/definitions", timeout=10)
+        r = httpx.get(f"{BASE}/api/evaluation/metrics/definitions", timeout=10)
         check("HTTP 200", r.status_code == 200)
         defs = r.json()
         check("Has faithfulness definition", "faithfulness" in defs)
@@ -217,7 +216,7 @@ def run_smoke_test() -> bool:
     # ── 8. Analytics ─────────────────────────────────────────────────────────────
     step("8. Analytics Summary")
     try:
-        r = requests.get(f"{BASE}/api/analytics/summary", timeout=10)
+        r = httpx.get(f"{BASE}/api/analytics/summary", timeout=10)
         check("HTTP 200", r.status_code == 200)
         if r.status_code == 200:
             s = r.json()
@@ -229,13 +228,13 @@ def run_smoke_test() -> bool:
     # ── 9. Report Generation ──────────────────────────────────────────────────────
     step("9. Report Generation")
     try:
-        r = requests.get(f"{BASE}/api/reports/export/csv", timeout=15)
+        r = httpx.get(f"{BASE}/api/reports/export/csv", timeout=15)
         check("CSV export HTTP 200", r.status_code == 200, str(r.status_code))
     except Exception as e:
         check("CSV export succeeded", False, str(e))
 
     try:
-        r = requests.get(f"{BASE}/api/reports/export/json", timeout=15)
+        r = httpx.get(f"{BASE}/api/reports/export/json", timeout=15)
         check("JSON export HTTP 200", r.status_code == 200, str(r.status_code))
     except Exception as e:
         check("JSON export succeeded", False, str(e))
@@ -244,7 +243,7 @@ def run_smoke_test() -> bool:
     step("10. Cleanup — Delete Uploaded Document")
     if doc_id:
         try:
-            r = requests.delete(f"{BASE}/api/documents/{doc_id}", timeout=10)
+            r = httpx.delete(f"{BASE}/api/documents/{doc_id}", timeout=10)
             check("Delete HTTP 200", r.status_code == 200, str(r.status_code))
         except Exception as e:
             check("Delete succeeded", False, str(e))

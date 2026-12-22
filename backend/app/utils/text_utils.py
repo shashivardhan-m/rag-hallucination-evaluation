@@ -35,13 +35,6 @@ def estimate_tokens(text: str) -> int:
     return max(by_chars, by_words)
 
 
-def truncate_text(text: str, max_chars: int = 500) -> str:
-    """Truncate text to max_chars with an ellipsis if exceeded."""
-    if not text or len(text) <= max_chars:
-        return text or ""
-    return text[:max_chars].rstrip() + "..."
-
-
 def split_into_sentences(text: str) -> List[str]:
     """Split text into sentences/claims respecting newlines, bullets, decimals, and punctuation."""
     if not text or not text.strip():

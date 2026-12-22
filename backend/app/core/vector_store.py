@@ -13,7 +13,7 @@ except ImportError:
     faiss = None
     _FAISS_AVAILABLE = False
 
-from app.config import get_settings
+from app.config import get_settings, resolve_backend_path
 
 
 class FAISSVectorStore:
@@ -199,7 +199,7 @@ class FAISSVectorStore:
     def save_index(self, path: Optional[str] = None) -> bool:
         """Persist index, embeddings, and metadata to disk."""
         with self.lock:
-            save_dir = path or self.settings.FAISS_INDEX_PATH
+            save_dir = path or str(resolve_backend_path(self.settings.FAISS_INDEX_PATH))
             os.makedirs(save_dir, exist_ok=True)
             try:
                 # Save metadata and dimension
@@ -227,7 +227,7 @@ class FAISSVectorStore:
     def load_index(self, path: Optional[str] = None) -> bool:
         """Load index, embeddings, and metadata from disk if present."""
         with self.lock:
-            load_dir = path or self.settings.FAISS_INDEX_PATH
+            load_dir = path or str(resolve_backend_path(self.settings.FAISS_INDEX_PATH))
             meta_file = os.path.join(load_dir, "metadata.pkl")
             if not os.path.exists(meta_file):
                 return False

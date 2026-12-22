@@ -3,7 +3,7 @@
 import asyncio
 import json
 import uuid
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -50,68 +50,76 @@ def _map_provider_error(exc: LLMProviderError) -> HTTPException:
     )
 
 
+async def _run_qa_call(fn, *args, **kwargs):
+    """Execute a blocking QA pipeline method in a worker thread with standardized HTTP error mapping."""
+    try:
+        return await asyncio.to_thread(fn, *args, **kwargs)
+    except LLMProviderError as exc:
+        raise _map_provider_error(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+def _resolve_qa_request(payload: QARequest) -> tuple[Any, str, dict[str, Any]]:
+    """Validate non-empty question and resolve effective backend/model config from request and settings."""
+    if not payload.question.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Question cannot be empty.",
+        )
+    settings = get_settings()
+    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
+    model_config = {
+        "backend": effective_backend,
+        "model": payload.model,
+    }
+    return settings, effective_backend, model_config
+
+
+def _parse_documents_used(raw_docs: Optional[str]) -> list[str]:
+    """Safely deserialize serialized document filename lists stored on QASession rows."""
+    try:
+        parsed = json.loads(raw_docs or "[]")
+        return parsed if isinstance(parsed, list) else []
+    except Exception:
+        return []
+
+
 @router.post("/ask", response_model=QAResponse)
 async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
     """
     Execute side-by-side comparison answering: generates both standard LLM answer
     and grounded RAG answer, recording performance metrics into a persistent QASession.
     """
-    settings = get_settings()
-    if not payload.question.strip():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Question cannot be empty.",
-        )
-
-    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
-    model_config = {
-        "backend": effective_backend,
-        "model": payload.model,
-    }
+    settings, effective_backend, model_config = _resolve_qa_request(payload)
 
     standard_res: Optional[AnswerResult] = None
     rag_res: Optional[AnswerResult] = None
-    docs_used = []
+    docs_used: list[str] = []
 
-    # Run Standard Answer
     if payload.run_standard:
-        try:
-            standard_res = await asyncio.to_thread(
-                rag_pipeline.answer_standard,
-                question=payload.question,
-                model_config=model_config,
-            )
-        except LLMProviderError as exc:
-            raise _map_provider_error(exc)
-        except ValueError as exc:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        standard_res = await _run_qa_call(
+            rag_pipeline.answer_standard,
+            question=payload.question,
+            model_config=model_config,
+        )
 
-    # Run RAG Answer
     if payload.run_rag:
-        try:
-            rag_res = await asyncio.to_thread(
-                rag_pipeline.answer_with_rag,
-                question=payload.question,
-                top_k=payload.top_k,
-                retrieval_mode=payload.retrieval_mode,
-                use_reranking=payload.use_reranking,
-                rerank_multiplier=payload.rerank_multiplier,
-                model_config=model_config,
-                document_id=payload.document_id,
-            )
-            if rag_res.retrieved_chunks:
-                docs_used = list({c.filename for c in rag_res.retrieved_chunks if c.filename})
-        except LLMProviderError as exc:
-            raise _map_provider_error(exc)
-        except ValueError as exc:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        rag_res = await _run_qa_call(
+            rag_pipeline.answer_with_rag,
+            question=payload.question,
+            top_k=payload.top_k,
+            retrieval_mode=payload.retrieval_mode,
+            use_reranking=payload.use_reranking,
+            rerank_multiplier=payload.rerank_multiplier,
+            model_config=model_config,
+            document_id=payload.document_id,
+        )
+        if rag_res.retrieved_chunks:
+            docs_used = list({c.filename for c in rag_res.retrieved_chunks if c.filename})
 
-    # Persist session to database
     session_id = str(uuid.uuid4())
     model_name = (rag_res.model if rag_res else None) or (standard_res.model if standard_res else "default")
-
-    settings = get_settings()
-    model_used_label = f"{effective_backend}:{model_name}"
     db_session = QASession(
         id=session_id,
         question=payload.question,
@@ -120,7 +128,7 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
         standard_latency_ms=standard_res.latency_ms if standard_res else 0.0,
         rag_latency_ms=rag_res.latency_ms if rag_res else 0.0,
         top_k=payload.top_k,
-        model_used=model_used_label,
+        model_used=f"{effective_backend}:{model_name}",
         embedding_model=settings.EMBEDDING_MODEL,
         documents_used=json.dumps(docs_used),
     )
@@ -140,28 +148,14 @@ async def ask_question(payload: QARequest, db: Session = Depends(get_db)):
 @router.post("/ask/standard", response_model=AnswerResult)
 async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
     """Answer a question directly using general LLM knowledge (no retrieval)."""
-    settings = get_settings()
-    if not payload.question.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Question cannot be empty.")
+    settings, _, model_config = _resolve_qa_request(payload)
 
-    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
-    model_config = {
-        "backend": effective_backend,
-        "model": payload.model,
-    }
+    res = await _run_qa_call(
+        rag_pipeline.answer_standard,
+        question=payload.question,
+        model_config=model_config,
+    )
 
-    try:
-        res = await asyncio.to_thread(
-            rag_pipeline.answer_standard,
-            question=payload.question,
-            model_config=model_config,
-        )
-    except LLMProviderError as exc:
-        raise _map_provider_error(exc)
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
-
-    # Save session
     db_session = QASession(
         id=str(uuid.uuid4()),
         question=payload.question,
@@ -183,31 +177,18 @@ async def ask_standard_only(payload: QARequest, db: Session = Depends(get_db)):
 @router.post("/ask/rag", response_model=AnswerResult)
 async def ask_rag_only(payload: QARequest, db: Session = Depends(get_db)):
     """Answer a question strictly grounded on retrieved document context."""
-    settings = get_settings()
-    if not payload.question.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Question cannot be empty.")
+    settings, _, model_config = _resolve_qa_request(payload)
 
-    effective_backend = (payload.backend or settings.DEFAULT_LLM_BACKEND).lower().strip()
-    model_config = {
-        "backend": effective_backend,
-        "model": payload.model,
-    }
-
-    try:
-        res = await asyncio.to_thread(
-            rag_pipeline.answer_with_rag,
-            question=payload.question,
-            top_k=payload.top_k,
-            retrieval_mode=payload.retrieval_mode,
-            use_reranking=payload.use_reranking,
-            rerank_multiplier=payload.rerank_multiplier,
-            model_config=model_config,
-            document_id=payload.document_id,
-        )
-    except LLMProviderError as exc:
-        raise _map_provider_error(exc)
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    res = await _run_qa_call(
+        rag_pipeline.answer_with_rag,
+        question=payload.question,
+        top_k=payload.top_k,
+        retrieval_mode=payload.retrieval_mode,
+        use_reranking=payload.use_reranking,
+        rerank_multiplier=payload.rerank_multiplier,
+        model_config=model_config,
+        document_id=payload.document_id,
+    )
 
     docs_used = list({c.filename for c in res.retrieved_chunks or [] if c.filename})
 
@@ -240,29 +221,22 @@ async def list_qa_sessions(
     total = query.count()
     sessions = query.offset(skip).limit(limit).all()
 
-    formatted: list[QASessionInfo] = []
-    for s in sessions:
-        docs = []
-        try:
-            docs = json.loads(s.documents_used or "[]")
-        except Exception:
-            docs = []
-
-        formatted.append(
-            QASessionInfo(
-                id=s.id,
-                question=s.question,
-                standard_answer=s.standard_answer,
-                rag_answer=s.rag_answer,
-                standard_latency_ms=s.standard_latency_ms,
-                rag_latency_ms=s.rag_latency_ms,
-                top_k=s.top_k,
-                model_used=s.model_used,
-                embedding_model=s.embedding_model,
-                session_time=s.session_time,
-                documents_used=docs,
-            )
+    formatted: list[QASessionInfo] = [
+        QASessionInfo(
+            id=s.id,
+            question=s.question,
+            standard_answer=s.standard_answer,
+            rag_answer=s.rag_answer,
+            standard_latency_ms=s.standard_latency_ms,
+            rag_latency_ms=s.rag_latency_ms,
+            top_k=s.top_k,
+            model_used=s.model_used,
+            embedding_model=s.embedding_model,
+            session_time=s.session_time,
+            documents_used=_parse_documents_used(s.documents_used),
         )
+        for s in sessions
+    ]
 
     return QASessionListResponse(total=total, sessions=formatted)
 
@@ -274,11 +248,7 @@ async def get_qa_session(session_id: str, db: Session = Depends(get_db)):
     if not s:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"QA session {session_id} not found")
 
-    docs = []
-    try:
-        docs = json.loads(s.documents_used or "[]")
-    except Exception:
-        docs = []
+    docs = _parse_documents_used(s.documents_used)
 
     evals = [
         {

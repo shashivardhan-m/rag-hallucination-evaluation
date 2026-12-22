@@ -8,7 +8,7 @@ Implements rigorous statistical methods for RAG hallucination evaluation:
 - Reporting helpers enforcing 2-3 decimal precision
 """
 
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Sequence
 import numpy as np
 import scipy.stats as stats
 

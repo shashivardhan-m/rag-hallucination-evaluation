@@ -44,21 +44,16 @@ export const Documents: React.FC = () => {
   const [chunks, setChunks] = useState<DocumentChunk[]>([]);
   const [loadingChunks, setLoadingChunks] = useState(false);
 
-  const fetchDocsAndStats = async () => {
+  const fetchDocsSnapshot = async () =>
+    Promise.allSettled([documentsAPI.list(), retrievalAPI.getStats()]);
+
+  const handleRefresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [docsData, statsData] = await Promise.allSettled([
-        documentsAPI.list(),
-        retrievalAPI.getStats(),
-      ]);
-
-      if (docsData.status === 'fulfilled') {
-        setDocuments(docsData.value || []);
-      }
-      if (statsData.status === 'fulfilled') {
-        setStats(statsData.value);
-      }
+      const [docsData, statsData] = await fetchDocsSnapshot();
+      if (docsData.status === 'fulfilled') setDocuments(docsData.value || []);
+      if (statsData.status === 'fulfilled') setStats(statsData.value);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -67,7 +62,23 @@ export const Documents: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchDocsAndStats();
+    let active = true;
+    async function init() {
+      try {
+        const [docsData, statsData] = await fetchDocsSnapshot();
+        if (!active) return;
+        if (docsData.status === 'fulfilled') setDocuments(docsData.value || []);
+        if (statsData.status === 'fulfilled') setStats(statsData.value);
+      } catch (err) {
+        if (active) setError(getErrorMessage(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleFileSelect = (file: File) => {
@@ -115,7 +126,7 @@ export const Documents: React.FC = () => {
       setSelectedFile(null);
       setDescription('');
       if (fileInputRef.current) fileInputRef.current.value = '';
-      await fetchDocsAndStats();
+      await handleRefresh();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -179,7 +190,7 @@ export const Documents: React.FC = () => {
 
         <button
           type="button"
-          onClick={fetchDocsAndStats}
+          onClick={handleRefresh}
           disabled={loading}
           className="btn btn-secondary btn-sm flex items-center gap-1.5 self-start sm:self-auto"
         >

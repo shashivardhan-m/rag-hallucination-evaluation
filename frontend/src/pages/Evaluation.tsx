@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
@@ -41,33 +41,36 @@ export const Evaluation: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchInitialData = async () => {
+  const selectedSessionIdRef = useRef(selectedSessionId);
+  useEffect(() => {
+    selectedSessionIdRef.current = selectedSessionId;
+  }, [selectedSessionId]);
+
+  const fetchEvaluationSnapshot = async () =>
+    Promise.allSettled([
+      evaluationAPI.getMetricDefinitions(),
+      qaAPI.getSessions(50),
+      evaluationAPI.getResults(20),
+    ]);
+
+  const handleRefresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [defsData, sessionsData, historyData] = await Promise.allSettled([
-        evaluationAPI.getMetricDefinitions(),
-        qaAPI.getSessions(50),
-        evaluationAPI.getResults(20),
-      ]);
-
-      if (defsData.status === 'fulfilled') {
-        setDefinitions(defsData.value || {});
-      }
+      const [defsData, sessionsData, historyData] = await fetchEvaluationSnapshot();
+      if (defsData.status === 'fulfilled') setDefinitions(defsData.value || {});
       if (sessionsData.status === 'fulfilled') {
         const sess = sessionsData.value || [];
         setSessions(sess);
         if (preselectedSessionId) {
           const match = sess.find((s) => s.id === preselectedSessionId);
           if (match) setActiveSession(match);
-        } else if (sess.length > 0 && !selectedSessionId) {
+        } else if (sess.length > 0 && !selectedSessionIdRef.current) {
           setSelectedSessionId(sess[0].id);
           setActiveSession(sess[0]);
         }
       }
-      if (historyData.status === 'fulfilled') {
-        setHistoricalEvals(historyData.value || []);
-      }
+      if (historyData.status === 'fulfilled') setHistoricalEvals(historyData.value || []);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -76,7 +79,29 @@ export const Evaluation: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchInitialData();
+    async function init() {
+      try {
+        const [defsData, sessionsData, historyData] = await fetchEvaluationSnapshot();
+        if (defsData.status === 'fulfilled') setDefinitions(defsData.value || {});
+        if (sessionsData.status === 'fulfilled') {
+          const sess = sessionsData.value || [];
+          setSessions(sess);
+          if (preselectedSessionId) {
+            const match = sess.find((s) => s.id === preselectedSessionId);
+            if (match) setActiveSession(match);
+          } else if (sess.length > 0 && !selectedSessionIdRef.current) {
+            setSelectedSessionId(sess[0].id);
+            setActiveSession(sess[0]);
+          }
+        }
+        if (historyData.status === 'fulfilled') setHistoricalEvals(historyData.value || []);
+      } catch (err) {
+        setError(getErrorMessage(err));
+      } finally {
+        setLoading(false);
+      }
+    }
+    void init();
   }, [preselectedSessionId]);
 
   const handleSelectSession = (id: string) => {
@@ -171,7 +196,7 @@ export const Evaluation: React.FC = () => {
 
         <button
           type="button"
-          onClick={fetchInitialData}
+          onClick={handleRefresh}
           disabled={loading}
           className="btn btn-secondary btn-sm flex items-center gap-1.5 self-start sm:self-auto"
         >

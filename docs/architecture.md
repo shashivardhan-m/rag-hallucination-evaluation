@@ -71,5 +71,5 @@
 4. **Hallucination Evaluation & Taxonomy (`app.core.evaluator`)**:
    - Claim decomposition via sentence boundary tokenization.
    - 3-Way NLI classification: Supported (Entailment), Contradiction, Unsupported (Neutral).
-   - Error categorization into 5 academic error classes: Intrinsic Contradiction, Extrinsic Extrapolation, Entity Fabulation, Cross-Chunk Confusion, Refusal Failure.
+   - Error categorization into 6 academic error classes: Intrinsic Contradiction, Extrinsic Extrapolation, Entity Fabulation, Cross-Chunk Confusion, Refusal Failure, and Unnecessary Abstention.
    - Reference-based factual verification decoupled from lexical ROUGE-L and embedding BERTScore.

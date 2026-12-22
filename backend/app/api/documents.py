@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import get_settings, resolve_backend_path
 from app.core.document_processor import DocumentProcessor
 from app.core.embeddings import get_embedding_manager
 from app.core.vector_store import get_vector_store
@@ -65,7 +65,7 @@ async def upload_document(
         )
 
     # Ensure uploads directory exists
-    uploads_dir = Path(settings.UPLOADS_PATH)
+    uploads_dir = resolve_backend_path(settings.UPLOADS_PATH)
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
     doc_id = str(uuid.uuid4())
@@ -271,7 +271,7 @@ async def delete_document(doc_id: str, db: Session = Depends(get_db)):
         file_path = meta.get("saved_path")
         if file_path:
             candidate = Path(file_path)
-            root = Path(settings.UPLOADS_PATH).resolve()
+            root = resolve_backend_path(settings.UPLOADS_PATH).resolve()
             if candidate.resolve().parent == root and candidate.name.startswith(f"{doc.id}_"):
                 candidate.unlink(missing_ok=True)
     except Exception:

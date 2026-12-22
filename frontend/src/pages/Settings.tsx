@@ -52,7 +52,6 @@ export const Settings: React.FC = () => {
   // Danger Zone confirmation modal
   const [showClearModal, setShowClearModal] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
-  const [_clearSuccess, setClearSuccess] = useState(false);
 
   // Re-indexing state
   const [isReindexing, setIsReindexing] = useState(false);
@@ -179,7 +178,6 @@ export const Settings: React.FC = () => {
     try {
       localStorage.clear();
       sessionStorage.clear();
-      setClearSuccess(true);
       setTimeout(() => {
         window.location.reload();
       }, 1500);

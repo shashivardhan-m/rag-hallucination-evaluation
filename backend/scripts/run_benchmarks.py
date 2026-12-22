@@ -8,7 +8,6 @@ Calculates 95% Confidence Intervals and paired Student's t-test hypothesis signi
 
 import asyncio
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -24,7 +23,7 @@ from app.core.evaluator import get_evaluator
 from app.core.rag_pipeline import get_rag_pipeline
 from app.core.vector_store import get_vector_store
 from app.database import Base, SessionLocal, engine
-from app.models.db_models import Document, DocumentChunk, EvaluationResult, Experiment, QASession
+from app.models.db_models import Document, Experiment
 from app.utils.metrics_utils import (
     aggregate_metrics,
     aggregate_metrics_with_stats,

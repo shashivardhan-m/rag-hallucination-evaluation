@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Beaker,
   Plus,
@@ -47,25 +47,29 @@ export const ExperimentLab: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const selectedExperimentRef = useRef(selectedExperiment);
+  const isCreatingNewRef = useRef(isCreatingNew);
+  useEffect(() => {
+    selectedExperimentRef.current = selectedExperiment;
+    isCreatingNewRef.current = isCreatingNew;
+  }, [selectedExperiment, isCreatingNew]);
+
+  const fetchExperimentsSnapshot = async () =>
+    Promise.allSettled([experimentsAPI.list(), documentsAPI.list()]);
+
+  const handleRefresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [expList, docList] = await Promise.allSettled([
-        experimentsAPI.list(),
-        documentsAPI.list(),
-      ]);
-
+      const [expList, docList] = await fetchExperimentsSnapshot();
       if (expList.status === 'fulfilled') {
         const exps = expList.value || [];
         setExperiments(exps);
-        if (exps.length > 0 && !selectedExperiment && !isCreatingNew) {
+        if (exps.length > 0 && !selectedExperimentRef.current && !isCreatingNewRef.current) {
           setSelectedExperiment(exps[0]);
         }
       }
-      if (docList.status === 'fulfilled') {
-        setDocuments(docList.value || []);
-      }
+      if (docList.status === 'fulfilled') setDocuments(docList.value || []);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -74,7 +78,24 @@ export const ExperimentLab: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    async function init() {
+      try {
+        const [expList, docList] = await fetchExperimentsSnapshot();
+        if (expList.status === 'fulfilled') {
+          const exps = expList.value || [];
+          setExperiments(exps);
+          if (exps.length > 0 && !selectedExperimentRef.current && !isCreatingNewRef.current) {
+            setSelectedExperiment(exps[0]);
+          }
+        }
+        if (docList.status === 'fulfilled') setDocuments(docList.value || []);
+      } catch (err) {
+        setError(getErrorMessage(err));
+      } finally {
+        setLoading(false);
+      }
+    }
+    void init();
   }, []);
 
   // Set default values helper when variable changes
@@ -161,7 +182,7 @@ export const ExperimentLab: React.FC = () => {
       setSuccessMsg(`Experiment "${created.name}" completed successfully!`);
       setSelectedExperiment(created);
       setIsCreatingNew(false);
-      await fetchData();
+      await handleRefresh();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -298,7 +319,7 @@ export const ExperimentLab: React.FC = () => {
               </span>
               <button
                 type="button"
-                onClick={fetchData}
+                onClick={handleRefresh}
                 className="hover:text-white text-[var(--color-text-muted)]"
                 title="Refresh list"
               >

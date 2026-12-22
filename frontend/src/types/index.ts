@@ -210,19 +210,15 @@ export interface Experiment {
 export interface AnalyticsSummary {
   total_documents: number;
   total_chunks: number;
-  total_qa_sessions: number;         // actual backend field
-  total_questions?: number;          // alias used in some pages (= total_qa_sessions)
+  total_qa_sessions: number;
   total_evaluations: number;
   total_experiments: number;
   avg_faithfulness: number;
   avg_answer_relevance: number;
   avg_answer_correctness: number;
-  avg_correctness?: number;          // alias for avg_answer_correctness
-  avg_hallucination_rate: number;    // actual backend field
-  hallucination_rate?: number;       // alias used in some pages (= avg_hallucination_rate)
+  avg_hallucination_rate: number;
   avg_rag_latency_ms: number;
   avg_standard_latency_ms: number;
-  latency_improvement_pct?: number;  // computed on frontend if needed
 }
 
 export interface ModelComparison {
@@ -258,21 +254,4 @@ export interface AppSettings {
   openai_api_key?: string;
   groq_key_set?: boolean;
   openai_key_set?: boolean;
-}
-
-// ── API Errors ─────────────────────────────────────────────
-
-export interface APIError {
-  detail: string;
-  code?: string;
-}
-
-// ── UI State ───────────────────────────────────────────────
-
-export type LoadingState = 'idle' | 'loading' | 'success' | 'error';
-
-export interface AsyncState<T> {
-  data: T | null;
-  status: LoadingState;
-  error: string | null;
 }

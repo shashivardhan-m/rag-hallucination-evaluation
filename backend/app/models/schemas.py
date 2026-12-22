@@ -95,7 +95,7 @@ class RetrievalQuery(BaseModel):
     """Payload to perform similarity or hybrid search."""
     query: str
     top_k: int = Field(default=5, ge=1, le=50)
-    mode: str = Field(default="semantic", description="Retrieval mode: 'semantic' or 'hybrid'")
+    mode: str = Field(default="semantic", description="Retrieval mode: 'semantic', 'bm25', or 'hybrid'")
     use_reranking: bool = False
     rerank_multiplier: int = Field(default=3, ge=1, le=3)
     document_id: Optional[str] = None
@@ -311,18 +311,14 @@ class AnalyticsSummary(BaseModel):
     total_documents: int
     total_chunks: int
     total_qa_sessions: int
-    total_questions: int = 0
     total_evaluations: int
     total_experiments: int
     avg_standard_latency_ms: float
     avg_rag_latency_ms: float
     avg_faithfulness: float
     avg_hallucination_rate: float
-    hallucination_rate: float = 0.0
     avg_answer_relevance: float
     avg_answer_correctness: float
-    avg_correctness: float = 0.0
-    latency_improvement_pct: Optional[float] = None
 
 
 class ModelComparison(BaseModel):

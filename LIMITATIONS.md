@@ -21,3 +21,10 @@ The generation experiment searches the 450 passages in the two QA files. The lar
 ## Access
 
 Each deployment supports one trusted workspace. Everyone with the password can access its documents, settings, QA sessions and exports. Use separate deployments with private storage, database, FAISS index, credentials and experiment paths for separate users. Keep local development on loopback. Never expose the development servers or the data directory through a public proxy. Deploy behind HTTPS with a private password and restrict allowed origins.
+
+## Engineering & Modeling Scope
+
+- **Cross-encoder latency scaling**: Reranking candidate pools adds cross-attention overhead scaling quadratically with token sequence length, creating a direct latency-accuracy trade-off under CPU inference.
+- **Sentential claim splitting**: Punctuation-based claim decomposition can sever anaphoric references or conditional clauses across sentence boundaries, making isolated claims look unentailed.
+- **Pretrained NLI domain sensitivity**: `cross-encoder/nli-deberta-v3-small` can under-entail terse numerical answers or specialized terminology when lexical overlap with evidence passages is low.
+- **Single-turn evaluation**: The QA and evaluation pipelines target single-turn question answering rather than multi-turn conversational coreference tracking.

@@ -1,7 +1,6 @@
 """Document chunk retrieval combining semantic vector search, BM25 hybrid search, and reranking."""
 
 import math
-import re
 import uuid
 from typing import Any, Dict, List, Optional
 import numpy as np
@@ -148,6 +147,18 @@ class Retriever:
             for idx, item in enumerate(raw_results)
         ]
 
+    @staticmethod
+    def _normalize_bm25_scores(bm25_raw_scores: np.ndarray) -> List[float]:
+        """Min-max scale raw BM25 scores into [0, 1] for fusion and display."""
+        if len(bm25_raw_scores) == 0:
+            return []
+        min_b = float(np.min(bm25_raw_scores))
+        max_b = float(np.max(bm25_raw_scores))
+        range_b = max_b - min_b
+        if range_b > 1e-6:
+            return [float((float(s) - min_b) / range_b) for s in bm25_raw_scores]
+        return [1.0 if float(s) > 0 else 0.0 for s in bm25_raw_scores]
+
     def retrieve_bm25(
         self,
         query: str,
@@ -165,19 +176,13 @@ class Retriever:
             return []
 
         bm25_raw_scores = self._sparse_scores(query, all_chunks)
-
-        # Min-max scale to [0, 1] for normalized output score representation
-        min_b = float(np.min(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
-        max_b = float(np.max(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
-        range_b = max_b - min_b
+        bm25_norm_scores = self._normalize_bm25_scores(bm25_raw_scores)
 
         scored_chunks: List[Dict[str, Any]] = []
         for idx, chunk in enumerate(all_chunks):
-            raw_s = float(bm25_raw_scores[idx])
-            norm_s = (raw_s - min_b) / range_b if range_b > 1e-6 else (1.0 if raw_s > 0 else 0.0)
             item = dict(chunk)
-            item["score"] = norm_s
-            item["bm25_raw"] = raw_s
+            item["score"] = bm25_norm_scores[idx]
+            item["bm25_raw"] = float(bm25_raw_scores[idx])
             scored_chunks.append(item)
 
         scored_chunks.sort(key=lambda x: x["score"], reverse=True)
@@ -222,21 +227,12 @@ class Retriever:
 
         # 2. BM25 Lexical Scores
         bm25_raw_scores = self._sparse_scores(query, all_chunks)
-
-        # Min-max scale BM25 scores to [0, 1]
-        min_b = float(np.min(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
-        max_b = float(np.max(bm25_raw_scores)) if len(bm25_raw_scores) > 0 else 0.0
-        range_b = max_b - min_b
+        bm25_norm_scores = self._normalize_bm25_scores(bm25_raw_scores)
 
         hybrid_scored: List[Dict[str, Any]] = []
         for idx, chunk in enumerate(all_chunks):
             sem_score = semantic_scores.get(self._chunk_key(chunk), 0.0)
-
-            if range_b > 1e-6:
-                bm25_norm = (bm25_raw_scores[idx] - min_b) / range_b
-            else:
-                bm25_norm = 1.0 if max_b > 0 else 0.0
-
+            bm25_norm = bm25_norm_scores[idx]
             combined = (1.0 - bm25_weight) * sem_score + (bm25_weight * bm25_norm)
             item = dict(chunk)
             item["score"] = float(combined)

@@ -318,11 +318,12 @@ export const Playground: React.FC = () => {
                     <select
                       value={retrievalMode}
                       onChange={(e) =>
-                        setRetrievalMode(e.target.value as 'semantic' | 'hybrid')
+                        setRetrievalMode(e.target.value as 'semantic' | 'bm25' | 'hybrid')
                       }
                       className="select text-xs py-1.5"
                     >
                       <option value="semantic">Dense Semantic (Embedding Cosine)</option>
+                      <option value="bm25">Sparse BM25 (Lexical Keyword)</option>
                       <option value="hybrid">Hybrid (Dense + BM25 Keyword)</option>
                     </select>
                   </div>

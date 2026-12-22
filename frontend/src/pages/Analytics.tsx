@@ -44,17 +44,19 @@ export const Analytics: React.FC = () => {
   const [loadingReport, setLoadingReport] = useState(false);
   const [copiedReport, setCopiedReport] = useState(false);
 
-  const fetchAnalytics = async () => {
+  const fetchAnalyticsSnapshot = async () =>
+    Promise.allSettled([
+      analyticsAPI.getSummary(),
+      analyticsAPI.getModelComparison(),
+      analyticsAPI.getMetricsOverTime(50),
+      analyticsAPI.getHallucinationTrend(50),
+    ]);
+
+  const handleRefresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [sumData, modelsData, metricsData, halluData] = await Promise.allSettled([
-        analyticsAPI.getSummary(),
-        analyticsAPI.getModelComparison(),
-        analyticsAPI.getMetricsOverTime(50),
-        analyticsAPI.getHallucinationTrend(50),
-      ]);
-
+      const [sumData, modelsData, metricsData, halluData] = await fetchAnalyticsSnapshot();
       if (sumData.status === 'fulfilled') setSummary(sumData.value);
       if (modelsData.status === 'fulfilled') setModels(modelsData.value || []);
       if (metricsData.status === 'fulfilled') setFaithfulnessTrend(metricsData.value || []);
@@ -67,7 +69,25 @@ export const Analytics: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchAnalytics();
+    let active = true;
+    async function init() {
+      try {
+        const [sumData, modelsData, metricsData, halluData] = await fetchAnalyticsSnapshot();
+        if (!active) return;
+        if (sumData.status === 'fulfilled') setSummary(sumData.value);
+        if (modelsData.status === 'fulfilled') setModels(modelsData.value || []);
+        if (metricsData.status === 'fulfilled') setFaithfulnessTrend(metricsData.value || []);
+        if (halluData.status === 'fulfilled') setHallucinationTrend(halluData.value || []);
+      } catch (err) {
+        if (active) setError(getErrorMessage(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSort = (field: keyof ModelComparison) => {
@@ -178,7 +198,7 @@ export const Analytics: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
-            onClick={fetchAnalytics}
+            onClick={handleRefresh}
             disabled={loading}
             className="btn btn-secondary btn-sm flex items-center gap-1.5"
             title="Refresh analytics data"

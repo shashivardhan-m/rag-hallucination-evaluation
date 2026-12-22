@@ -17,13 +17,10 @@ Statistical Rigor:
 """
 
 import argparse
-import hashlib
 import json
-import os
 import sys
-import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List
 import numpy as np
 
 # Ensure backend root is on sys.path
@@ -39,7 +36,6 @@ if "transformers.dependency_versions_check" not in sys.modules:
 
 from app.core.evaluator import get_evaluator
 from app.utils.statistical_tests import (
-    format_stat,
     holm_bonferroni_correction,
     mcnemar_test,
     question_clustered_bootstrap,
@@ -47,55 +43,11 @@ from app.utils.statistical_tests import (
 from app.utils.text_utils import to_repo_relative_path
 
 
-class DiskCache:
-    """Thread-safe persistent disk cache for LLM and judge outputs."""
-    def __init__(self, cache_file: Path):
-        self.cache_file = cache_file
-        self.cache_file.parent.mkdir(parents=True, exist_ok=True)
-        self._cache: Dict[str, Dict[str, Any]] = {}
-        self._load()
-
-    def _hash_key(self, prompt: str, system_prompt: str = "") -> str:
-        h = hashlib.sha256()
-        h.update(prompt.encode("utf-8"))
-        h.update(system_prompt.encode("utf-8"))
-        return h.hexdigest()
-
-    def _load(self):
-        if self.cache_file.exists():
-            with open(self.cache_file, "r") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            record = json.loads(line)
-                            k = record.get("key")
-                            if k:
-                                self._cache[k] = record.get("data", {})
-                        except Exception:
-                            continue
-
-    def get(self, prompt: str, system_prompt: str = "") -> Optional[Dict[str, Any]]:
-        k = self._hash_key(prompt, system_prompt)
-        return self._cache.get(k)
-
-    def set(self, prompt: str, data: Dict[str, Any], system_prompt: str = ""):
-        k = self._hash_key(prompt, system_prompt)
-        self._cache[k] = data
-        with open(self.cache_file, "a") as f:
-            f.write(json.dumps({"key": k, "data": data}) + "\n")
-
-
 def run_benchmark_suite(
     benchmark_file: Path,
     output_dir: Path,
-    use_groq: bool = False,
-    groq_api_key: Optional[str] = None,
 ):
     output_dir.mkdir(parents=True, exist_ok=True)
-    cache_file = output_dir.parent / "cache" / "llm_cache.jsonl"
-    cache = DiskCache(cache_file)
-
     evaluator = get_evaluator()
 
     with open(benchmark_file, "r") as f:
@@ -105,7 +57,6 @@ def run_benchmark_suite(
     print(f"\n{'=' * 75}")
     print(f"EXECUTING LARGE-SCALE BENCHMARK EVALUATION (N = {n_records})")
     print(f"Benchmark: {benchmark_file.name}")
-    print(f"Caching: {cache_file.name}")
     print(f"{'=' * 75}\n")
 
     # Define conditions to evaluate

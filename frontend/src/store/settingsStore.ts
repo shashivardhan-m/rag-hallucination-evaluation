@@ -31,10 +31,6 @@ interface SettingsState {
   setTopK: (k: number) => void;
   setUseReranking: (v: boolean) => void;
   setRetrievalMode: (mode: 'semantic' | 'bm25' | 'hybrid') => void;
-
-  // UI state
-  sidebarCollapsed: boolean;
-  toggleSidebar: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -70,10 +66,6 @@ export const useSettingsStore = create<SettingsState>()(
       setTopK: (topK) => set({ topK }),
       setUseReranking: (useReranking) => set({ useReranking }),
       setRetrievalMode: (retrievalMode) => set({ retrievalMode }),
-
-      // UI
-      sidebarCollapsed: false,
-      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
     }),
     {
       name: 'rag-eval-settings',

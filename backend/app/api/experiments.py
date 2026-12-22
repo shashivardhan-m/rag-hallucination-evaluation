@@ -3,7 +3,6 @@
 import asyncio
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -371,50 +370,10 @@ async def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(ge
     )
 
 
-@router.get("", response_model=ExperimentListResponse, include_in_schema=False)
-@router.get("/", response_model=ExperimentListResponse)
-async def list_experiments(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
-    """Retrieve all historical experiment runs."""
-    query = db.query(Experiment).order_by(Experiment.created_at.desc())
-    total = query.count()
-    exps = query.offset(skip).limit(limit).all()
-
-    formatted: List[ExperimentResult] = []
-    for e in exps:
-        cfg = json.loads(e.config_json or "{}")
-        res = json.loads(e.results_json or "{}") if e.results_json else None
-        formatted.append(
-            ExperimentResult(
-                id=e.id,
-                name=e.name,
-                description=e.description,
-                status=e.status,
-                config=cfg,
-                results=res,
-                runs=_extract_runs(res),
-                created_at=e.created_at,
-                completed_at=e.completed_at,
-                num_queries=e.num_queries,
-            )
-        )
-
-    return ExperimentListResponse(total=total, experiments=formatted)
-
-
-@router.get("/{exp_id}", response_model=ExperimentResult)
-async def get_experiment(exp_id: str, db: Session = Depends(get_db)):
-    """Retrieve detailed results and question-level breakdowns for an experiment."""
-    e = db.query(Experiment).filter(Experiment.id == exp_id).first()
-    if not e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Experiment {exp_id} not found")
-
+def _to_experiment_result(e: Experiment) -> ExperimentResult:
+    """Serialize an Experiment ORM row into the API response schema."""
     cfg = json.loads(e.config_json or "{}")
     res = json.loads(e.results_json or "{}") if e.results_json else None
-
     return ExperimentResult(
         id=e.id,
         name=e.name,
@@ -427,6 +386,34 @@ async def get_experiment(exp_id: str, db: Session = Depends(get_db)):
         completed_at=e.completed_at,
         num_queries=e.num_queries,
     )
+
+
+@router.get("", response_model=ExperimentListResponse, include_in_schema=False)
+@router.get("/", response_model=ExperimentListResponse)
+async def list_experiments(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    """Retrieve all historical experiment runs."""
+    query = db.query(Experiment).order_by(Experiment.created_at.desc())
+    total = query.count()
+    exps = query.offset(skip).limit(limit).all()
+
+    return ExperimentListResponse(
+        total=total,
+        experiments=[_to_experiment_result(e) for e in exps],
+    )
+
+
+@router.get("/{exp_id}", response_model=ExperimentResult)
+async def get_experiment(exp_id: str, db: Session = Depends(get_db)):
+    """Retrieve detailed results and question-level breakdowns for an experiment."""
+    e = db.query(Experiment).filter(Experiment.id == exp_id).first()
+    if not e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Experiment {exp_id} not found")
+
+    return _to_experiment_result(e)
 
 
 @router.delete("/{exp_id}", status_code=status.HTTP_200_OK)

@@ -1,7 +1,6 @@
 """API endpoints for system-wide performance analytics, hallucination trends, and model comparisons."""
 
-import math
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -20,23 +19,9 @@ from app.models.schemas import (
     ModelComparison,
     TimeSeriesPoint,
 )
+from app.utils.json_utils import is_completed_real_summary, load_json_if_exists
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
-
-
-def _sanitize_floats(obj: Any) -> Any:
-    """Recursively replace inf, -inf, and nan with JSON-compliant numbers."""
-    if isinstance(obj, float):
-        if math.isinf(obj):
-            return -999999.0 if obj < 0 else 999999.0
-        if math.isnan(obj):
-            return 0.0
-        return obj
-    if isinstance(obj, dict):
-        return {k: _sanitize_floats(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_sanitize_floats(v) for v in obj]
-    return obj
 
 
 @router.get("/summary", response_model=AnalyticsSummary)
@@ -94,8 +79,11 @@ async def compare_models(db: Session = Depends(get_db)):
     comparison: List[Dict[str, Any]] = []
 
     for m in models:
-        session_query = db.query(QASession).filter(QASession.model_used == m)
-        count = session_query.count()
+        session_ids = [
+            row[0]
+            for row in db.query(QASession.id).filter(QASession.model_used == m).all()
+        ]
+        count = len(session_ids)
 
         avg_std_lat = (
             db.query(func.avg(QASession.standard_latency_ms))
@@ -111,7 +99,6 @@ async def compare_models(db: Session = Depends(get_db)):
         )
 
         # Evaluations for this model's sessions
-        session_ids = [s.id for s in session_query.all()]
         metric_averages: Dict[str, float] = {}
 
         if session_ids:
@@ -204,30 +191,16 @@ async def get_hallucination_trend(
     return MetricTimeSeriesResponse(metric_name="hallucination_rate", points=points)
 
 
-def _load_json_if_exists(path: Any) -> Optional[Dict[str, Any]]:
-    import json
-    from pathlib import Path
-
-    p = Path(path)
-    if not p.exists():
-        return None
-    try:
-        with open(p, "r", encoding="utf-8") as f:
-            return _sanitize_floats(json.load(f))
-    except Exception:
-        return None
-
-
 @router.get("/hallucination-taxonomy")
-async def get_hallucination_taxonomy(db: Session = Depends(get_db)):
+async def get_hallucination_taxonomy():
     """Retrieve fine-grained error taxonomy breakdown from completed experiments (or simulation if clearly flagged)."""
     from app.config import get_settings, resolve_backend_path
 
     settings = get_settings()
     exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
 
-    real_summary = _load_json_if_exists(exp_dir / "real_benchmark_summary.json")
-    sim_summary = _load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
+    real_summary = load_json_if_exists(exp_dir / "real_benchmark_summary.json")
+    sim_summary = load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
 
     taxonomy_counts: Dict[str, float] = {
         "intrinsic_contradiction": 0.0,
@@ -239,9 +212,7 @@ async def get_hallucination_taxonomy(db: Session = Depends(get_db)):
     provenance = "none"
     is_simulation = False
 
-    if real_summary and real_summary.get("status") == "completed" and not (
-        real_summary.get("fallback_status") or {}
-    ).get("llm_is_simulation", False):
+    if is_completed_real_summary(real_summary):
         acc: Dict[str, List[float]] = {}
         for cond in real_summary.get("condition_results", []):
             tax = cond.get("error_taxonomy", {})
@@ -288,17 +259,13 @@ async def get_research_findings():
     settings = get_settings()
     exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
 
-    shared_corpus_data = _load_json_if_exists(exp_dir / "shared_corpus_retrieval_results.json")
+    shared_corpus_data = load_json_if_exists(exp_dir / "shared_corpus_retrieval_results.json")
     if not shared_corpus_data:
-        shared_corpus_data = _load_json_if_exists(exp_dir / "shared_corpus_bm25_results.json")
-    real_llm_data = _load_json_if_exists(exp_dir / "real_benchmark_summary.json")
-    sim_data = _load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
+        shared_corpus_data = load_json_if_exists(exp_dir / "shared_corpus_bm25_results.json")
+    real_llm_data = load_json_if_exists(exp_dir / "real_benchmark_summary.json")
+    sim_data = load_json_if_exists(exp_dir / "comprehensive_research_summary.json")
 
-    real_llm_completed = bool(
-        real_llm_data
-        and real_llm_data.get("status") == "completed"
-        and not (real_llm_data.get("fallback_status") or {}).get("llm_is_simulation", False)
-    )
+    real_llm_completed = is_completed_real_summary(real_llm_data)
 
     answers: Dict[str, Any] = {}
     if shared_corpus_data and shared_corpus_data.get("results"):

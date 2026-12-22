@@ -223,17 +223,23 @@ class LLMClient:
         assert last_exc is not None
         raise last_exc
 
-    def _generate_groq(
-        self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
+    def _generate_chat_completion(
+        self,
+        sdk_module: str,
+        sdk_symbol: str,
+        base_kwargs: Dict[str, Any],
+        missing_key_message: str,
+        prompt: str,
+        system_prompt: str,
+        max_tokens: int,
+        temperature: float,
     ) -> str:
-        """Execute text generation via Groq Cloud API (never falls back to simulation)."""
+        """Execute chat completion via an OpenAI-compatible SDK client without simulation fallback."""
         if not self.api_key:
-            self._raise_provider_error(
-                "missing_credentials",
-                "GROQ_API_KEY is not configured for Groq backend.",
-            )
+            self._raise_provider_error("missing_credentials", missing_key_message)
         try:
-            from groq import Groq
+            module = __import__(sdk_module, fromlist=[sdk_symbol])
+            client_cls = getattr(module, sdk_symbol)
         except Exception as exc:
             self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
             return ""
@@ -245,7 +251,7 @@ class LLMClient:
 
         def _invoke() -> str:
             try:
-                client = self._build_sdk_client(Groq, {"api_key": self.api_key}, self.timeout)
+                client = self._build_sdk_client(client_cls, base_kwargs, self.timeout)
                 completion = client.chat.completions.create(
                     model=self.model,
                     messages=messages,
@@ -261,49 +267,39 @@ class LLMClient:
                 return ""
 
         return self._call_with_retries(_invoke)
+
+    def _generate_groq(
+        self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
+    ) -> str:
+        """Execute text generation via Groq Cloud API (never falls back to simulation)."""
+        return self._generate_chat_completion(
+            sdk_module="groq",
+            sdk_symbol="Groq",
+            base_kwargs={"api_key": self.api_key},
+            missing_key_message="GROQ_API_KEY is not configured for Groq backend.",
+            prompt=prompt,
+            system_prompt=system_prompt,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
 
     def _generate_openai(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float
     ) -> str:
         """Execute text generation via OpenAI or compatible endpoints (never falls back to simulation)."""
-        if not self.api_key:
-            self._raise_provider_error(
-                "missing_credentials",
-                "OPENAI_API_KEY is not configured for OpenAI backend.",
-            )
-        try:
-            from openai import OpenAI
-        except Exception as exc:
-            self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
-            return ""
-
         base_kwargs: Dict[str, Any] = {"api_key": self.api_key}
         if self.base_url:
             base_kwargs["base_url"] = self.base_url
-
-        messages: Any = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
-
-        def _invoke() -> str:
-            try:
-                client = self._build_sdk_client(OpenAI, base_kwargs, self.timeout)
-                completion = client.chat.completions.create(
-                    model=self.model,
-                    messages=messages,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                )
-                self.last_token_usage = self._extract_openai_usage(completion)
-                return completion.choices[0].message.content or ""
-            except LLMProviderError:
-                raise
-            except Exception as exc:
-                self._raise_provider_error(_classify_error_status(exc), str(exc), exc)
-                return ""
-
-        return self._call_with_retries(_invoke)
+        return self._generate_chat_completion(
+            sdk_module="openai",
+            sdk_symbol="OpenAI",
+            base_kwargs=base_kwargs,
+            missing_key_message="OPENAI_API_KEY is not configured for OpenAI backend.",
+            prompt=prompt,
+            system_prompt=system_prompt,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
 
     def _generate_ollama(
         self, prompt: str, system_prompt: str, max_tokens: int, temperature: float

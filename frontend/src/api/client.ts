@@ -356,34 +356,28 @@ export const reportsAPI = {
 };
 
 // ── Settings ───────────────────────────────────────────────
+function normalizeSettings(data: any): AppSettings {
+  return {
+    llm_backend: data.llm_backend || data.default_llm_backend || 'groq',
+    llm_model: data.llm_model || data.default_groq_model || 'llama3-8b-8192',
+    embedding_model: data.embedding_model || 'BAAI/bge-base-en-v1.5',
+    chunk_size: data.chunk_size || data.default_chunk_size || 512,
+    chunk_overlap: data.chunk_overlap || data.default_chunk_overlap || 128,
+    top_k: data.top_k || data.default_top_k || 5,
+    use_reranking: data.use_reranking ?? false,
+    retrieval_mode: data.retrieval_mode || 'semantic',
+    ...data,
+  };
+}
+
 export const settingsAPI = {
   async get(): Promise<AppSettings> {
     const { data } = await apiClient.get<any>('/settings');
-    return {
-      llm_backend: data.llm_backend || data.default_llm_backend || 'groq',
-      llm_model: data.llm_model || data.default_groq_model || 'llama3-8b-8192',
-      embedding_model: data.embedding_model || 'BAAI/bge-base-en-v1.5',
-      chunk_size: data.chunk_size || data.default_chunk_size || 512,
-      chunk_overlap: data.chunk_overlap || data.default_chunk_overlap || 128,
-      top_k: data.top_k || data.default_top_k || 5,
-      use_reranking: data.use_reranking ?? false,
-      retrieval_mode: data.retrieval_mode || 'semantic',
-      ...data,
-    };
+    return normalizeSettings(data);
   },
   async update(settings: Partial<AppSettings>): Promise<AppSettings> {
     const { data } = await apiClient.patch<any>('/settings', settings);
-    return {
-      llm_backend: data.llm_backend || data.default_llm_backend || 'groq',
-      llm_model: data.llm_model || data.default_groq_model || 'llama3-8b-8192',
-      embedding_model: data.embedding_model || 'BAAI/bge-base-en-v1.5',
-      chunk_size: data.chunk_size || data.default_chunk_size || 512,
-      chunk_overlap: data.chunk_overlap || data.default_chunk_overlap || 128,
-      top_k: data.top_k || data.default_top_k || 5,
-      use_reranking: data.use_reranking ?? false,
-      retrieval_mode: data.retrieval_mode || 'semantic',
-      ...data,
-    };
+    return normalizeSettings(data);
   },
 };
 

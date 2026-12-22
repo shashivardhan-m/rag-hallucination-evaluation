@@ -27,24 +27,42 @@ export const TopBar: React.FC = () => {
   const [apiVersion, setApiVersion] = useState<string>('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const checkHealth = async () => {
-    setIsRefreshing(true);
+  const fetchHealthStatus = async () => {
     try {
       const res = await healthAPI.check();
-      setApiStatus(res.status === 'ok' || res.status === 'healthy' ? 'connected' : 'connected');
-      if (res.version) setApiVersion(res.version);
+      return {
+        status: (res.status === 'ok' || res.status === 'healthy' ? 'connected' : 'connected') as 'connected',
+        version: res.version || '',
+      };
     } catch {
-      setApiStatus('offline');
-    } finally {
-      setIsRefreshing(false);
+      return { status: 'offline' as const, version: '' };
     }
   };
 
+  const handleRefreshHealth = async () => {
+    setIsRefreshing(true);
+    const result = await fetchHealthStatus();
+    setApiStatus(result.status);
+    if (result.version) setApiVersion(result.version);
+    setIsRefreshing(false);
+  };
+
   useEffect(() => {
-    checkHealth();
-    // Periodic check every 30 seconds
-    const interval = setInterval(checkHealth, 30_000);
-    return () => clearInterval(interval);
+    let active = true;
+    const poll = async () => {
+      const result = await fetchHealthStatus();
+      if (!active) return;
+      setApiStatus(result.status);
+      if (result.version) setApiVersion(result.version);
+    };
+    void poll();
+    const interval = setInterval(() => {
+      void poll();
+    }, 30_000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const currentRoute = routeTitleMap[location.pathname] || {
@@ -132,7 +150,7 @@ export const TopBar: React.FC = () => {
         {/* Backend API Health Status */}
         <button
           type="button"
-          onClick={checkHealth}
+          onClick={handleRefreshHealth}
           disabled={isRefreshing}
           className="flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-medium border transition-all cursor-pointer hover:border-[var(--color-border-active)]"
           style={{

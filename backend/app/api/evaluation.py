@@ -2,7 +2,7 @@
 
 import asyncio
 import uuid
-from typing import Dict, List, Optional
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -166,6 +166,7 @@ async def evaluate_answer(payload: EvaluationRequest, db: Session = Depends(get_
         qa_session_id=payload.qa_session_id,
         metrics=metrics,
         details=details,
+        error_taxonomy=eval_output.get("error_taxonomy"),
     )
 
 

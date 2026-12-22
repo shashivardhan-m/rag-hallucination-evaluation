@@ -3,10 +3,8 @@
 import csv
 import io
 import json
-import math
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -20,24 +18,10 @@ from app.models.db_models import (
     Experiment,
     QASession,
 )
+from app.utils.json_utils import is_completed_real_summary, load_json_if_exists, sanitize_floats
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 settings = get_settings()
-
-
-def _sanitize_floats(obj: Any) -> Any:
-    """Recursively sanitize float('-inf'), float('inf'), and float('nan') for strict JSON compliance."""
-    if isinstance(obj, float):
-        if math.isinf(obj):
-            return 999999.0 if obj > 0 else -999999.0
-        if math.isnan(obj):
-            return 0.0
-        return obj
-    if isinstance(obj, dict):
-        return {k: _sanitize_floats(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_sanitize_floats(v) for v in obj]
-    return obj
 
 
 @router.get("/export/csv")
@@ -156,7 +140,7 @@ async def export_data_json(db: Session = Depends(get_db)):
         ],
     }
 
-    clean_payload = _sanitize_floats(payload)
+    clean_payload = sanitize_floats(payload)
     filename = f"rag_evaluation_dump_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     return Response(
         content=json.dumps(clean_payload, indent=2),
@@ -179,23 +163,14 @@ async def generate_research_report(db: Session = Depends(get_db)):
     exp_dir = resolve_backend_path(settings.EXPERIMENTS_PATH)
     bench_dir = exp_dir.parent / "benchmarks"
 
-    def _read_json(p: Path) -> Optional[Dict[str, Any]]:
-        if not p.exists():
-            return None
-        try:
-            with open(p, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return None
-
-    shared_corpus = _read_json(exp_dir / "shared_corpus_retrieval_results.json")
+    shared_corpus = load_json_if_exists(exp_dir / "shared_corpus_retrieval_results.json", sanitize=False)
     if not shared_corpus:
-        shared_corpus = _read_json(exp_dir / "shared_corpus_bm25_results.json")
-    judge_val = _read_json(bench_dir / "judge_validation_report.json")
+        shared_corpus = load_json_if_exists(exp_dir / "shared_corpus_bm25_results.json", sanitize=False)
+    judge_val = load_json_if_exists(bench_dir / "judge_validation_report.json", sanitize=False)
     if judge_val and not judge_val.get("benchmark_file", "").endswith("ragtruth_judge_fresh.json"):
         judge_val = None
-    real_llm = _read_json(exp_dir / "real_benchmark_summary.json")
-    sim_data = _read_json(exp_dir / "comprehensive_research_summary.json")
+    real_llm = load_json_if_exists(exp_dir / "real_benchmark_summary.json", sanitize=False)
+    sim_data = load_json_if_exists(exp_dir / "comprehensive_research_summary.json", sanitize=False)
 
     timestamp_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -238,7 +213,7 @@ async def generate_research_report(db: Session = Depends(get_db)):
         sections.append("- Not executed yet (`judge_validation_report.json` not found).")
 
     sections.extend(["", "---", "", "## 3. End-to-End LLM Benchmark"])
-    if real_llm and real_llm.get("status") == "completed" and not (real_llm.get("fallback_status") or {}).get("llm_is_simulation", False):
+    if is_completed_real_summary(real_llm):
         sections.extend([
             f"- **Backend / Model:** `{real_llm.get('controlled_settings', {}).get('llm_backend')}` / `{real_llm.get('controlled_settings', {}).get('llm_model')}`",
             f"- **Questions Evaluated:** {real_llm.get('total_questions_evaluated', 0)}",

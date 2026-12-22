@@ -1,7 +1,7 @@
 """Statistical metric calculation, IR ranking metrics, confidence intervals, and hypothesis testing."""
 
 import math
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 import scipy.stats as stats
 
@@ -378,46 +378,3 @@ def aggregate_metrics_with_stats(
         stats_summary[k] = compute_confidence_interval(vals, confidence=confidence)
 
     return stats_summary
-
-
-def format_metrics_report(metrics: Dict[str, Any]) -> str:
-    """Format dictionary of metrics into a clean markdown table string including confidence intervals."""
-    if not metrics:
-        return "No metrics available."
-
-    lines = [
-        "| Metric Name | Mean (95% CI) | Std Dev | Interpretation |",
-        "| :--- | :--- | :--- | :--- |",
-    ]
-
-    interpretations = {
-        "supported_claim_rate": "Fraction of claims strictly entailed by context (Faithfulness)",
-        "contradiction_rate": "Fraction of claims in direct factual conflict with context",
-        "unsupported_claim_rate": "Fraction of claims with insufficient / neutral evidence",
-        "faithfulness": "Overall context grounding of answer claims",
-        "hallucination_rate": "Proportion of ungrounded or contradictory claims (1 - Faithfulness)",
-        "context_precision": "Rank-sensitive precision: concentration of relevant chunks at top ranks",
-        "mrr_at_k": "Mean Reciprocal Rank of first relevant document chunk",
-        "ndcg_at_k": "Normalized Discounted Cumulative Gain over top-K chunks",
-        "retrieval_recall": "Fraction of ground-truth relevant document chunks retrieved",
-        "factual_correctness": "Bidirectional NLI claim verification against reference answer",
-        "semantic_similarity": "Contextual embedding similarity (BERTScore) with reference",
-        "lexical_overlap": "Longest common subsequence F1 (ROUGE-L) with reference",
-        "answer_correctness": "Composite factual (50%), semantic (30%), and lexical (20%) alignment",
-    }
-
-    for name, stat in sorted(metrics.items()):
-        interp = interpretations.get(name, "Evaluation metric")
-        if isinstance(stat, dict) and "mean" in stat and "ci_low" in stat:
-            mean = stat["mean"]
-            ci_l = stat["ci_low"]
-            ci_h = stat["ci_high"]
-            std = stat.get("std", 0.0)
-            lines.append(
-                f"| `{name}` | **{mean:.4f}** `[{ci_l:.4f}, {ci_h:.4f}]` | ±{std:.4f} | {interp} |"
-            )
-        elif isinstance(stat, (int, float)):
-            percentage = f"{stat * 100:.1f}%" if 0.0 <= stat <= 1.0 else f"{stat:.4f}"
-            lines.append(f"| `{name}` | **{stat:.4f}** ({percentage}) | N/A | {interp} |")
-
-    return "\n".join(lines)
