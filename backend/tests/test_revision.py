@@ -101,3 +101,17 @@ def test_reranker_candidate_budget_and_sparse_cache(monkeypatch):
     store.get_all_chunks.return_value[0]["content"] = "Edited document"
     retriever.retrieve("edited", mode="bm25")
     assert factory.call_count == 2
+
+
+def test_upload_and_pagination_bounds(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "WORKSPACE_PASSWORD", "testing")
+    client = TestClient(app)
+    auth = ("researcher", "testing")
+    for params in ("page=0", "page_size=0", "page_size=201"):
+        response = client.get(f"/api/documents/missing/chunks?{params}", auth=auth)
+        assert response.status_code == 422
+    for data in ({"chunk_size": 8193}, {"chunk_size": 8192, "chunk_overlap": 4097}):
+        response = client.post("/api/documents/upload", auth=auth,
+                               files={"file": ("bounds.txt", b"sample", "text/plain")}, data=data)
+        assert response.status_code == 400

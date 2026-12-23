@@ -1,6 +1,7 @@
 """Check a completed run before publishing benchmark artifacts."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 
@@ -41,35 +42,59 @@ def verify(task, folder, count=60):
             expected.update(["dense", "hybrid", "hybrid_rerank"])
             check(not report["embedding_metadata"]["is_fallback"] and
                   not report["reranker_metadata"]["is_fallback"], "Fallback detected")
-        check({(r["strategy"], r["k"]) for r in report["results"]} ==
-              {(s, k) for s in expected for k in (1, 3, 5)}, "Missing strategy or cutoff")
+        check(len(report["results"]) == len(expected) * 3 and
+              {(r["strategy"], r["k"]) for r in report["results"]} ==
+              {(s, k) for s in expected for k in (1, 3, 5)}, "Missing or duplicate strategy or cutoff")
         for result in report["results"]:
             key, k = result["strategy"], str(result["k"])
             recalls = []
             for row in raw:
                 relevant = set(row["relevant_ids"])
-                found = set(row["strategies"][key][k]["retrieved_ids"])
+                ranked = row["strategies"][key][k]["retrieved_ids"]
+                found = set(ranked)
+                check(0 < len(relevant) and len(ranked) == len(found) <= int(k), "Invalid ranking")
                 recalls.append(len(found & relevant) / len(relevant))
             check(abs(sum(recalls) / len(raw) - result["recall_at_k"]) < 0.00011, "Incorrect recall")
     else:
         report = read("real_benchmark_summary.json")
         raw = rows("real_benchmark_raw.jsonl")
-        check(report["status"] == "completed" and report["controlled_settings"]["strict_mode"], "Incomplete run")
+        check(report["status"] == "completed" and report["controlled_settings"]["strict_mode"]
+              and report["provenance"] == "real_llm_experiment", "Incomplete or simulated run")
         check(report["retrieval_scope"] == "shared_corpus" and report["indexed_passages"] == 450, "Wrong pool")
         check(len(raw) == len({r["question_id"] for r in raw}) == report["total_questions_evaluated"] == count,
               "Missing questions")
         expected = {"unaugmented_baseline", "dense_rag_k1", "dense_rag_k3", "dense_rag_k5",
                     "bm25_rag_k5", "hybrid_rag_k5", "hybrid_reranker_k5"}
         check(not any(report["fallback_status"].values()), "Fallback detected")
-        check({r["condition"] for r in report["condition_results"]} == expected, "Wrong conditions")
+        check(len(report["condition_results"]) == len(expected) and
+              {r["condition"] for r in report["condition_results"]} == expected, "Wrong conditions")
+        gold_scores = {key: [] for key in expected}
+        context_scores = {key: [] for key in expected}
         for row in raw:
             check(row["config_hash"] == report["config_hash"], "Run mismatch")
             check(set(row["conditions"]) == expected, "Missing answer")
             for key, item in row["conditions"].items():
                 check(item["answer"].strip() and not any(item["fallback_status"].values()), "Invalid generation")
-                check(item["gold_evidence_factual_support"] is not None, "No gold score")
-                check((item["retrieved_context_faithfulness"] is None) == (key == "unaugmented_baseline"),
-                      "Incorrect context score applicability")
+                gold = item["gold_evidence_factual_support"]
+                ctx = item["retrieved_context_faithfulness"]
+                check(isinstance(gold, (int, float)) and math.isfinite(gold) and 0 <= gold <= 1,
+                      "Invalid gold score")
+                gold_scores[key].append(gold)
+                check((ctx is None) == (key == "unaugmented_baseline"), "Incorrect context score applicability")
+                if ctx is not None:
+                    check(isinstance(ctx, (int, float)) and math.isfinite(ctx) and 0 <= ctx <= 1,
+                          "Invalid context score")
+                    context_scores[key].append(ctx)
+        for result in report["condition_results"]:
+            key = result["condition"]
+            check(abs(sum(gold_scores[key]) / count - result["gold_evidence_factual_support_mean"]) < 0.00011,
+                  "Incorrect aggregate gold score")
+            ctx_mean = result["retrieved_context_faithfulness_mean"]
+            if key == "unaugmented_baseline":
+                check(ctx_mean is None, "Closed-book context score must be null")
+            else:
+                check(abs(sum(context_scores[key]) / count - ctx_mean) < 0.00011,
+                      "Incorrect aggregate context score")
     print(f"Verified {task} evidence")
 
 

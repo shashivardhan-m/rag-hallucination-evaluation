@@ -51,3 +51,21 @@ python backend/scripts/verify_evidence.py bm25 backend/data/experiments
 ## Simulation archive
 
 The historical 60-question [simulation summary](backend/data/experiments/legacy_simulation_summary.json) has no usable raw rows. The old empty file was removed. New simulation runs write `simulation_benchmark_raw.jsonl` and `simulation_benchmark_summary.json` separately from the real generator outputs. Other historical template studies remain simulation examples only.
+
+## Completed real-inference pilot (December 22, 2026)
+
+The [generation job](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/runs/51005279794/job/157467889536) completed all seven conditions on 60 questions, using SmolLM2-135M-Instruct and the strict evaluator. The values below are evaluator scores, not independently human-verified rates of factual correctness.
+
+| Condition | Mean gold support | 95% bootstrap CI | Mean retrieved-context faithfulness | Holm-adjusted paired p-value vs baseline |
+|---|---:|---:|---:|---:|
+| Closed book | 19.8% | 11.6–28.8% | N/A | N/A |
+| Dense K=1 | 53.8% | 43.4–64.7% | 52.3% | 0.0078 |
+| Dense K=3 | 33.1% | 24.1–43.2% | 39.3% | 0.3438 |
+| Dense K=5 | 38.8% | 29.3–48.8% | 43.7% | 0.1760 |
+| BM25 K=5 | 42.3% | 32.5–52.5% | 48.7% | 0.2304 |
+| Hybrid K=5 | 41.5% | 31.6–51.6% | 45.2% | 0.1760 |
+| Hybrid + reranking K=5 | 37.4% | 28.1–47.5% | 41.0% | 0.2304 |
+
+Only dense K=1 cleared the 0.05 adjusted significance threshold on the paired binary gold-support outcome. The higher mean for K=1 does not establish superiority over other RAG conditions, which were not tested pairwise against it. These results are confined to this model, sample, prompt, and 450-passage generation corpus.
+
+The [judge job](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/runs/51005279794/job/157467890252) reported 87/100 agreement with the project-held-out human labels, Cohen's kappa 0.740 (95% CI 0.608–0.872), and faithful-class F1 0.863. This is separate from the historical, overlapping 22/25 result. The [subsequent CI run](https://github.com/shashivardhan-m/rag-hallucination-evaluation/actions/runs/51036519442) reproduced the 87/100 judge result and passed 88 backend tests and the frontend build. These are historical runs, not results from a new inference run.

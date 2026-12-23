@@ -1,7 +1,10 @@
 """FAISS vector store for semantic similarity search over document chunks with NumPy fallback."""
 
+import json
+import logging
 import os
 import pickle
+import tempfile
 import threading
 from typing import Any, Dict, List, Optional
 import numpy as np
@@ -14,6 +17,19 @@ except ImportError:
     _FAISS_AVAILABLE = False
 
 from app.config import get_settings, resolve_backend_path
+
+
+logger = logging.getLogger(__name__)
+
+
+class _LegacyMetadataUnpickler(pickle.Unpickler):
+    """Only load the primitive containers written by prior versions."""
+
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError("Global objects are forbidden in legacy metadata")
+
+    def persistent_load(self, pid):
+        raise pickle.UnpicklingError("Persistent objects are forbidden in legacy metadata")
 
 
 class FAISSVectorStore:
@@ -71,12 +87,15 @@ class FAISSVectorStore:
         document_id: str,
     ) -> None:
         """Add chunks and corresponding normalized embeddings to the index."""
-        if not chunks or embeddings.size == 0:
+        embeddings_f32 = np.array(embeddings, dtype=np.float32, order="C", copy=True)
+        if not chunks and embeddings_f32.size == 0:
             return
+        if (embeddings_f32.ndim != 2 or len(chunks) != embeddings_f32.shape[0]
+                or embeddings_f32.shape[1] == 0 or not np.isfinite(embeddings_f32).all()):
+            raise ValueError("Expected one finite, nonempty embedding vector per chunk")
 
         with self.lock:
-            embeddings_f32 = np.ascontiguousarray(embeddings, dtype=np.float32)
-            n_samples, dim = embeddings_f32.shape
+            _, dim = embeddings_f32.shape
 
             if self.index is None:
                 self._init_index(dim)
@@ -185,6 +204,7 @@ class FAISSVectorStore:
             else:
                 self.all_embeddings = None
                 self.index = None
+                self.dimension = None
 
             return deleted_count
 
@@ -197,59 +217,72 @@ class FAISSVectorStore:
             self.all_embeddings = None
 
     def save_index(self, path: Optional[str] = None) -> bool:
-        """Persist index, embeddings, and metadata to disk."""
+        """Atomically persist a single non-executable snapshot, including empty stores."""
         with self.lock:
             save_dir = path or str(resolve_backend_path(self.settings.FAISS_INDEX_PATH))
-            os.makedirs(save_dir, exist_ok=True)
+            temporary = None
             try:
-                # Save metadata and dimension
-                meta_file = os.path.join(save_dir, "metadata.pkl")
-                with open(meta_file, "wb") as f:
-                    pickle.dump({
-                        "metadata": self.metadata,
-                        "dimension": self.dimension,
-                    }, f)
-
-                # Save raw embeddings
-                if self.all_embeddings is not None and self.all_embeddings.size > 0:
-                    emb_file = os.path.join(save_dir, "embeddings.npy")
-                    np.save(emb_file, self.all_embeddings)
-
-                # Save FAISS index binary if active
-                if _FAISS_AVAILABLE and faiss is not None and self.index is not None and not isinstance(self.index, str):
-                    idx_file = os.path.join(save_dir, "index.faiss")
-                    faiss.write_index(self.index, idx_file)
-
+                os.makedirs(save_dir, exist_ok=True)
+                vectors = self.all_embeddings
+                if vectors is None:
+                    vectors = np.empty((0, 0), dtype=np.float32)
+                metadata = json.dumps(self.metadata, allow_nan=False)
+                with tempfile.NamedTemporaryFile(dir=save_dir, suffix=".npz", delete=False) as f:
+                    temporary = f.name
+                    np.savez(f, metadata=np.array(metadata), embeddings=vectors)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(temporary, os.path.join(save_dir, "snapshot.npz"))
                 return True
             except Exception:
+                logger.exception("Vector index snapshot could not be saved")
                 return False
+            finally:
+                if temporary and os.path.exists(temporary):
+                    os.unlink(temporary)
 
     def load_index(self, path: Optional[str] = None) -> bool:
-        """Load index, embeddings, and metadata from disk if present."""
+        """Validate a complete snapshot before installing it; rebuild the search index."""
         with self.lock:
             load_dir = path or str(resolve_backend_path(self.settings.FAISS_INDEX_PATH))
-            meta_file = os.path.join(load_dir, "metadata.pkl")
-            if not os.path.exists(meta_file):
-                return False
-
+            snapshot = os.path.join(load_dir, "snapshot.npz")
+            legacy = os.path.join(load_dir, "metadata.pkl")
             try:
-                with open(meta_file, "rb") as f:
-                    data = pickle.load(f)
-                    self.metadata = data.get("metadata", [])
-                    self.dimension = data.get("dimension")
-
-                emb_file = os.path.join(load_dir, "embeddings.npy")
-                if os.path.exists(emb_file):
-                    self.all_embeddings = np.load(emb_file)
-
-                idx_file = os.path.join(load_dir, "index.faiss")
-                if _FAISS_AVAILABLE and faiss is not None and os.path.exists(idx_file):
-                    self.index = faiss.read_index(idx_file)
-                elif self.all_embeddings is not None:
-                    self.index = "numpy"
-
-                return bool(self.metadata)
+                if os.path.exists(snapshot):
+                    with np.load(snapshot, allow_pickle=False) as data:
+                        metadata = json.loads(data["metadata"].item())
+                        vectors = data["embeddings"]
+                elif os.path.exists(legacy):
+                    # Old versions wrote primitive metadata plus separate raw vectors.
+                    # Never deserialize a native FAISS file or arbitrary Python objects.
+                    with open(legacy, "rb") as f:
+                        metadata = _LegacyMetadataUnpickler(f).load()["metadata"]
+                    vectors = (np.load(os.path.join(load_dir, "embeddings.npy"), allow_pickle=False)
+                               if metadata else np.empty((0, 0), dtype=np.float32))
+                else:
+                    return False
+                if not isinstance(metadata, list) or not all(isinstance(m, dict) for m in metadata):
+                    raise ValueError("Invalid metadata structure")
+                vectors = np.ascontiguousarray(vectors, dtype=np.float32)
+                if (vectors.ndim != 2 or len(metadata) != vectors.shape[0]
+                        or (metadata and not vectors.shape[1]) or not np.isfinite(vectors).all()):
+                    raise ValueError("Index metadata and embeddings do not match")
+                if not metadata:
+                    self.clear()
+                    return False
+                dimension = vectors.shape[1]
+                if _FAISS_AVAILABLE and faiss is not None:
+                    index = faiss.IndexFlatIP(dimension)
+                    index.add(vectors)
+                else:
+                    index = "numpy"
+                self.metadata = metadata
+                self.dimension = dimension
+                self.all_embeddings = vectors
+                self.index = index
+                return True
             except Exception:
+                logger.exception("Vector index snapshot could not be loaded")
                 return False
 
     def get_stats(self) -> Dict[str, Any]:

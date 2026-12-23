@@ -53,15 +53,15 @@ async def upload_document(
 
     effective_chunk_size = chunk_size if chunk_size is not None else settings.DEFAULT_CHUNK_SIZE
     effective_overlap = chunk_overlap if chunk_overlap is not None else settings.DEFAULT_CHUNK_OVERLAP
-    if effective_chunk_size < 64:
+    if not 64 <= effective_chunk_size <= 8192:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="chunk_size must be at least 64 characters.",
+            detail="chunk_size must be between 64 and 8192 characters.",
         )
-    if effective_overlap < 0 or effective_overlap >= effective_chunk_size:
+    if not 0 <= effective_overlap <= 4096 or effective_overlap >= effective_chunk_size:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="chunk_overlap must satisfy 0 <= chunk_overlap < chunk_size.",
+            detail="chunk_overlap must be at most 4096 and strictly smaller than chunk_size.",
         )
 
     # Ensure uploads directory exists
@@ -230,8 +230,8 @@ async def get_document_chunks(
     doc_id: str,
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
-    page: Optional[int] = Query(None),
-    page_size: Optional[int] = Query(None),
+    page: Optional[int] = Query(None, ge=1),
+    page_size: Optional[int] = Query(None, ge=1, le=200),
     db: Session = Depends(get_db),
 ):
     """Retrieve all chunks belonging to a document."""

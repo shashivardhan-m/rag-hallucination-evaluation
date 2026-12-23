@@ -28,3 +28,7 @@ Each deployment supports one trusted workspace. Everyone with the password can a
 - **Sentential claim splitting**: Punctuation-based claim decomposition can sever anaphoric references or conditional clauses across sentence boundaries, making isolated claims look unentailed.
 - **Pretrained NLI domain sensitivity**: `cross-encoder/nli-deberta-v3-small` can under-entail terse numerical answers or specialized terminology when lexical overlap with evidence passages is low.
 - **Single-turn evaluation**: The QA and evaluation pipelines target single-turn question answering rather than multi-turn conversational coreference tracking.
+
+## Persistence and operational limits
+
+The vector store uses a single atomically replaced NumPy archive with JSON metadata. It rebuilds its search index from validated vectors rather than reading a native FAISS binary or executing serialized Python globals. Old primitive metadata can be read for migration; the next successful save writes the new archive. Back up and securely retire old index files after migration, since they can contain document text. Database and vector snapshots are still separate stores, so a crash between their updates can require a rebuild. Run one application worker per workspace. No load or adversarial penetration test establishes production readiness.
