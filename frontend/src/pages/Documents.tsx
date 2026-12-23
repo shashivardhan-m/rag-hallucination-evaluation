@@ -169,22 +169,21 @@ export const Documents: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              Document Knowledge Base
+              Documents
             </h1>
-            <span className="badge badge-teal text-xs">Vector Store</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Upload reference literature, view semantic chunking parameters, and manage vector indices.
+            Upload and manage documents used as retrieval evidence.
           </p>
         </div>
 
@@ -208,7 +207,7 @@ export const Documents: React.FC = () => {
         }}
       >
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+          <div className="p-2.5 rounded-xl bg-purple-500/10 text-[var(--color-accent-primary)] border border-purple-500/20">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
@@ -222,21 +221,21 @@ export const Documents: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
+          <div className="p-2.5 rounded-xl bg-teal-500/10 text-[var(--color-teal)] border border-teal-500/20">
             <Layers className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
               Embedded Chunks
             </span>
-            <div className="text-xl font-bold font-mono text-teal-400">
+            <div className="text-xl font-bold font-mono text-[var(--color-teal)]">
               {stats?.total_chunks ?? 0}
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+          <div className="p-2.5 rounded-xl bg-sky-500/10 text-[var(--color-sky)] border border-sky-500/20">
             <Database className="w-5 h-5" />
           </div>
           <div>
@@ -254,14 +253,14 @@ export const Documents: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-[var(--color-emerald)] border border-emerald-500/20">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
               Vector Index
             </span>
-            <div className="text-xs font-mono font-semibold text-emerald-400">
+            <div className="text-xs font-mono font-semibold text-[var(--color-emerald)]">
               {stats?.index_type || 'FAISS (Cosine)'}
             </div>
           </div>
@@ -285,7 +284,7 @@ export const Documents: React.FC = () => {
           <button
             type="button"
             onClick={() => setError(null)}
-            className="hover:text-white"
+            className="hover:text-[var(--color-text-primary)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -308,7 +307,7 @@ export const Documents: React.FC = () => {
           <button
             type="button"
             onClick={() => setSuccessMsg(null)}
-            className="hover:text-white"
+            className="hover:text-[var(--color-text-primary)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -350,7 +349,7 @@ export const Documents: React.FC = () => {
             <div>
               <div className="flex justify-between mb-1.5 font-medium">
                 <label className="label">Chunk Size (chars / tokens)</label>
-                <span className="font-mono text-purple-400">{chunkSize}</span>
+                <span className="font-mono text-[var(--color-accent-primary)]">{chunkSize}</span>
               </div>
               <input
                 type="range"
@@ -369,7 +368,7 @@ export const Documents: React.FC = () => {
             <div>
               <div className="flex justify-between mb-1.5 font-medium">
                 <label className="label">Chunk Overlap (chars)</label>
-                <span className="font-mono text-teal-400">{chunkOverlap}</span>
+                <span className="font-mono text-[var(--color-teal)]">{chunkOverlap}</span>
               </div>
               <input
                 type="range"
@@ -415,7 +414,7 @@ export const Documents: React.FC = () => {
               <div className="p-3 rounded-full bg-[var(--color-accent-glow)] text-[var(--color-accent-secondary)]">
                 <UploadCloud className="w-8 h-8" />
               </div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                 {selectedFile
                   ? `Selected: ${selectedFile.name}`
                   : 'Click or drag document here to upload'}
@@ -436,7 +435,7 @@ export const Documents: React.FC = () => {
               }}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                <FileText className="w-4 h-4 text-[var(--color-accent-primary)] flex-shrink-0" />
                 <span className="font-semibold truncate max-w-[240px]">
                   {selectedFile.name}
                 </span>
@@ -523,7 +522,7 @@ export const Documents: React.FC = () => {
         >
           <BookOpen className="w-12 h-12 opacity-30 text-[var(--color-text-secondary)]" />
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
               {searchQuery ? 'No documents match your query' : 'No documents in knowledge base'}
             </h3>
             <p className="text-xs text-[var(--color-text-secondary)] max-w-sm">
@@ -559,9 +558,9 @@ export const Documents: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-5 h-5 text-purple-400 flex-shrink-0" />
+                <FileText className="w-5 h-5 text-[var(--color-accent-primary)] flex-shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold truncate text-white">
+                  <h3 className="text-sm font-bold truncate text-[var(--color-text-primary)]">
                     {selectedDocForChunks.filename}
                   </h3>
                   <p className="text-[11px] text-[var(--color-text-tertiary)]">

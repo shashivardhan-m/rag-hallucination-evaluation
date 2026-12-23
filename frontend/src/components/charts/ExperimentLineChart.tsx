@@ -63,14 +63,14 @@ export const ExperimentLineChart: React.FC<ExperimentLineChartProps> = ({
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#1e1e32"
+              stroke="var(--color-border)"
               vertical={false}
             />
             <XAxis
               dataKey={xKey}
-              stroke="#5c5c82"
-              tick={{ fill: '#9898b8', fontSize: 11 }}
-              tickLine={{ stroke: '#1e1e32' }}
+              stroke="var(--color-text-tertiary)"
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}
+              tickLine={{ stroke: 'var(--color-border)' }}
               tickFormatter={(val: string | number) => {
                 if (typeof val === 'string' && val.includes('T')) {
                   try {
@@ -84,9 +84,9 @@ export const ExperimentLineChart: React.FC<ExperimentLineChartProps> = ({
               }}
             />
             <YAxis
-              stroke="#5c5c82"
-              tick={{ fill: '#9898b8', fontSize: 11 }}
-              tickLine={{ stroke: '#1e1e32' }}
+              stroke="var(--color-text-tertiary)"
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}
+              tickLine={{ stroke: 'var(--color-border)' }}
               domain={yDomain || [0, 'auto']}
               tickFormatter={(v: number) => {
                 if (formatY) return formatY(v);
@@ -101,12 +101,12 @@ export const ExperimentLineChart: React.FC<ExperimentLineChartProps> = ({
                     <div
                       className="p-3 rounded-lg border shadow-xl text-xs backdrop-blur-md space-y-1.5"
                       style={{
-                        backgroundColor: 'rgba(18, 18, 30, 0.95)',
+                        backgroundColor: 'var(--color-bg-card)',
                         borderColor: 'var(--color-border-active)',
                         color: 'var(--color-text-primary)',
                       }}
                     >
-                      <div className="font-semibold text-white/90 border-b border-gray-800 pb-1">
+                      <div className="font-semibold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-1">
                         {xKey}: {String(label)}
                       </div>
                       {payload.map((entry, index) => {
@@ -126,7 +126,7 @@ export const ExperimentLineChart: React.FC<ExperimentLineChartProps> = ({
                                 {entry.name}:
                               </span>
                             </span>
-                            <span className="font-bold text-white">
+                            <span className="font-bold text-[var(--color-text-primary)]">
                               {formatY ? formatY(val) : isRatio ? `${(val * 100).toFixed(1)}%` : val}
                             </span>
                           </div>
@@ -142,19 +142,20 @@ export const ExperimentLineChart: React.FC<ExperimentLineChartProps> = ({
               wrapperStyle={{
                 paddingTop: '10px',
                 fontSize: '11px',
-                color: '#9898b8',
+                color: 'var(--color-text-secondary)',
               }}
             />
             {lines.map((line) => (
               <Line
                 key={line.key}
                 type="monotone"
+                isAnimationActive={false}
                 dataKey={line.key}
                 name={line.label}
                 stroke={line.color}
                 strokeWidth={line.strokeWidth || 2}
-                dot={{ r: 3, fill: line.color, strokeWidth: 1, stroke: '#0a0a0f' }}
-                activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
+                dot={{ r: 3, fill: line.color, strokeWidth: 1, stroke: 'var(--color-bg-card)' }}
+                activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-bg-card)' }}
               />
             ))}
           </LineChart>

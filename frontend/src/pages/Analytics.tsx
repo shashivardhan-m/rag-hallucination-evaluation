@@ -175,22 +175,21 @@ export const Analytics: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              Research Analytics
+              Research analytics
             </h1>
-            <span className="badge badge-teal text-xs">Longitudinal Telemetry</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Comparative model benchmarks, hallucination abatement curves, and exportable academic reports.
+            Explore evaluation trends, compare models, and export results.
           </p>
         </div>
 
@@ -252,7 +251,7 @@ export const Analytics: React.FC = () => {
       )}
 
       {/* ── Summary Row: 6 MetricCards matching AnalyticsSummary ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3">
         <MetricCard
           label="Documents"
           value={summary?.total_documents ?? 0}
@@ -283,6 +282,7 @@ export const Analytics: React.FC = () => {
         />
         <MetricCard
           label="Avg Faithfulness"
+          format="percentage"
           value={summary?.avg_faithfulness ?? 0}
           icon={<Sparkles className="w-4 h-4" />}
           color="var(--color-accent-primary)"
@@ -290,6 +290,7 @@ export const Analytics: React.FC = () => {
         />
         <MetricCard
           label="Hallucination Rate"
+          format="percentage"
           value={summary?.avg_hallucination_rate ?? 0}
           icon={<AlertCircle className="w-4 h-4" />}
           color="var(--color-rose)"
@@ -307,7 +308,7 @@ export const Analytics: React.FC = () => {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
               Model Performance Benchmarks
             </h3>
             <p className="text-xs text-[var(--color-text-tertiary)]">
@@ -335,7 +336,7 @@ export const Analytics: React.FC = () => {
                   }}
                 >
                   <th
-                    className="pb-3 pl-2 cursor-pointer hover:text-white"
+                    className="pb-3 pl-2 cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('model')}
                   >
                     <div className="flex items-center gap-1">
@@ -344,7 +345,7 @@ export const Analytics: React.FC = () => {
                     </div>
                   </th>
                   <th
-                    className="pb-3 cursor-pointer hover:text-white"
+                    className="pb-3 cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('backend')}
                   >
                     <div className="flex items-center gap-1">
@@ -353,7 +354,7 @@ export const Analytics: React.FC = () => {
                     </div>
                   </th>
                   <th
-                    className="pb-3 text-right cursor-pointer hover:text-white"
+                    className="pb-3 text-right cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('avg_faithfulness')}
                   >
                     <div className="flex items-center justify-end gap-1">
@@ -362,7 +363,7 @@ export const Analytics: React.FC = () => {
                     </div>
                   </th>
                   <th
-                    className="pb-3 text-right cursor-pointer hover:text-white"
+                    className="pb-3 text-right cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('avg_relevance')}
                   >
                     <div className="flex items-center justify-end gap-1">
@@ -371,7 +372,7 @@ export const Analytics: React.FC = () => {
                     </div>
                   </th>
                   <th
-                    className="pb-3 text-right cursor-pointer hover:text-white"
+                    className="pb-3 text-right cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('avg_latency_ms')}
                   >
                     <div className="flex items-center justify-end gap-1">
@@ -380,7 +381,7 @@ export const Analytics: React.FC = () => {
                     </div>
                   </th>
                   <th
-                    className="pb-3 pr-2 text-right cursor-pointer hover:text-white"
+                    className="pb-3 pr-2 text-right cursor-pointer hover:text-[var(--color-text-primary)]"
                     onClick={() => handleSort('num_sessions')}
                   >
                     <div className="flex items-center justify-end gap-1">
@@ -394,9 +395,9 @@ export const Analytics: React.FC = () => {
                 {sortedModels.map((m, idx) => (
                   <tr
                     key={idx}
-                    className="hover:bg-white/[0.02] transition-colors"
+                    className="hover:bg-[var(--color-bg-hover)] transition-colors"
                   >
-                    <td className="py-3 pl-2 font-semibold text-white">
+                    <td className="py-3 pl-2 font-semibold text-[var(--color-text-primary)]">
                       {m.model}
                     </td>
                     <td className="py-3">
@@ -404,13 +405,13 @@ export const Analytics: React.FC = () => {
                         {m.backend}
                       </span>
                     </td>
-                    <td className="py-3 text-right font-bold text-emerald-400">
+                    <td className="py-3 text-right font-bold text-[var(--color-emerald)]">
                       {(m.avg_faithfulness * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 text-right text-teal-400">
+                    <td className="py-3 text-right text-[var(--color-teal)]">
                       {(m.avg_relevance * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 text-right text-sky-400">
+                    <td className="py-3 text-right text-[var(--color-sky)]">
                       {Math.round(m.avg_latency_ms)} ms
                     </td>
                     <td className="py-3 pr-2 text-right text-[var(--color-text-secondary)]">
@@ -493,8 +494,8 @@ export const Analytics: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-purple-400" />
-                <h3 className="text-base font-bold text-white">
+                <FileText className="w-5 h-5 text-[var(--color-accent-primary)]" />
+                <h3 className="text-base font-bold text-[var(--color-text-primary)]">
                   Formal Research Evaluation Report
                 </h3>
               </div>
@@ -535,7 +536,7 @@ export const Analytics: React.FC = () => {
               >
                 {copiedReport ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[var(--color-emerald)]" />
                     <span>Copied to Clipboard</span>
                   </>
                 ) : (

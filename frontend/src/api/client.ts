@@ -314,7 +314,7 @@ export const analyticsAPI = {
     const { data } = await apiClient.get<any>(`/analytics/metrics-over-time?metric_name=${metric}&limit=${limit}`);
     const points = Array.isArray(data) ? data : (data?.points || []);
     return points.map((p: any) => ({
-      timestamp: p.timestamp ? new Date(p.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      timestamp: p.timestamp ? new Date(p.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
       [metric]: p.value,
       value: p.value,
     }));
@@ -324,7 +324,7 @@ export const analyticsAPI = {
     const { data } = await apiClient.get<any>(`/analytics/hallucination-trend?limit=${limit}`);
     const points = Array.isArray(data) ? data : (data?.points || []);
     return points.map((p: any) => ({
-      timestamp: p.timestamp ? new Date(p.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      timestamp: p.timestamp ? new Date(p.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
       hallucination_rate: p.value,
       value: p.value,
     }));

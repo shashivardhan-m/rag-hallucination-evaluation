@@ -6,6 +6,7 @@ export interface MetricCardProps {
   label: string;
   value: number | string;
   unit?: string;
+  format?: 'number' | 'percentage';
   delta?: number;
   color?: string; // hex or CSS variable
   icon?: ReactNode;
@@ -18,6 +19,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   label,
   value,
   unit,
+  format = 'number',
   delta,
   color = 'var(--color-accent-primary)',
   icon,
@@ -43,7 +45,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   // Format value
   const isNumeric = typeof value === 'number';
-  const isRatio = isNumeric && value >= 0 && value <= 1 && unit !== 'ms' && unit !== 's';
+  const isRatio = isNumeric && format === 'percentage';
   const displayValue = isNumeric
     ? isRatio
       ? `${(value * 100).toFixed(1)}%`
@@ -66,14 +68,14 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <div
-      className="metric-card relative group hover:shadow-lg transition-all duration-200"
+      className="metric-card relative"
       title={tooltip}
     >
       {/* Top Header: Icon & Delta */}
       <div className="flex items-center justify-between w-full">
         {icon && (
           <div
-            className="flex items-center justify-center w-8 h-8 rounded-lg transition-transform group-hover:scale-105"
+            className="flex items-center justify-center w-8 h-8 rounded-lg "
             style={{
               backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
               color: color,
@@ -88,10 +90,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           <div
             className={`flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
               delta > 0
-                ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
+                ? 'text-[var(--color-emerald)] bg-emerald-500/10 border border-emerald-500/20'
                 : delta < 0
-                ? 'text-rose-400 bg-rose-500/10 border border-rose-500/20'
-                : 'text-gray-400 bg-gray-500/10'
+                ? 'text-[var(--color-rose)] bg-rose-500/10 border border-rose-500/20'
+                : 'text-[var(--color-text-tertiary)] bg-gray-500/10'
             }`}
           >
             {delta > 0 ? (
@@ -113,7 +115,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <span
           className="metric-value"
           style={{
-            color: isRatio ? getScoreColor(value as number) : 'var(--color-text-primary)',
+            color: 'var(--color-text-primary)',
           }}
         >
           {displayValue}

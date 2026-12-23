@@ -56,16 +56,16 @@ export const ComparisonRadar: React.FC<ComparisonRadarProps> = ({
             data={data}
             margin={{ top: 10, right: 20, bottom: 10, left: 20 }}
           >
-            <PolarGrid stroke="#1e1e32" />
+            <PolarGrid stroke="var(--color-border)" />
             <PolarAngleAxis
               dataKey="metric"
-              tick={{ fill: '#9898b8', fontSize: 11 }}
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}
             />
             <PolarRadiusAxis
               angle={30}
               domain={[0, 1]}
-              stroke="#5c5c82"
-              tick={{ fill: '#5c5c82', fontSize: 10 }}
+              stroke="var(--color-text-tertiary)"
+              tick={{ fill: 'var(--color-text-tertiary)', fontSize: 10 }}
               tickFormatter={(v) => `${Math.round(v * 100)}%`}
             />
             <Tooltip
@@ -76,12 +76,12 @@ export const ComparisonRadar: React.FC<ComparisonRadarProps> = ({
                     <div
                       className="p-3 rounded-lg border shadow-xl text-xs backdrop-blur-md space-y-1.5"
                       style={{
-                        backgroundColor: 'rgba(18, 18, 30, 0.95)',
+                        backgroundColor: 'var(--color-bg-card)',
                         borderColor: 'var(--color-border-active)',
                         color: 'var(--color-text-primary)',
                       }}
                     >
-                      <div className="font-semibold text-white/90 border-b border-gray-800 pb-1">
+                      <div className="font-semibold text-[var(--color-text-primary)] border-b border-[var(--color-border)] pb-1">
                         {metricName}
                       </div>
                       {payload.map((entry, index) => {
@@ -100,7 +100,7 @@ export const ComparisonRadar: React.FC<ComparisonRadarProps> = ({
                                 {entry.name}:
                               </span>
                             </span>
-                            <span className="font-bold text-white">
+                            <span className="font-bold text-[var(--color-text-primary)]">
                               {(val * 100).toFixed(1)}%
                             </span>
                           </div>
@@ -115,23 +115,23 @@ export const ComparisonRadar: React.FC<ComparisonRadarProps> = ({
             <Legend
               wrapperStyle={{
                 fontSize: '11px',
-                color: '#9898b8',
+                color: 'var(--color-text-secondary)',
                 paddingTop: '8px',
               }}
             />
             <Radar
               name="Standard LLM"
               dataKey="standard"
-              stroke="#f87171"
-              fill="#f87171"
+              stroke="var(--color-rose)"
+              fill="var(--color-rose)"
               fillOpacity={0.25}
               strokeWidth={2}
             />
             <Radar
               name="RAG Pipeline"
               dataKey="rag"
-              stroke="#2dd4bf"
-              fill="#2dd4bf"
+              stroke="var(--color-teal)"
+              fill="var(--color-teal)"
               fillOpacity={0.3}
               strokeWidth={2}
             />

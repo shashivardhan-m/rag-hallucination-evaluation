@@ -162,12 +162,12 @@ export const Evaluation: React.FC = () => {
         ...currentEval.metrics.map((m) => ({
           name: m.metric_name,
           value: m.metric_value,
-          fill: m.metric_value >= 0.7 ? '#34d399' : m.metric_value >= 0.4 ? '#fbbf24' : '#f87171',
+          fill: m.metric_value >= 0.7 ? 'var(--color-emerald)' : m.metric_value >= 0.4 ? 'var(--color-amber)' : 'var(--color-rose)',
         })),
         {
           name: 'Hallucination Rate',
           value: currentEval.hallucination_rate,
-          fill: currentEval.hallucination_rate <= 0.2 ? '#34d399' : '#f87171',
+          fill: currentEval.hallucination_rate <= 0.2 ? 'var(--color-emerald)' : 'var(--color-rose)',
         },
       ]
     : [];
@@ -175,22 +175,21 @@ export const Evaluation: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              Hallucination Evaluation
+              Hallucination evaluation
             </h1>
-            <span className="badge badge-rose text-xs">Claim Verification</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Compute reference-free faithfulness, semantic relevance, and reference-based accuracy metrics.
+            Evaluate answers against retrieved evidence and optional reference answers.
           </p>
         </div>
 
@@ -233,7 +232,7 @@ export const Evaluation: React.FC = () => {
           onClick={() => setShowDefinitions(!showDefinitions)}
         >
           <div className="flex items-center gap-2">
-            <Table className="w-4 h-4 text-purple-400" />
+            <Table className="w-4 h-4 text-[var(--color-accent-primary)]" />
             <h3
               className="text-sm font-semibold tracking-tight"
               style={{ color: 'var(--color-text-primary)' }}
@@ -282,10 +281,10 @@ export const Evaluation: React.FC = () => {
                     return (
                       <tr
                         key={name}
-                        className="hover:bg-white/[0.02] transition-colors cursor-pointer"
+                        className="hover:bg-[var(--color-bg-hover)] transition-colors cursor-pointer"
                         onClick={() => toggleDef(name)}
                       >
-                        <td className="py-2.5 pl-2 font-semibold text-white">
+                        <td className="py-2.5 pl-2 font-semibold text-[var(--color-text-primary)]">
                           {def.display_name || def.name || name}
                         </td>
                         <td className="py-2.5">
@@ -297,7 +296,7 @@ export const Evaluation: React.FC = () => {
                             {def.is_reference_based ? 'Reference-Based' : 'Reference-Free'}
                           </span>
                         </td>
-                        <td className="py-2.5 text-purple-400 font-semibold">
+                        <td className="py-2.5 text-[var(--color-accent-primary)] font-semibold">
                           {def.range || '0.0 - 1.0'}
                         </td>
                         <td className="py-2.5 text-[var(--color-text-secondary)] max-w-xs truncate">
@@ -314,24 +313,24 @@ export const Evaluation: React.FC = () => {
                 ) : (
                   // Fallback sample definitions
                   <>
-                    <tr className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 pl-2 font-semibold text-white">Faithfulness</td>
+                    <tr className="hover:bg-[var(--color-bg-hover)]">
+                      <td className="py-2.5 pl-2 font-semibold text-[var(--color-text-primary)]">Faithfulness</td>
                       <td className="py-2.5"><span className="badge badge-purple text-[10px] font-sans">Reference-Free</span></td>
-                      <td className="py-2.5 text-purple-400 font-semibold">0.0 - 1.0</td>
+                      <td className="py-2.5 text-[var(--color-accent-primary)] font-semibold">0.0 - 1.0</td>
                       <td className="py-2.5 text-[var(--color-text-secondary)]"><code>|Supported Claims| / |Total Claims|</code></td>
                       <td className="py-2.5 pr-2 font-sans text-[var(--color-text-secondary)]">Measures whether all claims in generated answer can be inferred from context.</td>
                     </tr>
-                    <tr className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 pl-2 font-semibold text-white">Answer Relevance</td>
+                    <tr className="hover:bg-[var(--color-bg-hover)]">
+                      <td className="py-2.5 pl-2 font-semibold text-[var(--color-text-primary)]">Answer Relevance</td>
                       <td className="py-2.5"><span className="badge badge-purple text-[10px] font-sans">Reference-Free</span></td>
-                      <td className="py-2.5 text-purple-400 font-semibold">0.0 - 1.0</td>
+                      <td className="py-2.5 text-[var(--color-accent-primary)] font-semibold">0.0 - 1.0</td>
                       <td className="py-2.5 text-[var(--color-text-secondary)]"><code>CosineSim(embed(Q), embed(Q_gen))</code></td>
                       <td className="py-2.5 pr-2 font-sans text-[var(--color-text-secondary)]">Evaluates if the answer directly addresses the prompt.</td>
                     </tr>
-                    <tr className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 pl-2 font-semibold text-white">Hallucination Rate</td>
+                    <tr className="hover:bg-[var(--color-bg-hover)]">
+                      <td className="py-2.5 pl-2 font-semibold text-[var(--color-text-primary)]">Hallucination Rate</td>
                       <td className="py-2.5"><span className="badge badge-rose text-[10px] font-sans">Reference-Free</span></td>
-                      <td className="py-2.5 text-rose-400 font-semibold">0.0 - 1.0</td>
+                      <td className="py-2.5 text-[var(--color-rose)] font-semibold">0.0 - 1.0</td>
                       <td className="py-2.5 text-[var(--color-text-secondary)]"><code>1.0 - Faithfulness</code></td>
                       <td className="py-2.5 pr-2 font-sans text-[var(--color-text-secondary)]">Proportion of claims that contradict or cannot be verified by retrieved text.</td>
                     </tr>
@@ -353,7 +352,7 @@ export const Evaluation: React.FC = () => {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
               Select Session for Hallucination Audit
             </h2>
             <p className="text-xs text-[var(--color-text-secondary)]">
@@ -387,10 +386,10 @@ export const Evaluation: React.FC = () => {
                 borderColor: 'var(--color-border)',
               }}
             >
-              <span className="font-semibold text-purple-400 block mb-1">
+              <span className="font-semibold text-[var(--color-accent-primary)] block mb-1">
                 Prompt / Question:
               </span>
-              <p className="font-medium text-white text-sm">{activeSession.question}</p>
+              <p className="font-medium text-[var(--color-text-primary)] text-sm">{activeSession.question}</p>
             </div>
 
             {/* Side-by-Side Answers Comparison */}
@@ -426,11 +425,11 @@ export const Evaluation: React.FC = () => {
                   <span className="badge badge-teal text-[10px] font-semibold">
                     RAG Answer (Subject to Evaluation)
                   </span>
-                  <span className="text-[10px] text-teal-400 font-mono">
+                  <span className="text-[10px] text-[var(--color-teal)] font-mono">
                     {Math.round(activeSession.rag_latency_ms)} ms
                   </span>
                 </div>
-                <p className="text-white leading-relaxed select-text">
+                <p className="text-[var(--color-text-primary)] leading-relaxed select-text">
                   {activeSession.rag_answer}
                 </p>
               </div>
@@ -497,7 +496,7 @@ export const Evaluation: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-[var(--color-text-primary)]">
                 Evaluation Output & Hallucination Diagnostics
               </h2>
               <p className="text-xs text-[var(--color-text-secondary)]">
@@ -512,10 +511,10 @@ export const Evaluation: React.FC = () => {
             style={{
               background:
                 currentEval.hallucination_rate <= 0.15
-                  ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(18, 18, 30, 0.8))'
+                  ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.12), var(--color-bg-card))'
                   : currentEval.hallucination_rate <= 0.35
-                  ? 'linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(18, 18, 30, 0.8))'
-                  : 'linear-gradient(135deg, rgba(248, 113, 113, 0.15), rgba(18, 18, 30, 0.8))',
+                  ? 'linear-gradient(135deg, rgba(251, 191, 36, 0.12), var(--color-bg-card))'
+                  : 'linear-gradient(135deg, rgba(248, 113, 113, 0.15), var(--color-bg-card))',
               borderColor:
                 currentEval.hallucination_rate <= 0.15
                   ? 'rgba(52, 211, 153, 0.3)'
@@ -542,7 +541,7 @@ export const Evaluation: React.FC = () => {
                 >
                   {(currentEval.hallucination_rate * 100).toFixed(1)}%
                 </span>
-                <span className="text-xs font-semibold text-white/80">
+                <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
                   {currentEval.hallucination_rate <= 0.15
                     ? 'High Faithfulness (Minimal Hallucination)'
                     : currentEval.hallucination_rate <= 0.35
@@ -591,7 +590,7 @@ export const Evaluation: React.FC = () => {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
               Historical Evaluation Records
             </h3>
             <p className="text-xs text-[var(--color-text-tertiary)]">
@@ -638,9 +637,9 @@ export const Evaluation: React.FC = () => {
                   return (
                     <tr
                       key={idx}
-                      className="hover:bg-white/[0.02] transition-colors"
+                      className="hover:bg-[var(--color-bg-hover)] transition-colors"
                     >
-                      <td className="py-2.5 pl-2 font-semibold text-purple-400">
+                      <td className="py-2.5 pl-2 font-semibold text-[var(--color-accent-primary)]">
                         {item.session_id ? item.session_id.slice(0, 8) : `eval-${idx}`}...
                       </td>
                       <td className="py-2.5 text-[var(--color-text-tertiary)]">
@@ -652,21 +651,21 @@ export const Evaluation: React.FC = () => {
                         <span
                           className={`font-bold ${
                             item.hallucination_rate <= 0.15
-                              ? 'text-emerald-400'
+                              ? 'text-[var(--color-emerald)]'
                               : item.hallucination_rate <= 0.35
-                              ? 'text-amber-400'
-                              : 'text-rose-400'
+                              ? 'text-[var(--color-amber)]'
+                              : 'text-[var(--color-rose)]'
                           }`}
                         >
                           {(item.hallucination_rate * 100).toFixed(1)}%
                         </span>
                       </td>
-                      <td className="py-2.5 text-right text-emerald-400">
+                      <td className="py-2.5 text-right text-[var(--color-emerald)]">
                         {faithfulness != null
                           ? `${(faithfulness * 100).toFixed(1)}%`
                           : '—'}
                       </td>
-                      <td className="py-2.5 text-right text-teal-400">
+                      <td className="py-2.5 text-right text-[var(--color-teal)]">
                         {relevance != null
                           ? `${(relevance * 100).toFixed(1)}%`
                           : '—'}

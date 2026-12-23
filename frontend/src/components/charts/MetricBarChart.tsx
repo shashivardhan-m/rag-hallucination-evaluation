@@ -42,13 +42,13 @@ export const MetricBarChart: React.FC<MetricBarChartProps> = ({
 
   // Predefined palette if bar-specific fills aren't provided
   const palette = [
-    '#7c6af7',
-    '#2dd4bf',
-    '#38bdf8',
-    '#34d399',
-    '#a78bfa',
-    '#fbbf24',
-    '#f87171',
+    'var(--color-accent-primary)',
+    'var(--color-teal)',
+    'var(--color-sky)',
+    'var(--color-emerald)',
+    'var(--color-accent-secondary)',
+    'var(--color-amber)',
+    'var(--color-rose)',
   ];
 
   return (
@@ -70,22 +70,22 @@ export const MetricBarChart: React.FC<MetricBarChartProps> = ({
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#1e1e32"
+              stroke="var(--color-border)"
               vertical={false}
             />
             <XAxis
               dataKey="name"
-              stroke="#5c5c82"
-              tick={{ fill: '#9898b8', fontSize: 11 }}
-              tickLine={{ stroke: '#1e1e32' }}
+              stroke="var(--color-text-tertiary)"
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}
+              tickLine={{ stroke: 'var(--color-border)' }}
               interval={0}
               angle={-20}
               textAnchor="end"
             />
             <YAxis
-              stroke="#5c5c82"
-              tick={{ fill: '#9898b8', fontSize: 11 }}
-              tickLine={{ stroke: '#1e1e32' }}
+              stroke="var(--color-text-tertiary)"
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}
+              tickLine={{ stroke: 'var(--color-border)' }}
               tickFormatter={(v: number) => (v <= 1 && v >= 0 ? `${Math.round(v * 100)}%` : `${v}`)}
             />
             <Tooltip
@@ -97,12 +97,12 @@ export const MetricBarChart: React.FC<MetricBarChartProps> = ({
                     <div
                       className="px-3 py-2 rounded-lg border shadow-xl text-xs backdrop-blur-md"
                       style={{
-                        backgroundColor: 'rgba(18, 18, 30, 0.95)',
+                        backgroundColor: 'var(--color-bg-card)',
                         borderColor: 'var(--color-border-active)',
                         color: 'var(--color-text-primary)',
                       }}
                     >
-                      <div className="font-semibold text-white/90 mb-1">
+                      <div className="font-semibold text-[var(--color-text-primary)] mb-1">
                         {item.payload.name}
                       </div>
                       <div className="flex items-center gap-1.5 font-mono">
@@ -116,7 +116,7 @@ export const MetricBarChart: React.FC<MetricBarChartProps> = ({
                         <span style={{ color: 'var(--color-text-secondary)' }}>
                           Score:
                         </span>
-                        <span className="font-bold text-white">
+                        <span className="font-bold text-[var(--color-text-primary)]">
                           {valueFormatter(rawVal)}
                         </span>
                       </div>

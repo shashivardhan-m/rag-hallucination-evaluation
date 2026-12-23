@@ -54,15 +54,15 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const getFileIcon = (type: string, name: string) => {
     const ext = name.split('.').pop()?.toLowerCase();
     if (ext === 'pdf' || type.includes('pdf')) {
-      return <FileText className="w-5 h-5 text-rose-400" />;
+      return <FileText className="w-5 h-5 text-[var(--color-rose)]" />;
     }
     if (ext === 'md' || ext === 'markdown') {
-      return <FileCode className="w-5 h-5 text-teal-400" />;
+      return <FileCode className="w-5 h-5 text-[var(--color-teal)]" />;
     }
     if (ext === 'txt' || type.includes('text')) {
-      return <FileText className="w-5 h-5 text-sky-400" />;
+      return <FileText className="w-5 h-5 text-[var(--color-sky)]" />;
     }
-    return <File className="w-5 h-5 text-purple-400" />;
+    return <File className="w-5 h-5 text-[var(--color-accent-primary)]" />;
   };
 
   const handleDelete = async () => {
@@ -104,7 +104,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
 
           <div className="flex-1 min-w-0">
             <h3
-              className="text-sm font-semibold truncate hover:text-white transition-colors"
+              className="text-sm font-semibold truncate hover:text-[var(--color-text-primary)] transition-colors"
               title={doc.filename}
               style={{ color: 'var(--color-text-primary)' }}
             >
@@ -123,7 +123,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                   color: 'var(--color-text-secondary)',
                 }}
               >
-                <Layers className="w-3 h-3 text-teal-400" />
+                <Layers className="w-3 h-3 text-[var(--color-teal)]" />
                 {doc.num_chunks} chunks
               </span>
 
@@ -173,7 +173,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               className="btn btn-ghost btn-sm py-1 px-2 text-xs flex items-center gap-1"
               title="View document chunks"
             >
-              <Eye className="w-3.5 h-3.5 text-teal-400" />
+              <Eye className="w-3.5 h-3.5 text-[var(--color-teal)]" />
               <span>Chunks</span>
             </button>
           )}
@@ -185,7 +185,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
             className={`btn btn-sm py-1 px-2 text-xs flex items-center gap-1 transition-all ${
               confirmDelete
                 ? 'btn-danger font-semibold animate-pulse'
-                : 'btn-ghost text-rose-400 hover:bg-rose-500/10'
+                : 'btn-ghost text-[var(--color-rose)] hover:bg-rose-500/10'
             }`}
             title={confirmDelete ? 'Click to permanently delete' : 'Delete document'}
           >

@@ -37,10 +37,10 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set, get) => ({
       // Theme
-      theme: 'dark',
+      theme: 'light' as const,
       setTheme: (theme) => {
         set({ theme });
-        document.documentElement.classList.toggle('light', theme === 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
       },
       toggleTheme: () => {
         const next = get().theme === 'dark' ? 'light' : 'dark';
@@ -69,6 +69,14 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'rag-eval-settings',
+      version: 1,
+      migrate: (persisted) => ({
+        ...(persisted as SettingsState),
+        theme: 'light' as const,
+      }),
+      onRehydrateStorage: () => (state) => {
+        document.documentElement.classList.toggle('dark', state?.theme === 'dark');
+      },
       partialize: (state) => ({
         theme: state.theme,
         llmBackend: state.llmBackend,
@@ -84,14 +92,5 @@ export const useSettingsStore = create<SettingsState>()(
   )
 );
 
-// Apply theme on initial load
-const savedTheme = (() => {
-  try {
-    const stored = localStorage.getItem('rag-eval-settings');
-    if (stored) return JSON.parse(stored)?.state?.theme;
-  } catch {}
-  return 'dark';
-})();
-if (savedTheme === 'light') {
-  document.documentElement.classList.add('light');
-}
+// No persistence support or fresh workspace: use the light default.
+document.documentElement.classList.toggle('dark', useSettingsStore.getState().theme === 'dark');

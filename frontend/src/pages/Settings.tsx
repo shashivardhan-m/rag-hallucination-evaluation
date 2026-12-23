@@ -192,22 +192,21 @@ export const Settings: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-16 max-w-5xl mx-auto">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              System Settings & Configuration
+              Settings
             </h1>
-            <span className="badge badge-purple text-xs">Runtime Engine</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Configure LLM endpoints, dense embedding models, vector store chunking defaults, and theme options.
+            Configure model providers, retrieval defaults, and appearance.
           </p>
         </div>
 
@@ -275,8 +274,8 @@ export const Settings: React.FC = () => {
       >
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
           <div className="flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-purple-400" />
-            <h2 className="text-base font-bold text-white">
+            <Cpu className="w-5 h-5 text-[var(--color-accent-primary)]" />
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
               LLM Inference Engine
             </h2>
           </div>
@@ -326,8 +325,8 @@ export const Settings: React.FC = () => {
                   onClick={() => setModel(sug)}
                   className={`text-[11px] font-mono px-2.5 py-1 rounded-md border transition-all ${
                     model === sug
-                      ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-glow)] text-white'
-                      : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:text-white'
+                      ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-glow)] text-[var(--color-text-primary)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
                   {sug}
@@ -341,7 +340,7 @@ export const Settings: React.FC = () => {
         {backend === 'ollama' && (
           <div className="form-group pt-2">
             <label className="label flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-teal-400" />
+              <Globe className="w-3.5 h-3.5 text-[var(--color-teal)]" />
               <span>Ollama Host URL</span>
             </label>
             <input
@@ -357,7 +356,7 @@ export const Settings: React.FC = () => {
         {/* API Key Input (Never logged) */}
         <div className="form-group pt-2">
           <label className="label flex items-center gap-1.5">
-            <Key className="w-3.5 h-3.5 text-purple-400" />
+            <Key className="w-3.5 h-3.5 text-[var(--color-accent-primary)]" />
             <span>API Key (Optional override, never logged)</span>
           </label>
           <input
@@ -387,7 +386,7 @@ export const Settings: React.FC = () => {
           {testResult && (
             <div
               className={`text-xs font-mono flex items-center gap-1.5 ${
-                testResult.success ? 'text-emerald-400' : 'text-rose-400'
+                testResult.success ? 'text-[var(--color-emerald)]' : 'text-[var(--color-rose)]'
               }`}
             >
               {testResult.success ? (
@@ -411,8 +410,8 @@ export const Settings: React.FC = () => {
       >
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
           <div className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-teal-400" />
-            <h2 className="text-base font-bold text-white">
+            <Database className="w-5 h-5 text-[var(--color-teal)]" />
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
               Embedding & Vector Indexing
             </h2>
           </div>
@@ -455,7 +454,7 @@ export const Settings: React.FC = () => {
         {/* Re-Index Documents Button */}
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[var(--color-border-subtle)]">
           <div>
-            <span className="text-xs font-semibold text-white block">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)] block">
               Vector Corpus Re-indexing
             </span>
             <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -465,7 +464,7 @@ export const Settings: React.FC = () => {
 
           <div className="flex items-center gap-2">
             {reindexSuccess && (
-              <span className="text-xs text-emerald-400 font-medium">
+              <span className="text-xs text-[var(--color-emerald)] font-medium">
                 Model defaults saved (re-upload docs to re-embed).
               </span>
             )}
@@ -492,8 +491,8 @@ export const Settings: React.FC = () => {
       >
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
           <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-sky-400" />
-            <h2 className="text-base font-bold text-white">
+            <Sliders className="w-5 h-5 text-[var(--color-sky)]" />
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
               RAG Pipeline Defaults
             </h2>
           </div>
@@ -505,7 +504,7 @@ export const Settings: React.FC = () => {
           <div>
             <div className="flex justify-between mb-1.5 font-medium">
               <label className="label">Default Chunk Size</label>
-              <span className="font-mono text-purple-400 font-bold">{chunkSize} chars</span>
+              <span className="font-mono text-[var(--color-accent-primary)] font-bold">{chunkSize} chars</span>
             </div>
             <input
               type="range"
@@ -525,7 +524,7 @@ export const Settings: React.FC = () => {
           <div>
             <div className="flex justify-between mb-1.5 font-medium">
               <label className="label">Default Chunk Overlap</label>
-              <span className="font-mono text-teal-400 font-bold">{chunkOverlap} chars</span>
+              <span className="font-mono text-[var(--color-teal)] font-bold">{chunkOverlap} chars</span>
             </div>
             <input
               type="range"
@@ -545,7 +544,7 @@ export const Settings: React.FC = () => {
           <div>
             <div className="flex justify-between mb-1.5 font-medium">
               <label className="label">Default Top-K Chunks</label>
-              <span className="font-mono text-sky-400 font-bold">{topK}</span>
+              <span className="font-mono text-[var(--color-sky)] font-bold">{topK}</span>
             </div>
             <input
               type="range"
@@ -593,7 +592,7 @@ export const Settings: React.FC = () => {
         {/* Cross-encoder reranking switch */}
         <div className="pt-3 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-white block">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)] block">
               Default Cross-Encoder Reranking
             </span>
             <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -620,11 +619,11 @@ export const Settings: React.FC = () => {
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
           <div className="flex items-center gap-2">
             {settings.theme === 'dark' ? (
-              <Moon className="w-5 h-5 text-purple-400" />
+              <Moon className="w-5 h-5 text-[var(--color-accent-primary)]" />
             ) : (
-              <Sun className="w-5 h-5 text-amber-400" />
+              <Sun className="w-5 h-5 text-[var(--color-amber)]" />
             )}
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
               Interface Theme & Appearance
             </h2>
           </div>
@@ -635,7 +634,7 @@ export const Settings: React.FC = () => {
 
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-white block">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)] block">
               Toggle Visual Color Scheme
             </span>
             <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -650,12 +649,12 @@ export const Settings: React.FC = () => {
           >
             {settings.theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <Sun className="w-3.5 h-3.5 text-[var(--color-amber)]" />
                 <span>Switch to Light Mode</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-purple-400" />
+                <Moon className="w-3.5 h-3.5 text-[var(--color-accent-primary)]" />
                 <span>Switch to Dark Mode</span>
               </>
             )}
@@ -671,14 +670,14 @@ export const Settings: React.FC = () => {
           borderColor: 'rgba(248, 113, 113, 0.25)',
         }}
       >
-        <div className="flex items-center gap-2 text-rose-400">
+        <div className="flex items-center gap-2 text-[var(--color-rose)]">
           <AlertTriangle className="w-5 h-5" />
           <h2 className="text-base font-bold">Danger Zone</h2>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold text-white block">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)] block">
               Purge Local State & Session Cache
             </span>
             <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -707,7 +706,7 @@ export const Settings: React.FC = () => {
               borderColor: 'rgba(248, 113, 113, 0.4)',
             }}
           >
-            <div className="flex items-center gap-3 text-rose-400">
+            <div className="flex items-center gap-3 text-[var(--color-rose)]">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
               <h3 className="text-base font-bold">Confirm Local Purge</h3>
             </div>

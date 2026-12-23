@@ -63,7 +63,7 @@ export const MetricBadge: React.FC<MetricBadgeProps> = ({
       title={`${name}: ${value.toFixed(4)} (${isReferenceBased ? 'Reference-based' : 'Reference-free'})`}
     >
       <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-      <span className="font-semibold text-white/90 truncate max-w-[150px]">
+      <span className="font-semibold text-[var(--color-text-primary)] truncate max-w-[150px]">
         {name}
       </span>
       <span className="font-bold text-[13px]">{formattedVal}%</span>

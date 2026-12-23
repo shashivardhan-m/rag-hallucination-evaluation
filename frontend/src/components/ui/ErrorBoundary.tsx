@@ -121,7 +121,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               {this.state.showDetails && this.state.errorInfo && (
                 <pre
-                  className="mt-3 p-3 text-[10px] text-left overflow-auto max-h-48 rounded bg-black/40 font-mono text-gray-400 border border-gray-800"
+                  className="mt-3 p-3 text-[10px] text-left overflow-auto max-h-48 rounded bg-[var(--color-bg-tertiary)] font-mono text-[var(--color-text-tertiary)] border border-[var(--color-border)]"
                 >
                   {this.state.errorInfo.componentStack}
                 </pre>

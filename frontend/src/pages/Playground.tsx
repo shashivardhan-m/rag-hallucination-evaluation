@@ -130,22 +130,21 @@ export const Playground: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              RAG vs Standard LLM Playground
+              RAG playground
             </h1>
-            <span className="badge badge-purple text-xs">Side-by-Side</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Submit identical prompts simultaneously to standard direct generation and context-augmented RAG.
+            Compare answers from a standard language model and retrieval-augmented generation.
           </p>
         </div>
 
@@ -228,7 +227,7 @@ export const Playground: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => setQuestion(q)}
-                    className="text-[11px] text-left px-2.5 py-1 rounded-md border truncate max-w-full hover:border-[var(--color-accent-primary)] hover:text-white transition-all"
+                    className="text-xs leading-relaxed text-left px-2.5 py-2 rounded-md border max-w-full hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)] transition-all"
                     style={{
                       backgroundColor: 'var(--color-bg-secondary)',
                       borderColor: 'var(--color-border)',
@@ -246,11 +245,11 @@ export const Playground: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowRefInput(!showRefInput)}
-                className="text-xs font-medium flex items-center justify-between w-full hover:text-white transition-colors"
+                className="text-xs font-medium flex items-center justify-between w-full hover:text-[var(--color-text-primary)] transition-colors"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
                 <span className="flex items-center gap-1.5">
-                  <Bookmark className="w-3.5 h-3.5 text-teal-400" />
+                  <Bookmark className="w-3.5 h-3.5 text-[var(--color-teal)]" />
                   <span>Ground Truth Reference Answer (Optional)</span>
                 </span>
                 {showRefInput ? (
@@ -278,11 +277,11 @@ export const Playground: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="text-xs font-medium flex items-center justify-between w-full hover:text-white transition-colors"
+                className="text-xs font-medium flex items-center justify-between w-full hover:text-[var(--color-text-primary)] transition-colors"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
                 <span className="flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-purple-400" />
+                  <Sliders className="w-3.5 h-3.5 text-[var(--color-accent-primary)]" />
                   <span>Retrieval & Model Parameters</span>
                 </span>
                 {showAdvanced ? (
@@ -298,7 +297,7 @@ export const Playground: React.FC = () => {
                   <div>
                     <div className="flex justify-between mb-1">
                       <label className="label">Top-K Chunks</label>
-                      <span className="font-mono text-purple-400 font-bold">
+                      <span className="font-mono text-[var(--color-accent-primary)] font-bold">
                         {topK}
                       </span>
                     </div>
@@ -444,7 +443,7 @@ export const Playground: React.FC = () => {
                   <div className="w-5/6 h-3 skeleton" />
                   <div className="w-4/6 h-3 skeleton" />
                 </div>
-                <div className="pt-4 flex items-center gap-2 text-xs text-teal-400">
+                <div className="pt-4 flex items-center gap-2 text-xs text-[var(--color-teal)]">
                   <div className="spinner !w-3 !h-3" />
                   <span>Retrieving + Generating Context...</span>
                 </div>
@@ -460,9 +459,9 @@ export const Playground: React.FC = () => {
                 backgroundColor: 'var(--color-bg-secondary)',
               }}
             >
-              <Sparkles className="w-10 h-10 text-purple-400 opacity-30" />
+              <Sparkles className="w-10 h-10 text-[var(--color-accent-primary)] opacity-30" />
               <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                   Playground Ready
                 </h3>
                 <p className="text-xs text-[var(--color-text-secondary)] max-w-md">
@@ -501,7 +500,7 @@ export const Playground: React.FC = () => {
                         title="Copy answer"
                       >
                         {copiedStd ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-[var(--color-emerald)]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -510,7 +509,7 @@ export const Playground: React.FC = () => {
 
                     <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-text-tertiary)]">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-sky-400" />
+                        <Clock className="w-3 h-3 text-[var(--color-sky)]" />
                         {Math.round(response.standard_answer?.latency_ms ?? 0)} ms
                       </span>
                       <span>•</span>
@@ -550,7 +549,7 @@ export const Playground: React.FC = () => {
                         <span className="badge badge-teal font-mono text-[11px] font-semibold">
                           RAG Pipeline
                         </span>
-                        <span className="text-[10px] text-teal-400 font-mono">
+                        <span className="text-[10px] text-[var(--color-teal)] font-mono">
                           Grounded
                         </span>
                       </div>
@@ -561,7 +560,7 @@ export const Playground: React.FC = () => {
                         title="Copy answer"
                       >
                         {copiedRag ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-[var(--color-emerald)]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -569,7 +568,7 @@ export const Playground: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-text-tertiary)]">
-                      <span className="flex items-center gap-1 text-teal-400">
+                      <span className="flex items-center gap-1 text-[var(--color-teal)]">
                         <Zap className="w-3 h-3" />
                         {Math.round(response.rag_answer?.latency_ms ?? 0)} ms
                       </span>
@@ -591,7 +590,7 @@ export const Playground: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-[10px] text-teal-400/80 italic">
+                  <div className="text-[10px] text-[var(--color-teal)]/80 italic">
                     Answer grounded in {response.rag_answer?.retrieved_chunks?.length || 0} retrieved context chunks.
                   </div>
                 </div>
@@ -608,8 +607,8 @@ export const Playground: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <FlaskConical className="w-4 h-4 text-purple-400" />
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                      <FlaskConical className="w-4 h-4 text-[var(--color-accent-primary)]" />
+                      <h4 className="text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider">
                         Automated Hallucination Evaluation
                       </h4>
                     </div>
@@ -631,7 +630,7 @@ export const Playground: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+                        <Sparkles className="w-3.5 h-3.5 text-[var(--color-teal)]" />
                         <span>Evaluate This Response</span>
                       </>
                     )}
@@ -639,7 +638,7 @@ export const Playground: React.FC = () => {
                 </div>
 
                 {evalError && (
-                  <p className="text-xs text-rose-400">{evalError}</p>
+                  <p className="text-xs text-[var(--color-rose)]">{evalError}</p>
                 )}
 
                 {/* Display Computed Metrics */}
@@ -676,8 +675,8 @@ export const Playground: React.FC = () => {
                 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <Layers className="w-4 h-4 text-teal-400" />
-                  <h3 className="text-sm font-semibold text-white">
+                  <Layers className="w-4 h-4 text-[var(--color-teal)]" />
+                  <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                     Evidence Retrieved from Knowledge Base
                   </h3>
                 </div>

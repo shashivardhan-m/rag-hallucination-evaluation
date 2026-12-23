@@ -224,22 +224,21 @@ export const ExperimentLab: React.FC = () => {
   return (
     <div className="space-y-6 fade-in pb-12">
       {/* ── Page Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--color-border)]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="workspace-page-title"
               style={{ color: 'var(--color-text-primary)' }}
             >
-              Experiment Laboratory
+              Experiment lab
             </h1>
-            <span className="badge badge-purple text-xs">Ablation & Grid Search</span>
           </div>
           <p
             className="text-xs sm:text-sm mt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Isolate and benchmark RAG variables (chunk size, top-k, retrieval mode) to optimize faithfulness.
+            Compare retrieval and generation configurations under controlled conditions.
           </p>
         </div>
 
@@ -320,7 +319,7 @@ export const ExperimentLab: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="hover:text-white text-[var(--color-text-muted)]"
+                className="hover:text-[var(--color-text-primary)] text-[var(--color-text-muted)]"
                 title="Refresh list"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -349,7 +348,7 @@ export const ExperimentLab: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold truncate text-white max-w-[170px]">
+                        <span className="text-xs font-semibold truncate text-[var(--color-text-primary)] max-w-[170px]">
                           {exp.name}
                         </span>
                         {/* Status Badge */}
@@ -398,8 +397,8 @@ export const ExperimentLab: React.FC = () => {
             >
               <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                 <div className="flex items-center gap-2">
-                  <Beaker className="w-5 h-5 text-purple-400" />
-                  <h2 className="text-base font-bold text-white">
+                  <Beaker className="w-5 h-5 text-[var(--color-accent-primary)]" />
+                  <h2 className="text-base font-bold text-[var(--color-text-primary)]">
                     Configure Ablation Experiment
                   </h2>
                 </div>
@@ -473,7 +472,7 @@ export const ExperimentLab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setQuestionsInput(DEFAULT_QUESTIONS.join('\n'))}
-                      className="text-[11px] text-purple-400 hover:underline"
+                      className="text-[11px] text-[var(--color-accent-primary)] hover:underline"
                     >
                       Reset to Defaults
                     </button>
@@ -508,14 +507,14 @@ export const ExperimentLab: React.FC = () => {
                     borderColor: 'var(--color-border-subtle)',
                   }}
                 >
-                  <span className="font-semibold text-white uppercase text-[10px] tracking-wider block">
+                  <span className="font-semibold text-[var(--color-text-primary)] uppercase text-[10px] tracking-wider block">
                     Base Fixed Parameters
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono text-[var(--color-text-tertiary)]">
-                    <div>Model: <span className="text-white">{settings.llmModel}</span></div>
-                    <div>Backend: <span className="text-white">{settings.llmBackend}</span></div>
-                    <div>Default K: <span className="text-white">{settings.topK}</span></div>
-                    <div>Default Size: <span className="text-white">{settings.chunkSize}</span></div>
+                    <div>Model: <span className="text-[var(--color-text-primary)]">{settings.llmModel}</span></div>
+                    <div>Backend: <span className="text-[var(--color-text-primary)]">{settings.llmBackend}</span></div>
+                    <div>Default K: <span className="text-[var(--color-text-primary)]">{settings.topK}</span></div>
+                    <div>Default Size: <span className="text-[var(--color-text-primary)]">{settings.chunkSize}</span></div>
                   </div>
                 </div>
 
@@ -554,7 +553,7 @@ export const ExperimentLab: React.FC = () => {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
                   <div>
-                    <h2 className="text-base font-bold text-white">
+                    <h2 className="text-base font-bold text-[var(--color-text-primary)]">
                       {selectedExperiment.name}
                     </h2>
                     <p className="text-xs text-[var(--color-text-secondary)]">
@@ -574,7 +573,7 @@ export const ExperimentLab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDelete(selectedExperiment.id)}
-                      className="btn btn-ghost btn-sm text-rose-400 hover:bg-rose-500/10"
+                      className="btn btn-ghost btn-sm text-[var(--color-rose)] hover:bg-rose-500/10"
                       title="Delete experiment"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -583,27 +582,27 @@ export const ExperimentLab: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-2.5 rounded-lg bg-black/20 border border-white/5">
+                  <div className="p-2.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-subtle)]">
                     <span className="text-[10px] text-[var(--color-text-tertiary)] block">Variable</span>
-                    <span className="font-mono font-semibold text-purple-400 capitalize">
+                    <span className="font-mono font-semibold text-[var(--color-accent-primary)] capitalize">
                       {selectedExperiment.config?.variable?.replace('_', ' ') || 'chunk'}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-black/20 border border-white/5">
+                  <div className="p-2.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-subtle)]">
                     <span className="text-[10px] text-[var(--color-text-tertiary)] block">Tested Values</span>
-                    <span className="font-mono font-semibold text-teal-400">
+                    <span className="font-mono font-semibold text-[var(--color-teal)]">
                       {selectedExperiment.config?.values?.join(', ') || 'N/A'}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-black/20 border border-white/5">
+                  <div className="p-2.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-subtle)]">
                     <span className="text-[10px] text-[var(--color-text-tertiary)] block">Total Queries</span>
-                    <span className="font-mono font-semibold text-white">
+                    <span className="font-mono font-semibold text-[var(--color-text-primary)]">
                       {selectedExperiment.runs?.length || 0}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-black/20 border border-white/5">
+                  <div className="p-2.5 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-subtle)]">
                     <span className="text-[10px] text-[var(--color-text-tertiary)] block">Status</span>
-                    <span className="font-mono font-semibold text-emerald-400 uppercase">
+                    <span className="font-mono font-semibold text-[var(--color-emerald)] uppercase">
                       {selectedExperiment.status}
                     </span>
                   </div>
@@ -646,7 +645,7 @@ export const ExperimentLab: React.FC = () => {
                   borderColor: 'var(--color-border)',
                 }}
               >
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                   Individual Query Runs
                 </h3>
 
@@ -671,23 +670,23 @@ export const ExperimentLab: React.FC = () => {
                       {selectedExperiment.runs?.map((run, idx) => (
                         <tr
                           key={idx}
-                          className="hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-[var(--color-bg-hover)] transition-colors"
                         >
-                          <td className="py-2.5 pl-2 font-semibold text-purple-400">
+                          <td className="py-2.5 pl-2 font-semibold text-[var(--color-accent-primary)]">
                             {String(run.variable_value)}
                           </td>
-                          <td className="py-2.5 font-sans font-medium text-white max-w-[200px] truncate" title={run.question}>
+                          <td className="py-2.5 font-sans font-medium text-[var(--color-text-primary)] max-w-[200px] truncate" title={run.question}>
                             {run.question}
                           </td>
                           <td className="py-2.5 font-sans text-[var(--color-text-secondary)] max-w-[240px] truncate" title={run.answer}>
                             {run.answer}
                           </td>
-                          <td className="py-2.5 text-right text-emerald-400 font-semibold">
+                          <td className="py-2.5 text-right text-[var(--color-emerald)] font-semibold">
                             {run.metrics?.faithfulness != null
                               ? `${(run.metrics.faithfulness * 100).toFixed(1)}%`
                               : '—'}
                           </td>
-                          <td className="py-2.5 pr-2 text-right text-teal-400">
+                          <td className="py-2.5 pr-2 text-right text-[var(--color-teal)]">
                             {Math.round(run.latency_ms)} ms
                           </td>
                         </tr>

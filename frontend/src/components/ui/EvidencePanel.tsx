@@ -90,7 +90,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+          <Sparkles className="w-3.5 h-3.5 text-[var(--color-teal)]" />
           Retrieved Contexts ({chunks.length})
         </span>
         <button
@@ -139,7 +139,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           >
             {/* ── Chunk Header ── */}
             <div
-              className="flex items-center justify-between p-3 cursor-pointer hover:bg-white/[0.02]"
+              className="flex items-center justify-between p-3 cursor-pointer hover:bg-[var(--color-bg-hover)]"
               onClick={() => toggleExpand(chunkKey)}
             >
               <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -193,7 +193,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 </div>
 
                 <div
-                  className="p-1 rounded hover:bg-white/5 transition-colors"
+                  className="p-1 rounded hover:bg-[var(--color-bg-hover)] transition-colors"
                   style={{ color: 'var(--color-text-secondary)' }}
                 >
                   {isExpanded ? (
@@ -248,8 +248,8 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   >
                     {copiedId === chunkKey ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-400" />
-                        <span className="text-emerald-400">Copied</span>
+                        <Check className="w-3 h-3 text-[var(--color-emerald)]" />
+                        <span className="text-[var(--color-emerald)]">Copied</span>
                       </>
                     ) : (
                       <>
